@@ -122,6 +122,6 @@ Before the live release, test checkout and cancellation with a separate account 
 
 
 ## Imposter curated word-bank preview
-- The test branch removes the Cars category and 50 low-quality or overly obscure entries.
-- The versioned Preview database update refills the bank to 700 words using bilingual Nature & Weather and Everyday Objects categories.
+- The test branch removes the Cars and Video Games categories and 50 low-quality or overly obscure entries.
+- The versioned Preview database update refills the bank to exactly 700 unique words using bilingual Nature & Weather and Everyday Objects categories.
 - The cleanup runs once per database using a version marker. Review in Preview only; do not merge until the game has been tested.
