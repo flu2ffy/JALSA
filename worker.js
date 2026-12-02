@@ -1745,7 +1745,32 @@ Everyday Objects|Wardrobe|خزانة ملابس
 Everyday Objects|Bookshelf|رف كتب
 Everyday Objects|Hanger|علاقة ملابس
 Everyday Objects|Laundry basket|سلة غسيل
-Everyday Objects|Fireplace|مدفأة`.trim().split("\n").map(line=>line.split("|"));
+Everyday Objects|Fireplace|مدفأة
+Everyday Objects|Bed sheet|ملاءة سرير
+Everyday Objects|Pillowcase|غطاء وسادة
+Everyday Objects|Laundry detergent|منظف ملابس
+Everyday Objects|Clothesline|حبل غسيل
+Everyday Objects|Spray bottle|زجاجة رش
+Everyday Objects|Flashlight|مصباح يدوي
+Everyday Objects|Batteries|بطاريات
+Everyday Objects|Extension cord|سلك تمديد
+Everyday Objects|Power strip|مشترك كهربائي
+Everyday Objects|Thermos|ترمس
+Everyday Objects|Lunch box|علبة طعام
+Everyday Objects|Food container|وعاء حفظ الطعام
+Everyday Objects|Can opener|فتاحة علب
+Everyday Objects|Vegetable peeler|مقشرة خضروات
+Everyday Objects|Grater|مبشرة
+Everyday Objects|Whisk|مضرب يدوي
+Everyday Objects|Rolling pin|شوبك
+Everyday Objects|Oven mitt|قفاز فرن
+Everyday Objects|Apron|مريلة
+Everyday Objects|Colander|مصفاة
+Everyday Objects|Measuring cup|كوب قياس
+Everyday Objects|Measuring spoon|ملعقة قياس
+Everyday Objects|Dish rack|رف تجفيف الصحون
+Everyday Objects|Soap dispenser|موزع صابون
+Everyday Objects|Lint roller|أسطوانة إزالة الوبر`.trim().split("\n").map(line=>line.split("|"));
   const countAfterCleanup=await env.DB.prepare("SELECT COUNT(*) AS count FROM imposter_words").first();
   const needed=Math.max(0,700-Number(countAfterCleanup?.count||0));
   const selected=[];
