@@ -72,6 +72,7 @@ export default {
       if (url.pathname === "/api/insight/join" && request.method === "POST") return await joinInsightRoom(request, env);
       if (url.pathname === "/api/insight/state" && request.method === "GET") return await getInsightState(request, env, url);
       if (url.pathname === "/api/insight/action" && request.method === "POST") return await insightAction(request, env);
+      if (url.pathname === "/api/cookie-consent" && request.method === "POST") return await recordCookieConsent(request, env);
       if (url.pathname === "/api/me" && request.method === "GET") {
         const cookiePresent = !!cookieValue(request, COOKIE_NAME);
         const user = await getSessionUser(request, env);
@@ -1992,13 +1993,13 @@ async function imposterPrepareWordOptions(env,state){
    const word=String(row.word_en||"").trim(),key=word.toLocaleLowerCase();
    if(word.length<2||seen.has(key))continue;
    seen.add(key);chosen.push({word,wordAr:String(row.word_ar||word)});
-   if(chosen.length>=4)break;
+   if(chosen.length>=9)break;
   }
  };
- const sameCategory=await env.DB.prepare("SELECT word_en,word_ar FROM imposter_words WHERE category=? AND lower(word_en)<>lower(?) ORDER BY random() LIMIT 12").bind(secret.category,secret.word).all();
+ const sameCategory=await env.DB.prepare("SELECT word_en,word_ar FROM imposter_words WHERE category=? AND lower(word_en)<>lower(?) ORDER BY random() LIMIT 20").bind(secret.category,secret.word).all();
  addRows(sameCategory.results);
- if(chosen.length<4){
-  const more=await env.DB.prepare("SELECT word_en,word_ar FROM imposter_words WHERE lower(word_en)<>lower(?) ORDER BY random() LIMIT 30").bind(secret.word).all();
+ if(chosen.length<9){
+  const more=await env.DB.prepare("SELECT word_en,word_ar FROM imposter_words WHERE lower(word_en)<>lower(?) ORDER BY random() LIMIT 60").bind(secret.word).all();
   addRows(more.results);
  }
  state.wordOptions=imposterShuffle([{word:secret.word,wordAr:secret.wordAr||secret.word},...chosen]);
@@ -2616,9 +2617,34 @@ async function logout(request, env) {
   return json({ ok: true }, 200, { "Set-Cookie": sessionCookie("", 0) });
 }
 
+async function ensureCookieConsentSchema(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS cookie_consent_records (
+    id TEXT PRIMARY KEY NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    choice TEXT NOT NULL CHECK (choice IN ('accepted','declined')),
+    policy_version TEXT NOT NULL,
+    recorded_at TEXT NOT NULL
+  )`).run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_cookie_consent_user_recorded ON cookie_consent_records(user_id,recorded_at DESC)").run();
+}
+async function recordCookieConsent(request, env) {
+  await ensureCookieConsentSchema(env);
+  const user = await getSessionUser(request, env);
+  if (!user) return json({ error: "Sign in to attach this consent choice to your account." }, 401);
+  const body = await readBody(request);
+  const choice = cleanText(body.choice, 16);
+  const policyVersion = cleanText(body.policyVersion, 40);
+  if (!["accepted","declined"].includes(choice)) return json({ error: "Choose accept or decline." }, 400);
+  if (!/^jalsa-cookie-v1-[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(policyVersion)) return json({ error: "Invalid cookie policy version." }, 400);
+  const recordedAt = new Date().toISOString();
+  await env.DB.prepare("INSERT INTO cookie_consent_records (id,user_id,choice,policy_version,recorded_at) VALUES (?,?,?,?,?)")
+    .bind(crypto.randomUUID(), user.id, choice, policyVersion, recordedAt).run();
+  return json({ ok: true, choice, recordedAt });
+}
 async function listUsers(request, env) {
   if (!await requireAdmin(request, env)) return json({ error: "Administrator access required." }, 403);
   await ensureSubscriptionSchema(env);
+  await ensureCookieConsentSchema(env);
   const result = await env.DB.prepare(
     `SELECT u.id, u.display_name AS name, u.email, u.email_verified, u.created_at, u.verified_at, u.last_login_at,
             u.birth_date, u.updated_at, u.banned_at, u.banned_reason,
@@ -2629,10 +2655,13 @@ async function listUsers(request, env) {
             COALESCE(p.current_period_start, b.current_period_start) AS billing_period_start,
             COALESCE(p.current_period_end, b.current_period_end) AS billing_period_end,
             COALESCE(p.cancel_at_period_end, b.cancel_at_period_end, 0) AS billing_cancel_at_period_end,
-            CASE WHEN p.paddle_subscription_id IS NOT NULL THEN 'paddle' WHEN b.stripe_subscription_id IS NOT NULL THEN 'stripe' ELSE NULL END AS billing_provider
+            CASE WHEN p.paddle_subscription_id IS NOT NULL THEN 'paddle' WHEN b.stripe_subscription_id IS NOT NULL THEN 'stripe' ELSE NULL END AS billing_provider,
+            c.choice AS cookie_consent_choice, c.recorded_at AS cookie_consent_recorded_at,
+            c.policy_version AS cookie_consent_policy_version
      FROM users u LEFT JOIN user_subscriptions g ON g.user_id=u.id
      LEFT JOIN billing_subscriptions b ON b.user_id=u.id
      LEFT JOIN paddle_subscriptions p ON p.user_id=u.id
+     LEFT JOIN cookie_consent_records c ON c.id=(SELECT id FROM cookie_consent_records WHERE user_id=u.id ORDER BY recorded_at DESC LIMIT 1)
      ORDER BY u.created_at DESC LIMIT 1000`,
   ).all();
   return json({ users: result.results || [] });
