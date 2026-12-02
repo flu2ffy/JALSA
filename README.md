@@ -119,3 +119,18 @@ Create a live Paddle webhook destination pointing to `https://jalsa.me/api/paddl
 Keep the Preview values and Preview secrets on Sandbox; do not copy Sandbox keys, tokens, Price IDs, or webhook secrets into Production. The admin Dashboard → Subscriptions panel should show payment configuration as complete only when all four Paddle values are present. A completed checkout is not enough by itself: verify that the live webhook updates a test customer's JALSA subscription status and premium badge.
 
 Before the live release, test checkout and cancellation with a separate account on the live site, then confirm the webhook event and subscription status in Paddle and JALSA. Never commit API keys or webhook signing secrets to this repository.
+
+
+## Imposter curated word-bank preview
+- The test branch removes the Cars and Video Games categories and 50 low-quality or overly obscure entries.
+- The versioned Preview database update refills the bank to exactly 700 unique words using bilingual Nature & Weather and Everyday Objects categories.
+- The cleanup runs once per database using a version marker. Review in Preview only; do not merge until the game has been tested.
+
+## Cookie consent and privacy notice preview
+- A bilingual Cookie & Privacy Policy is available at `/cookies/` and `/ar/cookies/`.
+- The first-visit banner offers a prominent Accept button, a smaller Decline choice, and a blue policy link.
+- Essential sign-in storage remains enabled; declining optional cookies does not disable login or game functionality.
+- A guest's choice is saved in that browser. When the guest signs in or verifies an account later, the choice is linked to that account.
+- The admin Registered Users table shows a View button with the latest consent decision, timestamp and policy version. It never reveals the user's HttpOnly sign-in cookie or session token.
+- The consent record is stored lazily in Preview D1 and is not intended as a full cookie inventory or a legal-compliance certification.
+- Imposter's final word challenge now contains 10 choices total: the secret word plus 9 alternatives.

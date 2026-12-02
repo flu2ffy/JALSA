@@ -73,7 +73,9 @@ button{border:0;border-radius:28px;padding:14px 22px;font-weight:900;background:
 @keyframes coinHalo{to{transform:rotate(360deg)}}
 @media(max-width:520px){.coin-flip-overlay{padding:16px}.coin-flip-stage{width:min(84vw,350px)}.coin-flip-face{border-width:5px}.coin-flip-coin:before{border-width:8px}.coin-flip-outcome{padding:14px 18px}}
 
-</style></head><body>
+</style>  <link rel="stylesheet" href="/cookie-consent.css">
+  <script src="/cookie-consent.js" defer></script>
+</head><body>
 <header><a class="brand" href="/" aria-label="JALSA home"><img class="site-logo" src="/jalsa-logo.png" alt="JALSA"></a><div class="header-tools"><button id="langToggle" type="button" onclick="toggleLanguage()">العربية</button><a id="homeLink" href="/">Home</a></div></header>
 <main><h1 id="gameTitle">INSIGHT</h1><p class="sub" id="tagline">Secrets. Suspense. One flip can reveal everything.</p><div id="gameStoppedNotice" class="notice hidden">This game is temporarily unavailable while the JALSA team works on it. Please check back later.</div>
 <section id="hostLobby" class="panel hidden"><h2 id="hostTitle">INSIGHT · Host room</h2><p class="muted" id="hostIntro">Let everyone scan this QR code and enter their name.</p><div id="qr"><span>Preparing QR…</span></div><p id="joinUrl" class="center muted"></p><div class="players" id="hostPlayers"></div><p id="hostCount" class="center muted">0 players</p><button id="startBtn" disabled onclick="hostAction('start')">Start game</button><p id="hostMessage" class="status"></p></section>

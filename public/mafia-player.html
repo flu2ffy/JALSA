@@ -37,7 +37,9 @@ body.player-eliminated main{visibility:hidden!important}
 .death-notice-round{font-size:10px;letter-spacing:3px;font-weight:900;color:#858b93;margin-top:28px}
 @keyframes deathNoticeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
 
-</style></head><body><main>
+</style>  <link rel="stylesheet" href="/cookie-consent.css">
+  <script src="/cookie-consent.js" defer></script>
+</head><body><main>
 <header class="top"><a class="brand" href="/" aria-label="JALSA home"><img src="/jalsa-logo.png" alt="JALSA"></a><span class="lang" id="languageLabel">English</span></header>
 <section class="card" id="joinPanel"><div class="eyebrow">JALSA MAFIA</div><h1 class="title" id="joinTitle">Join Mafia</h1><p class="muted" id="joinDescription">Enter the name you want everyone to see.</p><input class="field" id="playerName" maxlength="32" placeholder="Your name" autocomplete="nickname"><button class="btn" id="joinBtn">Join game</button><p class="error" id="joinError"></p><p class="muted" id="voiceHint">Your phone will play the narrator during the game. Turn your volume up.</p></section>
 <section class="card hidden" id="gamePanel"><div class="eyebrow" id="roundLabel">MAFIA · ROUND 1</div><h1 class="title" id="stageTitle">Waiting for the host…</h1><div class="stage-card" id="stageCard"><div class="stage-text" id="stageText">You are connected.</div><div class="stage-detail" id="stageDetail"></div><div id="actionArea"></div></div><p class="status" id="playerStatus"></p><div class="player-list" id="playerList"></div></section>

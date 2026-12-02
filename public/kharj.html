@@ -10,7 +10,9 @@
 .score-player{min-width:0;font-weight:800;overflow-wrap:anywhere}
 .score-cell{text-align:center;font-variant-numeric:tabular-nums;font-weight:900;color:var(--wine)}
 .score-cell.round-points{color:#a65b37}
-@media(max-width:760px){.score-row{grid-template-columns:minmax(0,1fr) 68px 68px;gap:6px;padding:9px 4px;font-size:13px}.score-row.score-head{font-size:10px}}</style></head><body><main>
+@media(max-width:760px){.score-row{grid-template-columns:minmax(0,1fr) 68px 68px;gap:6px;padding:9px 4px;font-size:13px}.score-row.score-head{font-size:10px}}</style>  <link rel="stylesheet" href="/cookie-consent.css">
+  <script src="/cookie-consent.js" defer></script>
+</head><body><main>
 <header class="top"><a class="logo" href="/" aria-label="JALSA home"><img src="/jalsa-logo.png" alt="JALSA"></a><div class="top-actions"><button id="langToggle" type="button">العربية</button><a id="homeLink" href="/">Home</a></div></header>
 <section class="panel hero"><div class="eyebrow">JALSA · SOCIAL DEDUCTION</div><h1 id="gameTitle">خارج الجلسة</h1><p class="muted" id="subtitle">One phone. One secret word. One outsider. Find who is outside the story.</p><p class="status" id="status">Creating your room…</p></section>
 <section class="panel layout"><div><h2 id="scanTitle">Scan with one phone</h2><p class="muted" id="scanDesc">Only one player scans this QR. That phone becomes the game controller and is passed between players.</p><div class="qr" id="qr">Preparing QR…</div><p class="join-link" id="joinLink"></p></div><div><h2 id="roomTitle">Game room</h2><div class="summary"><div class="summary-card"><span id="playersLabel">Players</span><strong id="playerCount">0</strong></div><div class="summary-card"><span id="roundLabel">Round</span><strong id="roundNumber">—</strong></div></div><h3 id="playerListTitle">Players</h3><div class="players" id="players"><p class="muted" id="waiting">Waiting for the phone to connect…</p></div><div class="notice" id="stageNotice">Scan the QR code, then enter all player names and choose categories on the phone.</div><div class="notice hidden" id="resultNotice"></div>

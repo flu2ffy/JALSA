@@ -72,6 +72,7 @@ export default {
       if (url.pathname === "/api/insight/join" && request.method === "POST") return await joinInsightRoom(request, env);
       if (url.pathname === "/api/insight/state" && request.method === "GET") return await getInsightState(request, env, url);
       if (url.pathname === "/api/insight/action" && request.method === "POST") return await insightAction(request, env);
+      if (url.pathname === "/api/cookie-consent" && request.method === "POST") return await recordCookieConsent(request, env);
       if (url.pathname === "/api/me" && request.method === "GET") {
         const cookiePresent = !!cookieValue(request, COOKIE_NAME);
         const user = await getSessionUser(request, env);
@@ -921,18 +922,915 @@ async function insightAction(request,env) {
   return json({ok:true});
 }
 
+const IMPOSTER_EXPANSION_DATA = String.raw`
+Fruit|Apple|تفاح
+Fruit|Banana|موز
+Fruit|Grapes|عنب
+Fruit|Blueberry|توت أزرق
+Fruit|Raspberry|توت العليق
+Fruit|Blackberry|توت أسود
+Fruit|Cherry|كرز
+Fruit|Peach|خوخ
+Fruit|Pear|كمثرى
+Fruit|Plum|برقوق
+Fruit|Apricot|مشمش
+Fruit|Kiwi|كيوي
+Fruit|Papaya|بابايا
+Fruit|Guava|جوافة
+Fruit|Pomegranate|رمان
+Fruit|Fig|تين
+Fruit|Dates|تمر
+Fruit|Lemon|ليمون
+Fruit|Lime|لايم
+Fruit|Grapefruit|جريب فروت
+Fruit|Tangerine|يوسفي
+Fruit|Mandarin|مندرين
+Fruit|Coconut|جوز الهند
+Fruit|Avocado|أفوكادو
+Fruit|Cantaloupe|شمام
+Fruit|Honeydew melon|شمام أخضر
+Fruit|Dragon fruit|فاكهة التنين
+Fruit|Passion fruit|فاكهة العاطفة
+Fruit|Lychee|ليتشي
+Fruit|Durian|دوريان
+Fruit|Jackfruit|جاك فروت
+Fruit|Persimmon|كاكي
+Fruit|Cranberry|توت بري
+Fruit|Mulberry|توت شامي
+Fruit|Starfruit|فاكهة النجمة
+Fruit|Nectarine|نكتارين
+Fruit|Quince|سفرجل
+Fruit|Gooseberry|عنب الثعلب
+Fruit|Kumquat|برتقال ذهبي
+Fruit|Plantain|موز الطبخ
+Fruit|Raisin|زبيب
+Fruit|Prune|برقوق مجفف
+Fruit|Tamarind|تمر هندي
+Fruit|Olive|زيتون
+Fruit|Elderberry|توت البيلسان
+Fruit|Boysenberry|توت بويسن
+Fruit|Clementine|كلمنتينا
+Fruit|Yuzu|يوزو
+Fruit|Pomelo|بوملي
+Fruit|Soursop|قشطة هندية
+Fruit|Longan|لونجان
+Fruit|Mangosteen|مانغوستين
+Fruit|Breadfruit|خبز الثمر
+Fruit|Sapodilla|شيكو
+Fruit|Jujube|عناب
+Fruit|Medlar|ثمرة الميدلار
+Fruit|Loquat|أسكدنيا
+Fruit|Salak|فاكهة الثعبان
+Fruit|Feijoa|فيجوا
+Fruit|Açaí|أكاي
+Restaurant|Subway|صب واي
+Restaurant|Burger King|برجر كنج
+Restaurant|Five Guys|فايف جايز
+Restaurant|Popeyes|بوبايز
+Restaurant|Wendy's|وينديز
+Restaurant|Domino's|دومينوز
+Restaurant|Papa John's|بابا جونز
+Restaurant|Little Caesars|ليتل سيزرز
+Restaurant|Nando's|ناندوز
+Restaurant|Chili's|تشيليز
+Restaurant|Applebee's|أبل بيز
+Restaurant|IHOP|آيهوب
+Restaurant|Denny's|دينيز
+Restaurant|The Cheesecake Factory|تشيزكيك فاكتوري
+Restaurant|Texas Roadhouse|تكساس رودهاوس
+Restaurant|Olive Garden|أوليف جاردن
+Restaurant|Outback Steakhouse|أوت باك
+Restaurant|CAVA|كافا
+Restaurant|Tim Hortons|تيم هورتنز
+Restaurant|Costa Coffee|كوستا كوفي
+Restaurant|Dunkin'|دانكن
+Restaurant|Krispy Kreme|كرسبي كريم
+Restaurant|Jollibee|جوليبي
+Restaurant|Raising Cane's|ريزنغ كينز
+Restaurant|Zaxby's|زاكسبيز
+Restaurant|Wingstop|وينغ ستوب
+Restaurant|Taco Bell|تاكو بيل
+Restaurant|Chipotle|تشيبوتلي
+Restaurant|Panda Express|باندا إكسبريس
+Restaurant|Wagamama|واغاماما
+Restaurant|P.F. Chang's|بي إف تشانغز
+Restaurant|Hardee's|هارديز
+Restaurant|Arby's|آربيز
+Restaurant|Caribou Coffee|كاريبو كوفي
+Restaurant|Joe & The Juice|جو آند ذا جوس
+Restaurant|Pret A Manger|بريت آ مانجيه
+Restaurant|Buffalo Wild Wings|بافالو وايلد وينغز
+Restaurant|Sonic Drive-In|سونيك درايف إن
+Restaurant|Dairy Queen|ديري كوين
+Restaurant|Baskin-Robbins|باسكن روبنز
+Restaurant|Cold Stone Creamery|كولد ستون
+Restaurant|Magnolia Bakery|ماغنوليا بيكري
+Restaurant|Ladurée|لادوريه
+Restaurant|PAUL|بول
+Restaurant|TGI Fridays|تي جي آي فرايديز
+Restaurant|Al Baik|البيك
+Restaurant|Zaatar w Zeit|زعتر وزيت
+Restaurant|Operation Falafel|أوبريشن فلافل
+Restaurant|Pickl|بيكل
+Restaurant|SALT|سالت
+Restaurant|L'ETO|ليتو
+Restaurant|Gazebo|غازيبو
+Restaurant|Din Tai Fung|دين تاي فونغ
+Restaurant|Bosporus|بوسبورس
+Restaurant|Cinnabon|سينابون
+Restaurant|Texas de Brazil|تكساس دي برازيل
+Restaurant|Hard Rock Cafe|هارد روك كافيه
+Restaurant|Fuddruckers|فدروكرز
+Restaurant|Nobu|نوبو
+Restaurant|MADO|مادو
+Cars|Honda Civic|هوندا سيفيك
+Cars|Honda Accord|هوندا أكورد
+Cars|Nissan Patrol|نيسان باترول
+Cars|Nissan Altima|نيسان ألتيما
+Cars|Nissan GT-R|نيسان جي تي آر
+Cars|Toyota Land Cruiser|تويوتا لاند كروزر
+Cars|Toyota Supra|تويوتا سوبرا
+Cars|Toyota Yaris|تويوتا يارس
+Cars|Toyota Corolla|تويوتا كورولا
+Cars|Lexus LX|لكزس إل إكس
+Cars|Lexus IS|لكزس آي إس
+Cars|BMW M3|بي إم دبليو إم 3
+Cars|BMW X5|بي إم دبليو إكس 5
+Cars|Audi RS6|أودي آر إس 6
+Cars|Audi R8|أودي آر 8
+Cars|Range Rover Sport|رينج روفر سبورت
+Cars|Land Rover Defender|لاند روفر ديفندر
+Cars|Rolls-Royce Cullinan|رولز رويس كولينان
+Cars|Bentley Continental GT|بنتلي كونتيننتال جي تي
+Cars|Lamborghini Huracán|لامبورغيني هوراكان
+Cars|Lamborghini Urus|لامبورغيني أوروس
+Cars|Ferrari 488|فيراري 488
+Cars|Ferrari Roma|فيراري روما
+Cars|McLaren 720S|ماكلارين 720 إس
+Cars|Bugatti Chiron|بوغاتي شيرون
+Cars|Chevrolet Camaro|شيفروليه كامارو
+Cars|Chevrolet Tahoe|شيفروليه تاهو
+Cars|Ford Mustang|فورد موستانغ
+Cars|Ford F-150|فورد إف 150
+Cars|Dodge Charger|دودج تشارجر
+Cars|Dodge Challenger|دودج تشالنجر
+Cars|Jeep Grand Cherokee|جيب جراند شيروكي
+Cars|Kia Sportage|كيا سبورتاج
+Cars|Hyundai Tucson|هيونداي توسان
+Cars|Hyundai Sonata|هيونداي سوناتا
+Cars|Genesis G70|جينيسيس جي 70
+Cars|Mazda CX-5|مازدا سي إكس 5
+Cars|Subaru WRX|سوبارو دبليو آر إكس
+Cars|Volvo XC90|فولفو إكس سي 90
+Cars|Porsche Cayenne|بورشه كايين
+Cars|Porsche Taycan|بورشه تايكان
+Cars|Mercedes-Benz C-Class|مرسيدس سي كلاس
+Cars|Mercedes-Benz S-Class|مرسيدس إس كلاس
+Cars|Mercedes-AMG GT|مرسيدس إيه إم جي جي تي
+Cars|Cadillac Escalade|كاديلاك إسكاليد
+Cars|GMC Yukon|جي إم سي يوكون
+Cars|Suzuki Jimny|سوزوكي جيمني
+Cars|Mitsubishi Pajero|ميتسوبيشي باجيرو
+Cars|Volkswagen Golf|فولكس فاجن جولف
+Cars|Škoda Kodiaq|سكودا كودياك
+Cars|Renault Duster|رينو داستر
+Cars|Peugeot 3008|بيجو 3008
+Cars|Tesla Model Y|تسلا موديل واي
+Cars|Tesla Cybertruck|تسلا سايبرتراك
+Cars|Lucid Air|لوسيد إير
+Cars|Polestar 2|بولستار 2
+Cars|Mini Cooper|ميني كوبر
+Cars|Fiat 500|فيات 500
+Cars|Aston Martin DBX|أستون مارتن دي بي إكس
+Cars|Koenigsegg Jesko|كوينيجسيج يسكو
+Electronics|Samsung Galaxy phone|هاتف سامسونج جالاكسي
+Electronics|iPad Pro|آيباد برو
+Electronics|iPad mini|آيباد ميني
+Electronics|iMac|آيماك
+Electronics|Apple Watch|ساعة أبل
+Electronics|Apple Vision Pro|أبل فيجن برو
+Electronics|Apple TV|أبل تي في
+Electronics|HomePod|هوم بود
+Electronics|Kindle Paperwhite|كيندل بيبروايت
+Electronics|Nintendo Switch Lite|نينتندو سويتش لايت
+Electronics|Xbox Series X|إكس بوكس سيريس إكس
+Electronics|Steam Deck|ستيم ديك
+Electronics|Meta Quest 3|ميتا كويست 3
+Electronics|Sony WH-1000XM5 headphones|سماعات سوني دبليو إتش 1000 إكس إم 5
+Electronics|Bose QuietComfort headphones|سماعات بوز كوايت كومفورت
+Electronics|Canon EOS R5|كاميرا كانون إي أو إس آر 5
+Electronics|Nikon Z8|كاميرا نيكون زد 8
+Electronics|GoPro HERO|كاميرا جو برو
+Electronics|DJI drone|درون دي جي آي
+Electronics|PlayStation Portal|بلايستيشن بورتال
+Electronics|DualSense controller|يد دوال سينس
+Electronics|Xbox controller|يد إكس بوكس
+Electronics|Logitech mouse|ماوس لوجيتك
+Electronics|Mechanical keyboard|لوحة مفاتيح ميكانيكية
+Electronics|Gaming monitor|شاشة ألعاب
+Electronics|Projector|جهاز عرض
+Electronics|Smart TV|تلفاز ذكي
+Electronics|Soundbar|ساوند بار
+Electronics|Bluetooth speaker|سماعة بلوتوث
+Electronics|Smart thermostat|منظم حرارة ذكي
+Electronics|Robot vacuum|مكنسة روبوت
+Electronics|Video doorbell|جرس باب بكاميرا
+Electronics|Security camera|كاميرا مراقبة
+Electronics|Wi-Fi router|راوتر واي فاي
+Electronics|Portable SSD|وحدة تخزين SSD محمولة
+Electronics|USB flash drive|ذاكرة USB
+Electronics|Power bank|بنك طاقة
+Electronics|Charger|شاحن
+Electronics|Wireless charger|شاحن لاسلكي
+Electronics|E-reader|قارئ إلكتروني
+Electronics|Graphics tablet|لوح رسم رقمي
+Electronics|3D printer|طابعة ثلاثية الأبعاد
+Electronics|Laptop stand|حامل لابتوب
+Electronics|Studio microphone|ميكروفون استوديو
+Electronics|Webcam|كاميرا ويب
+Electronics|Audio mixer|خلاط صوت
+Electronics|Gaming headset|سماعة رأس للألعاب
+Electronics|External hard drive|قرص صلب خارجي
+Electronics|NAS storage|وحدة تخزين شبكية
+Electronics|Portable monitor|شاشة محمولة
+Electronics|Action camera|كاميرا أكشن
+Electronics|Dash camera|كاميرا سيارة
+Electronics|Smart light bulb|مصباح ذكي
+Electronics|Smart plug|مقبس ذكي
+Electronics|Smart display|شاشة ذكية
+Electronics|Fitness tracker|سوار تتبع اللياقة
+Electronics|Electric toothbrush|فرشاة أسنان كهربائية
+Electronics|Smart scale|ميزان ذكي
+Electronics|Air purifier|منقي هواء
+Electronics|VR headset|نظارة واقع افتراضي
+Places|Library|مكتبة
+Places|Museum|متحف
+Places|Zoo|حديقة حيوانات
+Places|Aquarium|أكواريوم
+Places|Hospital|مستشفى
+Places|Pharmacy|صيدلية
+Places|School|مدرسة
+Places|University|جامعة
+Places|Stadium|ملعب
+Places|Gym|نادي رياضي
+Places|Swimming pool|مسبح
+Places|Hotel|فندق
+Places|Desert|صحراء
+Places|Forest|غابة
+Places|Mountain|جبل
+Places|Mountain cabin|كوخ جبلي
+Places|Waterfall|شلال
+Places|Lake|بحيرة
+Places|River|نهر
+Places|Island|جزيرة
+Places|Harbor|ميناء
+Places|Train station|محطة قطار
+Places|Bus station|محطة حافلات
+Places|Metro station|محطة مترو
+Places|Petrol station|محطة وقود
+Places|Car wash|مغسلة سيارات
+Places|Public park|حديقة عامة
+Places|Botanical garden|حديقة نباتية
+Places|Farm|مزرعة
+Places|Market|سوق
+Places|Supermarket|سوبرماركت
+Places|Bakery|مخبز
+Places|Bank|بنك
+Places|Post office|مكتب بريد
+Places|Police station|مركز شرطة
+Places|Fire station|مركز إطفاء
+Places|Courthouse|محكمة
+Places|Embassy|سفارة
+Places|Mosque|مسجد
+Places|Church|كنيسة
+Places|Temple|معبد
+Places|Theatre|مسرح
+Places|Concert hall|قاعة حفلات
+Places|Art gallery|معرض فني
+Places|Bowling alley|صالة بولينغ
+Places|Ice rink|حلبة تزلج
+Places|Ski resort|منتجع تزلج
+Places|Campsite|موقع تخييم
+Places|Lighthouse|منارة
+Places|Castle|قلعة
+Places|Palace|قصر
+Places|Bridge|جسر
+Places|Tunnel|نفق
+Places|Tower|برج
+Places|Skyscraper|ناطحة سحاب
+Places|Playground|ملعب أطفال
+Places|Water park|مدينة ألعاب مائية
+Places|Observatory|مرصد
+Places|Marina|مرسى يخوت
+Places|Ferry terminal|محطة عبّارات
+Animals|Lion|أسد
+Animals|Elephant|فيل
+Animals|Zebra|حمار وحشي
+Animals|Kangaroo|كنغر
+Animals|Koala|كوالا
+Animals|Panda|باندا
+Animals|Polar bear|دب قطبي
+Animals|Brown bear|دب بني
+Animals|Wolf|ذئب
+Animals|Fox|ثعلب
+Animals|Red panda|باندا حمراء
+Animals|Monkey|قرد
+Animals|Gorilla|غوريلا
+Animals|Chimpanzee|شمبانزي
+Animals|Orangutan|إنسان الغاب
+Animals|Sloth|كسلان
+Animals|Otter|قضاعة
+Animals|Beaver|قندس
+Animals|Raccoon|راكون
+Animals|Skunk|ظربان
+Animals|Hedgehog|قنفذ
+Animals|Porcupine|نيص
+Animals|Rabbit|أرنب
+Animals|Hare|أرنب بري
+Animals|Squirrel|سنجاب
+Animals|Deer|غزال
+Animals|Moose|موظ
+Animals|Elk|أيل
+Animals|Bison|بيسون
+Animals|Buffalo|جاموس
+Animals|Horse|حصان
+Animals|Donkey|حمار
+Animals|Goat|ماعز
+Animals|Sheep|خروف
+Animals|Cow|بقرة
+Animals|Pig|خنزير
+Animals|Llama|لاما
+Animals|Alpaca|ألبكة
+Animals|Hippopotamus|فرس النهر
+Animals|Rhinoceros|وحيد القرن
+Animals|Crocodile|تمساح
+Animals|Alligator|تمساح أمريكي
+Animals|Snake|ثعبان
+Animals|Python|أصلة
+Animals|Cobra|كوبرا
+Animals|Chameleon|حرباء
+Animals|Iguana|إغوانا
+Animals|Turtle|سلحفاة بحرية
+Animals|Tortoise|سلحفاة برية
+Animals|Frog|ضفدع
+Animals|Toad|علجوم
+Animals|Salamander|سمندر
+Animals|Eagle|نسر
+Animals|Owl|بومة
+Animals|Parrot|ببغاء
+Animals|Flamingo|نحام
+Animals|Peacock|طاووس
+Animals|Ostrich|نعامة
+Animals|Swan|بجعة
+Animals|Shark|قرش
+Food|Pizza|بيتزا
+Drinks|Water|ماء
+Sports|Football|كرة القدم
+Movies & TV|Stranger Things|سترينجر ثينغز
+Video Games|Minecraft|ماينكرافت
+Music|Piano|بيانو
+Professions|Doctor|طبيب
+School & Study|Notebook|دفتر
+Clothing|T-shirt|قميص تي شيرت
+Space & Science|Sun|الشمس
+Food|Burger|برجر
+Drinks|Milk|حليب
+Sports|Basketball|كرة السلة
+Movies & TV|Wednesday|وينزداي
+Video Games|Fortnite|فورتنايت
+Music|Guitar|غيتار
+Professions|Nurse|ممرض
+School & Study|Textbook|كتاب مدرسي
+Clothing|Hoodie|هودي
+Space & Science|Moon|القمر
+Food|Sushi|سوشي
+Drinks|Orange juice|عصير برتقال
+Sports|Tennis|التنس
+Movies & TV|Friends|فريندز
+Video Games|Roblox|روبلوكس
+Music|Drums|طبول
+Professions|Dentist|طبيب أسنان
+School & Study|Pencil|قلم رصاص
+Clothing|Jeans|جينز
+Space & Science|Earth|الأرض
+Food|Tacos|تاكو
+Drinks|Lemonade|ليموناضة
+Sports|Volleyball|الكرة الطائرة
+Movies & TV|The Office|ذا أوفيس
+Video Games|Grand Theft Auto V|جراند ثفت أوتو 5
+Music|Violin|كمان
+Professions|Teacher|معلم
+School & Study|Pen|قلم حبر
+Clothing|Jacket|سترة
+Space & Science|Mars|المريخ
+Food|Shawarma|شاورما
+Drinks|Apple juice|عصير تفاح
+Sports|Badminton|الريشة الطائرة
+Movies & TV|Breaking Bad|بريكنغ باد
+Video Games|Mario Kart|ماريو كارت
+Music|Flute|ناي
+Professions|Firefighter|رجل إطفاء
+School & Study|Eraser|ممحاة
+Clothing|Coat|معطف
+Space & Science|Jupiter|المشتري
+Food|Falafel|فلافل
+Drinks|Mango juice|عصير مانجو
+Sports|Cricket|الكريكيت
+Movies & TV|Game of Thrones|صراع العروش
+Video Games|Super Mario|سوبر ماريو
+Music|Saxophone|ساكسفون
+Professions|Police officer|شرطي
+School & Study|Ruler|مسطرة
+Clothing|Dress|فستان
+Space & Science|Saturn|زحل
+Food|Hummus|حمص
+Drinks|Iced tea|شاي مثلج
+Sports|Rugby|الرغبي
+Movies & TV|Harry Potter|هاري بوتر
+Video Games|The Legend of Zelda|أسطورة زيلدا
+Music|Trumpet|بوق
+Professions|Chef|طاهٍ
+School & Study|Calculator|آلة حاسبة
+Clothing|Skirt|تنورة
+Space & Science|Venus|الزهرة
+Food|Manakeesh|مناقيش
+Drinks|Green tea|شاي أخضر
+Sports|Baseball|البيسبول
+Movies & TV|Avengers: Endgame|أفنجرز إندغيم
+Video Games|Pokémon|بوكيمون
+Music|Harp|قيثارة
+Professions|Baker|خباز
+School & Study|Backpack|حقيبة ظهر
+Clothing|Abaya|عباءة
+Space & Science|Mercury|عطارد
+Food|Kabsa|كبسة
+Drinks|Black tea|شاي أسود
+Sports|Golf|الغولف
+Movies & TV|Titanic|تايتانيك
+Video Games|Among Us|أمونغ أس
+Music|Cello|تشيلو
+Professions|Pilot|طيار
+School & Study|Whiteboard|لوح أبيض
+Clothing|Thobe|ثوب
+Space & Science|Neptune|نبتون
+Food|Biryani|برياني
+Drinks|Arabic coffee|قهوة عربية
+Sports|Swimming|السباحة
+Movies & TV|Jurassic Park|حديقة الديناصورات
+Video Games|Overwatch 2|أوفر واتش 2
+Music|Ukulele|يوكوليلي
+Professions|Astronaut|رائد فضاء
+School & Study|Marker|قلم تحديد
+Clothing|Kandura|كندورة
+Space & Science|Uranus|أورانوس
+Food|Pasta|باستا
+Drinks|Espresso|إسبريسو
+Sports|Boxing|الملاكمة
+Movies & TV|The Lion King|الأسد الملك
+Video Games|Valorant|فالورانت
+Music|Keyboard|أورغ
+Professions|Engineer|مهندس
+School & Study|Chalk|طباشير
+Clothing|Suit|بدلة
+Space & Science|Pluto|بلوتو
+Food|Lasagna|لازانيا
+Drinks|Latte|لاتيه
+Sports|Wrestling|المصارعة
+Movies & TV|Frozen|فروزن
+Video Games|Call of Duty|كول أوف ديوتي
+Music|Microphone|ميكروفون
+Professions|Architect|مهندس معماري
+School & Study|Desk|مكتب
+Clothing|Blazer|بليزر
+Space & Science|Galaxy|مجرة
+Food|Spaghetti|سباغيتي
+Drinks|Cappuccino|كابتشينو
+Sports|Karate|الكاراتيه
+Movies & TV|Moana|موانا
+Video Games|The Sims|ذا سيمز
+Music|Concert|حفلة موسيقية
+Professions|Photographer|مصور
+School & Study|Chair|كرسي
+Clothing|Uniform|زي رسمي
+Space & Science|Milky Way|درب التبانة
+Food|Ramen|رامن
+Drinks|Mocha|موكا
+Sports|Taekwondo|التايكوندو
+Movies & TV|Toy Story|حكاية لعبة
+Video Games|Animal Crossing|أنيمال كروسينغ
+Music|Album|ألبوم
+Professions|Journalist|صحفي
+School & Study|Classroom|صف دراسي
+Clothing|Pajamas|ملابس نوم
+Space & Science|Black hole|ثقب أسود
+Food|Pho|فو
+Drinks|Hot chocolate|شوكولاتة ساخنة
+Sports|Judo|الجودو
+Movies & TV|Shrek|شريك
+Video Games|Rocket League|روكيت ليغ
+Music|Playlist|قائمة تشغيل
+Professions|Lawyer|محامٍ
+School & Study|Study hall|قاعة دراسة
+Clothing|Swimsuit|ملابس سباحة
+Space & Science|Asteroid|كويكب
+Food|Dumplings|دامبلنغ
+Drinks|Milkshake|ميلك شيك
+Sports|Gymnastics|الجمباز
+Movies & TV|Spider-Man|سبايدر مان
+Video Games|Fall Guys|فول غايز
+Music|DJ|منسق موسيقى
+Professions|Judge|قاضٍ
+School & Study|Exam|امتحان
+Clothing|Shorts|شورت
+Space & Science|Comet|مذنب
+Food|Dim sum|ديم سم
+Drinks|Smoothie|سموذي
+Sports|Athletics|ألعاب القوى
+Movies & TV|Batman|باتمان
+Video Games|League of Legends|ليغ أوف ليجندز
+Music|Pop music|موسيقى البوب
+Professions|Scientist|عالم
+School & Study|Homework|واجب منزلي
+Clothing|Leggings|بنطال ضيق
+Space & Science|Meteor|شهاب
+Food|Fried chicken|دجاج مقلي
+Drinks|Coconut water|ماء جوز الهند
+Sports|Cycling|ركوب الدراجات
+Movies & TV|Superman|سوبرمان
+Video Games|Counter-Strike 2|كاونتر سترايك 2
+Music|Hip-hop|هيب هوب
+Professions|Farmer|مزارع
+School & Study|Timetable|جدول الحصص
+Clothing|Sneakers|حذاء رياضي
+Space & Science|Satellite|قمر صناعي
+Food|Chicken nuggets|ناجتس الدجاج
+Drinks|Sparkling water|ماء فوار
+Sports|Fencing|المبارزة
+Movies & TV|The Blacklist|ذا بلاك ليست
+Video Games|Apex Legends|أبيكس ليجندز
+Music|Jazz|جاز
+Professions|Mechanic|ميكانيكي
+School & Study|Science lab|مختبر علوم
+Clothing|Sandals|صندل
+Space & Science|Telescope|تلسكوب
+Food|French fries|بطاطس مقلية
+Drinks|Cola|كولا
+Sports|Archery|الرماية بالقوس
+Movies & TV|The Mentalist|ذا منتاليست
+Video Games|Brawl Stars|براول ستارز
+Music|Rock music|موسيقى الروك
+Professions|Electrician|كهربائي
+School & Study|Microscope|مجهر
+Clothing|Boots|جزمة
+Space & Science|Rocket|صاروخ
+Food|Pancakes|بان كيك
+Drinks|Ginger ale|مشروب الزنجبيل الغازي
+Sports|Horse riding|ركوب الخيل
+Movies & TV|Modern Family|مودرن فاميلي
+Video Games|Clash Royale|كلاش رويال
+Music|Classical music|موسيقى كلاسيكية
+Professions|Plumber|سباك
+School & Study|Globe|كرة أرضية
+Clothing|High heels|كعب عالٍ
+Space & Science|Spaceship|مركبة فضائية
+Food|Waffles|وافل
+Drinks|Root beer|روت بير
+Sports|Surfing|ركوب الأمواج
+Movies & TV|Desperate Housewives|ديسبيريت هاوسوايفز
+Video Games|Clash of Clans|كلاش أوف كلانس
+Music|Opera|أوبرا
+Professions|Barber|حلاق
+School & Study|Compass|بوصلة
+Clothing|Slippers|شبشب
+Space & Science|Space station|محطة فضائية
+Food|Croissant|كرواسون
+Drinks|Energy drink|مشروب طاقة
+Sports|Skateboarding|التزلج بالألواح
+Movies & TV|Outer Banks|أوتر بانكس
+Video Games|Subway Surfers|صب واي سيرفرز
+Music|Karaoke|كاريوكي
+Professions|Hairdresser|مصفف شعر
+School & Study|Geometry|هندسة
+Clothing|Socks|جوارب
+Space & Science|Orbit|مدار
+Food|Donut|دونات
+Drinks|Sports drink|مشروب رياضي
+Sports|Skiing|التزلج على الثلج
+Movies & TV|Squid Game|لعبة الحبار
+Video Games|Temple Run|تيمبل ران
+Music|Chorus|جوقة
+Professions|Fashion designer|مصمم أزياء
+School & Study|Algebra|جبر
+Clothing|Scarf|وشاح
+Space & Science|Gravity|الجاذبية
+Food|Cheesecake|تشيزكيك
+Drinks|Mocktail|موكتيل
+Sports|Snowboarding|التزلج بلوح الثلج
+Movies & TV|Money Heist|لا كاسا دي بابيل
+Video Games|Candy Crush|كاندي كراش
+Music|Melody|لحن
+Professions|Graphic designer|مصمم جرافيك
+School & Study|Chemistry|كيمياء
+Clothing|Hijab|حجاب
+Space & Science|Magnet|مغناطيس
+Food|Brownie|براوني
+Drinks|Karak tea|شاي كرك
+Sports|Ice hockey|هوكي الجليد
+Movies & TV|The Simpsons|عائلة سيمبسون
+Video Games|Stardew Valley|ستاردو فالي
+Music|Rhythm|إيقاع
+Professions|Actor|ممثل
+School & Study|Physics|فيزياء
+Clothing|Cap|قبعة رياضية
+Space & Science|Atom|ذرة
+Food|Ice cream|آيس كريم
+Drinks|Matcha|ماتشا
+Sports|Handball|كرة اليد
+Movies & TV|SpongeBob SquarePants|سبونج بوب
+Video Games|Hollow Knight|هولو نايت
+Music|Rapper|مغني راب
+Professions|Dancer|راقص
+School & Study|Biology|أحياء
+Clothing|Hat|قبعة
+Space & Science|Molecule|جزيء
+Food|Pudding|بودينغ
+Drinks|Bubble tea|شاي الفقاعات
+Sports|Table tennis|تنس الطاولة
+Movies & TV|Peaky Blinders|بيكي بلايندرز
+Video Games|Elden Ring|إلدن رينغ
+Music|Singer|مغنٍ
+Professions|Footballer|لاعب كرة قدم
+School & Study|History|تاريخ
+Clothing|Beanie|قبعة صوف
+Space & Science|Electron|إلكترون
+Food|Salad|سلطة
+Drinks|Lassi|لاسي
+Sports|Squash|الإسكواش
+Movies & TV|The Crown|ذا كراون
+Video Games|Red Dead Redemption 2|ريد ديد ريدمبشن 2
+Music|Taylor Swift|تايلور سويفت
+Professions|Lifeguard|منقذ سباحة
+School & Study|Geography|جغرافيا
+Clothing|Gloves|قفازات
+Space & Science|DNA|الحمض النووي
+Food|Sandwich|شطيرة
+Drinks|Rose milk|حليب الورد
+Sports|Padel|بادل
+Movies & TV|The Mandalorian|ذا ماندالوريان
+Video Games|The Last of Us|ذا لاست أوف أس
+Music|Ariana Grande|أريانا غراندي
+Professions|Veterinarian|طبيب بيطري
+School & Study|Art class|حصة فن
+Clothing|Belt|حزام
+Space & Science|Solar system|النظام الشمسي
+Food|Hot dog|هوت دوغ
+Drinks|Iced coffee|قهوة مثلجة
+Sports|Formula One|الفورمولا 1
+Movies & TV|Inside Out|قلباً وقالباً
+Video Games|God of War|غود أوف وور
+Music|The Weeknd|ذا ويكند
+Professions|Translator|مترجم
+School & Study|Graduation|تخرج
+Clothing|Tie|ربطة عنق
+Space & Science|Eclipse|كسوف
+`;
+
 async function ensureImposterSchema(env){
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS imposter_words (id TEXT PRIMARY KEY, category TEXT NOT NULL, word_en TEXT NOT NULL, word_ar TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)").run();
  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_imposter_words_category ON imposter_words(category,word_en)").run();
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS imposter_rooms (room_id TEXT PRIMARY KEY, token_hash TEXT NOT NULL, host_user_id TEXT NOT NULL, state_json TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL, ended_at TEXT)").run();
  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_imposter_rooms_host ON imposter_rooms(host_user_id,created_at)").run();
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS imposter_word_seed_versions (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL)").run();
  const count=await env.DB.prepare("SELECT COUNT(*) AS count FROM imposter_words").first();
  if(Number(count?.count||0)===0){
   const words=[["Fruit","Watermelon","بطيخ"],["Fruit","Pineapple","أناناس"],["Fruit","Strawberry","فراولة"],["Fruit","Mango","مانجو"],["Fruit","Orange","برتقال"],["Restaurant","McDonald's","ماكدونالدز"],["Restaurant","Pizza Hut","بيتزا هت"],["Restaurant","KFC","كنتاكي"],["Restaurant","Shake Shack","شيك شاك"],["Restaurant","Starbucks","ستاربكس"],["Cars","Toyota Camry","تويوتا كامري"],["Cars","Tesla Model 3","تسلا موديل 3"],["Cars","Mercedes-Benz G-Class","مرسيدس جي كلاس"],["Cars","Porsche 911","بورش 911"],["Cars","Jeep Wrangler","جيب رانجلر"],["Electronics","iPhone","آيفون"],["Electronics","PlayStation 5","بلايستيشن 5"],["Electronics","AirPods","إيربودز"],["Electronics","Nintendo Switch","نينتندو سويتش"],["Electronics","MacBook","ماك بوك"],["Places","Airport","مطار"],["Places","Beach","شاطئ"],["Places","Cinema","سينما"],["Places","Shopping mall","مول"],["Places","Amusement park","مدينة ملاهي"],["Animals","Dolphin","دلفين"],["Animals","Penguin","بطريق"],["Animals","Giraffe","زرافة"],["Animals","Tiger","نمر"],["Animals","Camel","جمل"]];
   const now=new Date().toISOString();
   for(let i=0;i<words.length;i++){const w=words[i];await env.DB.prepare("INSERT OR IGNORE INTO imposter_words (id,category,word_en,word_ar,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind("seed-"+String(i+1).padStart(3,"0"),w[0],w[1],w[2],now,now).run();}
  }
+ const version="imposter-word-bank-700-v1";
+ const applied=await env.DB.prepare("SELECT version FROM imposter_word_seed_versions WHERE version=? LIMIT 1").bind(version).first();
+ if(!applied){
+  const current=await env.DB.prepare("SELECT COUNT(*) AS count FROM imposter_words").first();
+  const needed=Math.max(0,700-Number(current?.count||0));
+  const candidates=IMPOSTER_EXPANSION_DATA.trim().split("\n").map(line=>line.split("|"));
+  const now=new Date().toISOString();
+  const statements=candidates.slice(0,needed).map((w,i)=>env.DB.prepare("INSERT OR IGNORE INTO imposter_words (id,category,word_en,word_ar,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind("imposter-700-"+String(i+1).padStart(3,"0"),w[0],w[1],w[2],now,now));
+  statements.push(env.DB.prepare("INSERT OR IGNORE INTO imposter_word_seed_versions (version,applied_at) VALUES (?,?)").bind(version,now));
+  await env.DB.batch(statements);
+ }
+ const cleanupVersion="imposter-clean-word-bank-v3";
+ const cleanupApplied=await env.DB.prepare("SELECT version FROM imposter_word_seed_versions WHERE version=? LIMIT 1").bind(cleanupVersion).first();
+ if(!cleanupApplied){
+  const removals=[["Cars",""]];
+  const removeWords=[["Fruit","Yuzu"],["Fruit","Medlar"],["Fruit","Salak"],["Fruit","Feijoa"],["Fruit","Longan"],["Fruit","Mangosteen"],["Fruit","Breadfruit"],["Fruit","Sapodilla"],["Fruit","Gooseberry"],["Fruit","Kumquat"],["Fruit","Soursop"],["Fruit","Boysenberry"],["Fruit","Elderberry"],["Restaurant","Caribou Coffee"],["Restaurant","Joe & The Juice"],["Restaurant","Pret A Manger"],["Restaurant","CAVA"],["Restaurant","Zaxby's"],["Restaurant","Gazebo"],["Restaurant","Bosporus"],["Restaurant","Fuddruckers"],["Restaurant","Texas de Brazil"],["Restaurant","MADO"],["Electronics","NAS storage"],["Electronics","Smart thermostat"],["Electronics","E-reader"],["Electronics","Graphics tablet"],["Electronics","Audio mixer"],["Electronics","Smart scale"],["Animals","Moose"],["Animals","Elk"],["Animals","Salamander"],["Animals","Toad"],["Animals","Orangutan"],["Animals","Porcupine"],["Animals","Skunk"],["Drinks","Root beer"],["Drinks","Rose milk"],["Music","Chorus"],["Music","Melody"],["Music","Rhythm"],["Video Games","Hollow Knight"],["Video Games","Stardew Valley"],["Space & Science","Orbit"],["Space & Science","Molecule"],["Space & Science","Electron"],["Places","Marina"],["Places","Ferry terminal"],["Places","Observatory"],["Places","Courthouse"]];
+  const removalStatements=[env.DB.prepare("DELETE FROM imposter_words WHERE lower(category)=lower(?)").bind("Cars"),env.DB.prepare("DELETE FROM imposter_words WHERE lower(category)=lower(?)").bind("Video Games")];
+  for(const item of removeWords){
+   removalStatements.push(env.DB.prepare("DELETE FROM imposter_words WHERE lower(category)=lower(?) AND lower(word_en)=lower(?)").bind(item[0],item[1]));
+  }
+  await env.DB.batch(removalStatements);
+  const presentRows=await env.DB.prepare("SELECT lower(word_en) AS word_key FROM imposter_words").all();
+  const presentWords=new Set((presentRows.results||[]).map(row=>String(row.word_key||"")));
+  const candidates=String.raw`Nature & Weather|Clear sky|سماء صافية
+Nature & Weather|Cloudy sky|سماء غائمة
+Nature & Weather|Drizzle|رذاذ
+Nature & Weather|Downpour|مطر غزير
+Nature & Weather|Heavy rain|أمطار غزيرة
+Nature & Weather|Light rain|مطر خفيف
+Nature & Weather|Snowstorm|عاصفة ثلجية
+Nature & Weather|Dust storm|عاصفة ترابية
+Nature & Weather|Sandstorm|عاصفة رملية
+Nature & Weather|Windstorm|عاصفة رياح
+Nature & Weather|Thunder|رعد
+Nature & Weather|Lightning|برق
+Nature & Weather|Rainbow|قوس قزح
+Nature & Weather|Fog|ضباب
+Nature & Weather|Mist|شبورة
+Nature & Weather|Dew|ندى
+Nature & Weather|Frost|صقيع
+Nature & Weather|Hail|بَرَد
+Nature & Weather|Sleet|مطر ثلجي
+Nature & Weather|Snow|ثلج
+Nature & Weather|Sunshine|أشعة الشمس
+Nature & Weather|Sunrise|شروق الشمس
+Nature & Weather|Sunset|غروب الشمس
+Nature & Weather|Moonlight|ضوء القمر
+Nature & Weather|Starlight|ضوء النجوم
+Nature & Weather|Heatwave|موجة حر
+Nature & Weather|Cold front|جبهة باردة
+Nature & Weather|Warm front|جبهة دافئة
+Nature & Weather|Monsoon|رياح موسمية
+Nature & Weather|Drought|جفاف
+Nature & Weather|Flood|فيضان
+Nature & Weather|Tornado|إعصار قمعي
+Nature & Weather|Hurricane|إعصار
+Nature & Weather|Cyclone|إعصار مداري
+Nature & Weather|Typhoon|إعصار تايفون
+Nature & Weather|Blizzard|عاصفة ثلجية شديدة
+Nature & Weather|Avalanche|انهيار جليدي
+Nature & Weather|Earthquake|زلزال
+Nature & Weather|Volcanic eruption|ثوران بركاني
+Nature & Weather|Lava|حمم بركانية
+Nature & Weather|Tsunami|تسونامي
+Nature & Weather|Landslide|انهيار أرضي
+Nature & Weather|Aftershock|هزة ارتدادية
+Nature & Weather|Meteor shower|زخة شهب
+Nature & Weather|Northern lights|الشفق القطبي
+Nature & Weather|Full moon|بدر
+Nature & Weather|Ocean|محيط
+Nature & Weather|Sea|بحر
+Nature & Weather|Cave|كهف
+Nature & Weather|Glacier|نهر جليدي
+Nature & Weather|Iceberg|جبل جليدي
+Nature & Weather|Coral reef|شعاب مرجانية
+Nature & Weather|Rainforest|غابة مطيرة
+Nature & Weather|Jungle|أدغال
+Nature & Weather|Savanna|سافانا
+Nature & Weather|Prairie|مرج عشبي
+Nature & Weather|Grassland|أرض عشبية
+Everyday Objects|Toothbrush|فرشاة أسنان
+Everyday Objects|Toothpaste|معجون أسنان
+Everyday Objects|Towel|منشفة
+Everyday Objects|Pillow|وسادة
+Everyday Objects|Blanket|بطانية
+Everyday Objects|Mirror|مرآة
+Everyday Objects|Lamp|مصباح
+Everyday Objects|Wall clock|ساعة حائط
+Everyday Objects|Water bottle|زجاجة ماء
+Everyday Objects|Coffee mug|كوب قهوة
+Everyday Objects|Drinking glass|كأس
+Everyday Objects|Dinner plate|طبق
+Everyday Objects|Soup bowl|وعاء شوربة
+Everyday Objects|Spoon|ملعقة
+Everyday Objects|Fork|شوكة
+Everyday Objects|Frying pan|مقلاة
+Everyday Objects|Cooking pot|قدر طبخ
+Everyday Objects|Cutting board|لوح تقطيع
+Everyday Objects|Kitchen sponge|إسفنجة مطبخ
+Everyday Objects|Dish soap|سائل جلي
+Everyday Objects|Refrigerator|ثلاجة
+Everyday Objects|Oven|فرن
+Everyday Objects|Microwave|ميكروويف
+Everyday Objects|Toaster|محمصة خبز
+Everyday Objects|Blender|خلاط
+Everyday Objects|Kettle|غلاية
+Everyday Objects|Washing machine|غسالة
+Everyday Objects|Iron|مكواة
+Everyday Objects|Vacuum cleaner|مكنسة كهربائية
+Everyday Objects|Broom|مكنسة
+Everyday Objects|Mop|ممسحة أرضية
+Everyday Objects|Bucket|دلو
+Everyday Objects|Dustbin|سلة مهملات
+Everyday Objects|Umbrella|مظلة
+Everyday Objects|Sunglasses|نظارة شمسية
+Everyday Objects|Wallet|محفظة
+Everyday Objects|House keys|مفاتيح المنزل
+Everyday Objects|Handbag|حقيبة يد
+Everyday Objects|Purse|محفظة نسائية
+Everyday Objects|Wristwatch|ساعة يد
+Everyday Objects|Perfume bottle|زجاجة عطر
+Everyday Objects|Comb|مشط
+Everyday Objects|Hairbrush|فرشاة شعر
+Everyday Objects|Hair dryer|مجفف شعر
+Everyday Objects|Nail clipper|قصافة أظافر
+Everyday Objects|Soap bar|قطعة صابون
+Everyday Objects|Shampoo bottle|زجاجة شامبو
+Everyday Objects|Tissue box|علبة مناديل
+Everyday Objects|Remote control|جهاز تحكم
+Everyday Objects|Door mat|دعاسة باب
+Everyday Objects|Curtain|ستارة
+Everyday Objects|Carpet|سجادة
+Everyday Objects|Shoe rack|رف أحذية
+Everyday Objects|Bedside table|طاولة جانبية
+Everyday Objects|Wardrobe|خزانة ملابس
+Everyday Objects|Bookshelf|رف كتب
+Everyday Objects|Hanger|علاقة ملابس
+Everyday Objects|Laundry basket|سلة غسيل
+Everyday Objects|Fireplace|مدفأة
+Everyday Objects|Bed sheet|ملاءة سرير
+Everyday Objects|Pillowcase|غطاء وسادة
+Everyday Objects|Laundry detergent|منظف ملابس
+Everyday Objects|Clothesline|حبل غسيل
+Everyday Objects|Spray bottle|زجاجة رش
+Everyday Objects|Flashlight|مصباح يدوي
+Everyday Objects|Batteries|بطاريات
+Everyday Objects|Extension cord|سلك تمديد
+Everyday Objects|Power strip|مشترك كهربائي
+Everyday Objects|Thermos|ترمس
+Everyday Objects|Lunch box|علبة طعام
+Everyday Objects|Food container|وعاء حفظ الطعام
+Everyday Objects|Can opener|فتاحة علب
+Everyday Objects|Vegetable peeler|مقشرة خضروات
+Everyday Objects|Grater|مبشرة
+Everyday Objects|Whisk|مضرب يدوي
+Everyday Objects|Rolling pin|شوبك
+Everyday Objects|Oven mitt|قفاز فرن
+Everyday Objects|Apron|مريلة
+Everyday Objects|Colander|مصفاة
+Everyday Objects|Measuring cup|كوب قياس
+Everyday Objects|Measuring spoon|ملعقة قياس
+Everyday Objects|Dish rack|رف تجفيف الصحون
+Everyday Objects|Soap dispenser|موزع صابون
+Everyday Objects|Lint roller|أسطوانة إزالة الوبر
+Nature & Weather|Pine tree|شجرة صنوبر
+Nature & Weather|Palm tree|نخلة
+Nature & Weather|Waterfall|شلال
+Nature & Weather|River|نهر
+Nature & Weather|Lake|بحيرة
+Nature & Weather|Mountain|جبل
+Nature & Weather|Valley|وادي
+Nature & Weather|Desert|صحراء
+Nature & Weather|Island|جزيرة
+Nature & Weather|Forest|غابة
+Nature & Weather|Rose|وردة
+Nature & Weather|Cactus|صبار
+Everyday Objects|Scissors|مقص
+Everyday Objects|Stapler|دباسة
+Everyday Objects|Paper clip|مشبك ورق
+Everyday Objects|Envelope|ظرف
+Everyday Objects|Printer|طابعة
+Everyday Objects|Computer mouse|فأرة حاسوب
+Everyday Objects|Computer keyboard|لوحة مفاتيح الحاسوب
+Everyday Objects|Computer monitor|شاشة حاسوب
+Everyday Objects|Headphones|سماعات رأس
+Everyday Objects|Earbuds|سماعات أذن
+Everyday Objects|Speaker|مكبر صوت
+Everyday Objects|Charger|شاحن
+Everyday Objects|USB flash drive|ذاكرة فلاش USB
+Everyday Objects|Power bank|شاحن متنقل
+Everyday Objects|Camera|كاميرا
+Everyday Objects|Tripod|حامل ثلاثي
+Everyday Objects|Picture frame|إطار صورة
+Everyday Objects|Vase|مزهرية
+Everyday Objects|Doorbell|جرس الباب
+Everyday Objects|Padlock|قفل
+Everyday Objects|First aid kit|حقيبة إسعافات أولية
+Everyday Objects|Sewing kit|عدة خياطة
+Everyday Objects|Measuring tape|شريط قياس
+Everyday Objects|Toolbox|صندوق أدوات
+Everyday Objects|Hammer|مطرقة
+Everyday Objects|Screwdriver|مفك براغي
+Everyday Objects|Pliers|كماشة
+Everyday Objects|Wrench|مفتاح ربط
+Everyday Objects|Paintbrush|فرشاة دهان
+Everyday Objects|Paint roller|أسطوانة طلاء`.trim().split("\n").map(line=>line.split("|"));
+  const countAfterCleanup=await env.DB.prepare("SELECT COUNT(*) AS count FROM imposter_words").first();
+  const needed=Math.max(0,700-Number(countAfterCleanup?.count||0));
+  const selected=[];
+  for(const item of candidates){
+   if(selected.length>=needed)break;
+   const key=String(item[1]||"").trim().toLocaleLowerCase();
+   if(!key||presentWords.has(key))continue;
+   presentWords.add(key);
+   selected.push(item);
+  }
+  if(selected.length<needed)throw new Error("The curated Imposter replacement list is shorter than the required word-bank gap.");
+  const now=new Date().toISOString();
+  const insertStatements=selected.map((item,index)=>env.DB.prepare("INSERT INTO imposter_words (id,category,word_en,word_ar,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind("imposter-clean-v3-"+String(index+1).padStart(3,"0"),item[0],item[1],item[2],now,now));
+  insertStatements.push(env.DB.prepare("INSERT OR IGNORE INTO imposter_word_seed_versions (version,applied_at) VALUES (?,?)").bind(cleanupVersion,now));
+  await env.DB.batch(insertStatements);
+ }
 }
+
 function imposterShuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 async function createImposterRoom(request,env){
  const user=await getSessionUser(request,env);
@@ -1095,13 +1993,13 @@ async function imposterPrepareWordOptions(env,state){
    const word=String(row.word_en||"").trim(),key=word.toLocaleLowerCase();
    if(word.length<2||seen.has(key))continue;
    seen.add(key);chosen.push({word,wordAr:String(row.word_ar||word)});
-   if(chosen.length>=4)break;
+   if(chosen.length>=9)break;
   }
  };
- const sameCategory=await env.DB.prepare("SELECT word_en,word_ar FROM imposter_words WHERE category=? AND lower(word_en)<>lower(?) ORDER BY random() LIMIT 12").bind(secret.category,secret.word).all();
+ const sameCategory=await env.DB.prepare("SELECT word_en,word_ar FROM imposter_words WHERE category=? AND lower(word_en)<>lower(?) ORDER BY random() LIMIT 20").bind(secret.category,secret.word).all();
  addRows(sameCategory.results);
- if(chosen.length<4){
-  const more=await env.DB.prepare("SELECT word_en,word_ar FROM imposter_words WHERE lower(word_en)<>lower(?) ORDER BY random() LIMIT 30").bind(secret.word).all();
+ if(chosen.length<9){
+  const more=await env.DB.prepare("SELECT word_en,word_ar FROM imposter_words WHERE lower(word_en)<>lower(?) ORDER BY random() LIMIT 60").bind(secret.word).all();
   addRows(more.results);
  }
  state.wordOptions=imposterShuffle([{word:secret.word,wordAr:secret.wordAr||secret.word},...chosen]);
@@ -1719,9 +2617,34 @@ async function logout(request, env) {
   return json({ ok: true }, 200, { "Set-Cookie": sessionCookie("", 0) });
 }
 
+async function ensureCookieConsentSchema(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS cookie_consent_records (
+    id TEXT PRIMARY KEY NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    choice TEXT NOT NULL CHECK (choice IN ('accepted','declined')),
+    policy_version TEXT NOT NULL,
+    recorded_at TEXT NOT NULL
+  )`).run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_cookie_consent_user_recorded ON cookie_consent_records(user_id,recorded_at DESC)").run();
+}
+async function recordCookieConsent(request, env) {
+  await ensureCookieConsentSchema(env);
+  const user = await getSessionUser(request, env);
+  if (!user) return json({ error: "Sign in to attach this consent choice to your account." }, 401);
+  const body = await readBody(request);
+  const choice = cleanText(body.choice, 16);
+  const policyVersion = cleanText(body.policyVersion, 40);
+  if (!["accepted","declined"].includes(choice)) return json({ error: "Choose accept or decline." }, 400);
+  if (!/^jalsa-cookie-v[12]-[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(policyVersion)) return json({ error: "Invalid cookie policy version." }, 400);
+  const recordedAt = new Date().toISOString();
+  await env.DB.prepare("INSERT INTO cookie_consent_records (id,user_id,choice,policy_version,recorded_at) VALUES (?,?,?,?,?)")
+    .bind(crypto.randomUUID(), user.id, choice, policyVersion, recordedAt).run();
+  return json({ ok: true, choice, recordedAt });
+}
 async function listUsers(request, env) {
   if (!await requireAdmin(request, env)) return json({ error: "Administrator access required." }, 403);
   await ensureSubscriptionSchema(env);
+  await ensureCookieConsentSchema(env);
   const result = await env.DB.prepare(
     `SELECT u.id, u.display_name AS name, u.email, u.email_verified, u.created_at, u.verified_at, u.last_login_at,
             u.birth_date, u.updated_at, u.banned_at, u.banned_reason,
@@ -1732,10 +2655,13 @@ async function listUsers(request, env) {
             COALESCE(p.current_period_start, b.current_period_start) AS billing_period_start,
             COALESCE(p.current_period_end, b.current_period_end) AS billing_period_end,
             COALESCE(p.cancel_at_period_end, b.cancel_at_period_end, 0) AS billing_cancel_at_period_end,
-            CASE WHEN p.paddle_subscription_id IS NOT NULL THEN 'paddle' WHEN b.stripe_subscription_id IS NOT NULL THEN 'stripe' ELSE NULL END AS billing_provider
+            CASE WHEN p.paddle_subscription_id IS NOT NULL THEN 'paddle' WHEN b.stripe_subscription_id IS NOT NULL THEN 'stripe' ELSE NULL END AS billing_provider,
+            c.choice AS cookie_consent_choice, c.recorded_at AS cookie_consent_recorded_at,
+            c.policy_version AS cookie_consent_policy_version
      FROM users u LEFT JOIN user_subscriptions g ON g.user_id=u.id
      LEFT JOIN billing_subscriptions b ON b.user_id=u.id
      LEFT JOIN paddle_subscriptions p ON p.user_id=u.id
+     LEFT JOIN cookie_consent_records c ON c.id=(SELECT id FROM cookie_consent_records WHERE user_id=u.id ORDER BY recorded_at DESC LIMIT 1)
      ORDER BY u.created_at DESC LIMIT 1000`,
   ).all();
   return json({ users: result.results || [] });
