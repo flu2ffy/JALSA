@@ -1863,7 +1863,7 @@ Everyday Objects|Paint roller|أسطوانة طلاء`.trim().split("\n").map(li
    const category=String(row.category||"").trim().toLocaleLowerCase();
    const word=String(row.word_en||"").trim().toLocaleLowerCase();
    const allowed=approvedByCategory.get(category);
-   const managedId=/^(?:seed-\\d+|imposter-700-|imposter-clean-v3-)/.test(String(row.id||""));
+   const managedId=/^(?:seed-|imposter-700-|imposter-clean-v3-)/.test(String(row.id||""));
    if(blockedNames.has(word)||!allowed||(managedId&&!allowed.has(word))){
     deletes.push(env.DB.prepare("DELETE FROM imposter_words WHERE id=?").bind(row.id));
    }
