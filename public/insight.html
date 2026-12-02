@@ -26,20 +26,17 @@ button{border:0;border-radius:28px;padding:14px 22px;font-weight:900;background:
 .coin-pick{display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px 8px;border-radius:18px;background:#fffaf1;border:2px solid #dec08d;color:#4b1b21;box-shadow:none;min-width:0}
 .coin-pick.selected{border-color:#a62b32;background:#ffe1b8;box-shadow:0 0 0 3px #a62b3222}
 .coin-pick strong{font-size:17px}.coin-pick small{font-size:12px;color:#765f57;text-align:center}
-.coin-pick-face,.coin-face-result{width:clamp(82px,24vw,124px);aspect-ratio:1;border-radius:50%;background-image:url('/insight-coin-faces.webp');background-repeat:no-repeat;background-size:200% 100%;box-shadow:0 8px 18px #45101844,inset 0 0 0 3px #f7d68f}
-.coin-pick-face.warrior,.coin-face-result.warrior{background-position:left center}
-.coin-pick-face.tree,.coin-face-result.tree{background-position:right center}
+.coin-pick-face,.coin-face-result{width:clamp(82px,24vw,124px);aspect-ratio:1;border-radius:50%;background-image:url('/insight-card-en.webp');background-repeat:no-repeat;background-size:373.2% 210%;box-shadow:0 8px 18px #45101844,inset 0 0 0 3px #f7d68f}
+.coin-pick-face.warrior,.coin-face-result.warrior{background-position:29.6% 75.8%}
+.coin-pick-face.tree,.coin-face-result.tree{background-position:67.2% 75.8%}
 .coin-face-result{width:115px;display:block;margin:12px auto}
-.coin-stage{perspective:1000px;margin:20px auto;width:176px;height:176px}
-.coin{width:100%;height:100%;position:relative;transform-style:preserve-3d;border-radius:50%;transition:transform .8s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 15px 18px #45101899)}
-.coin-face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;border:4px solid #f5d28a;background-image:url('/insight-coin-faces.webp');background-size:200% 100%;background-repeat:no-repeat;box-shadow:inset 0 0 0 3px #f9e3aa}
-.coin-face.warrior{background-position:left center}
-.coin-face.tree{background-position:right center}
-.coin-back{transform:rotateY(180deg)}
-.coin.spinning{animation:coinSpin 1.35s cubic-bezier(.15,.75,.15,1)}
-@keyframes coinSpin{0%{transform:rotateY(0) rotateZ(0)}45%{transform:rotateY(1080deg) rotateZ(16deg)}100%{transform:rotateY(1980deg) rotateZ(0)}}
-@media(max-width:520px){.question-kept p{font-size:18px}.coin-pick-grid{gap:8px}.coin-pick{padding:10px 5px}.coin-stage{width:150px;height:150px}}
-.danger-screen{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at center,#e92a39 0,#a9081d 52%,#45000b 100%);color:white;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center;animation:redPulse 1.4s ease-in-out infinite alternate}
+.coin-stage{margin:20px auto;width:176px;height:176px}
+.coin{width:100%;height:100%;position:relative;border-radius:50%;filter:drop-shadow(0 15px 18px #45101899)}
+.coin-face{position:absolute;inset:0;border-radius:50%;border:4px solid #f5d28a;background-image:url('/insight-card-en.webp');background-size:373.2% 210%;background-repeat:no-repeat;box-shadow:inset 0 0 0 3px #f9e3aa;display:none}
+.coin-face.warrior{background-position:29.6% 75.8%}
+.coin-face.tree{background-position:67.2% 75.8%}
+.coin.show-warrior .coin-face.warrior,.coin.show-tree .coin-face.tree{display:block}
+@media(max-width:520px){.question-kept p{font-size:18px}.coin-pick-grid{gap:8px}.coin-pick{padding:10px 5px}.coin-stage{width:150px;height:150px}}.danger-screen{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at center,#e92a39 0,#a9081d 52%,#45000b 100%);color:white;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center;animation:redPulse 1.4s ease-in-out infinite alternate}
 .danger-screen .inner{width:min(760px,100%);padding:clamp(25px,6vw,58px);border:3px solid #ffb6a6;border-radius:30px;box-shadow:0 0 90px #ff172c99,inset 0 0 50px #ff9b8c33;background:#5a001a66}
 .danger-screen h2{font:bold clamp(32px,7vw,62px) Georgia,serif;color:#fff;margin:0 0 20px}.danger-screen p{font-size:clamp(22px,4vw,36px);line-height:1.3;margin:0}
 @keyframes redPulse{from{filter:saturate(1)}to{filter:saturate(1.4) brightness(1.16)}}
@@ -55,17 +52,14 @@ button{border:0;border-radius:28px;padding:14px 22px;font-weight:900;background:
 .coin-flip-close{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:4;width:46px;height:46px;border:1px solid #ffd98599;border-radius:50%;background:#2b1114;color:#fff2d4;font-size:30px;line-height:1;cursor:pointer;box-shadow:0 4px 18px #0006}
 .coin-flip-eyebrow{font-size:13px;font-weight:900;letter-spacing:5px;color:#ffd985;text-transform:uppercase;text-shadow:0 2px 16px #ffb83c88}
 .coin-flip-title{font:bold clamp(29px,6vw,54px) Georgia,serif;color:#fff2d4;margin:0;text-shadow:0 4px 25px #ffb64a66}
-.coin-flip-stage{width:min(72vw,420px);aspect-ratio:1;display:grid;place-items:center;perspective:1500px;-webkit-perspective:1500px}
-.coin-flip-coin{width:100%;height:100%;position:relative;border-radius:50%;will-change:transform;transform-origin:center center}
-.coin-flip-coin:before{content:"";position:absolute;inset:1.5%;z-index:0;border-radius:50%;border:12px ridge #d58b27;background:linear-gradient(135deg,#ffe5a2,#a65b18 45%,#f9ce6d 70%,#754016);box-shadow:0 0 50px #f5b84955,inset 0 0 15px #60300e}
-.coin-flip-face{position:absolute;inset:0;z-index:1;box-sizing:border-box;width:100%;height:100%;border-radius:50%;display:none;background-image:url('/insight-card-en.webp');background-repeat:no-repeat;background-size:373.2% 210.0%;border:7px solid #f5d68e;box-shadow:inset 0 0 0 3px #7f4a17,0 0 24px #ffce6b66}
+.coin-flip-stage{width:min(72vw,420px);aspect-ratio:1;display:grid;place-items:center;perspective:none;-webkit-perspective:none;filter:none}
+.coin-flip-coin{width:100%;height:100%;position:relative;border-radius:50%;will-change:transform;transform-origin:center center;transform:translateZ(0);box-shadow:0 18px 34px #09030688}
+.coin-flip-coin:before{content:"";position:absolute;inset:1.5%;z-index:0;border-radius:50%;border:12px ridge #d58b27;background:linear-gradient(135deg,#ffe5a2,#a65b18 45%,#f9ce6d 70%,#754016);box-shadow:inset 0 0 15px #60300e}
+.coin-flip-face{position:absolute;inset:0;z-index:1;box-sizing:border-box;width:100%;height:100%;border-radius:50%;display:none;background-image:url('/insight-card-en.webp');background-repeat:no-repeat;background-size:373.2% 210%;border:7px solid #f5d68e;box-shadow:inset 0 0 0 3px #7f4a17}
 .coin-flip-face.warrior{background-position:29.6% 75.8%}
 .coin-flip-face.tree{background-position:67.2% 75.8%}
-.coin-flip-coin.is-spinning{animation:coinFullSpin 3.15s cubic-bezier(.18,.72,.16,1) both}
-@keyframes coinFullSpin{0%{transform:perspective(1200px) rotateY(0deg) rotateX(18deg) rotateZ(0deg) scaleX(1) scaleY(.96)}15%{transform:perspective(1200px) rotateY(84deg) rotateX(12deg) rotateZ(8deg) scaleX(.32) scaleY(1.02)}30%{transform:perspective(1200px) rotateY(0deg) rotateX(-10deg) rotateZ(-2deg) scaleX(1) scaleY(1)}45%{transform:perspective(1200px) rotateY(-84deg) rotateX(12deg) rotateZ(-8deg) scaleX(.32) scaleY(1.02)}60%{transform:perspective(1200px) rotateY(0deg) rotateX(-8deg) rotateZ(2deg) scaleX(1) scaleY(1)}75%{transform:perspective(1200px) rotateY(84deg) rotateX(10deg) rotateZ(8deg) scaleX(.32) scaleY(1.02)}90%{transform:perspective(1200px) rotateY(0deg) rotateX(-5deg) rotateZ(-1deg) scaleX(1) scaleY(1)}100%{transform:perspective(1200px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scaleX(1) scaleY(1)}}
-.coin-flip-coin.is-settled{transform:perspective(1200px) rotateX(0deg) scale(1);animation:coinSettle .55s cubic-bezier(.2,.8,.2,1)}
-@keyframes coinSettle{0%{transform:perspective(1200px) rotateX(8deg) scale(1.04)}65%{transform:perspective(1200px) rotateX(-2deg) scale(.99)}100%{transform:perspective(1200px) rotateX(0deg) scale(1)}}
-.coin-flip-caption{margin:0;color:#ffdda1;font-size:clamp(16px,3vw,22px);font-weight:800;text-shadow:0 2px 14px #000}
+.coin-flip-coin.is-spinning{animation:coinFastFlip 1.8s cubic-bezier(.25,.75,.2,1) both}
+@keyframes coinFastFlip{0%,100%{transform:translateZ(0) rotateZ(0deg) scaleX(1) scaleY(1)}14%{transform:translateZ(0) rotateZ(7deg) scaleX(.12) scaleY(1.03)}18%{transform:translateZ(0) rotateZ(9deg) scaleX(.055) scaleY(1.03)}22%{transform:translateZ(0) rotateZ(7deg) scaleX(.12) scaleY(1.03)}34%{transform:translateZ(0) rotateZ(0deg) scaleX(1) scaleY(1)}47%{transform:translateZ(0) rotateZ(-7deg) scaleX(.12) scaleY(1.03)}51%{transform:translateZ(0) rotateZ(-9deg) scaleX(.055) scaleY(1.03)}55%{transform:translateZ(0) rotateZ(-7deg) scaleX(.12) scaleY(1.03)}67%{transform:translateZ(0) rotateZ(0deg) scaleX(1) scaleY(1)}80%{transform:translateZ(0) rotateZ(7deg) scaleX(.12) scaleY(1.03)}84%{transform:translateZ(0) rotateZ(9deg) scaleX(.055) scaleY(1.03)}88%{transform:translateZ(0) rotateZ(7deg) scaleX(.12) scaleY(1.03)}}.coin-flip-caption{margin:0;color:#ffdda1;font-size:clamp(16px,3vw,22px);font-weight:800;text-shadow:0 2px 14px #000}
 .coin-flip-outcome{max-width:650px;padding:18px 26px;border-radius:20px;border:1px solid #edc36f88;background:#1b0b0ecf;box-shadow:0 10px 40px #0006;animation:outcomeRise .45s ease-out both}
 .coin-flip-outcome[hidden]{display:none}
 .coin-flip-outcome strong{display:block;color:#ffdc8a;font:bold clamp(22px,4vw,32px) Georgia,serif;margin-bottom:7px}
@@ -167,7 +161,7 @@ function questionKeptMarkup(question){return "<div class='question-kept'><small>
 function targetChoiceMarkup(players,question){
  const kept=questionKeptMarkup(question);
  if(choiceStep==="player")return kept+"<div class='choice-step'><h2>"+tr("chooseAnswer")+"</h2><div id='answerChoices'>"+players.filter(p=>p.id!==playerId).map(p=>"<button type='button' data-player-id='"+esc(p.id)+"' class='name-choice "+(chosenAnswer===p.id?"selected":"")+"'>"+esc(p.name)+"</button>").join("")+"</div><button onclick='continueToCoin()' "+(!chosenAnswer?"disabled":"")+">"+tr("continue")+"</button></div>";
- return kept+"<div class='choice-step'><button class='name-choice' onclick='backToPlayers()'>"+tr("back")+"</button><h2>"+tr("chooseCoin")+"</h2><div class='coin-pick-grid'><button type='button' data-coin-choice='warrior' class='coin-pick "+(chosenSide==="warrior"?"selected":"")+"'><span class='coin-pick-face warrior'></span><strong>"+tr("warrior")+"</strong><small>"+tr("warriorDesc")+"</small></button><button type='button' data-coin-choice='tree' class='coin-pick "+(chosenSide==="tree"?"selected":"")+"'><span class='coin-pick-face tree'></span><strong>"+tr("tree")+"</strong><small>"+tr("treeDesc")+"</small></button></div><div class='coin-stage'><div id='coin' class='coin'><div class='coin-face warrior'></div><div class='coin-face tree coin-back'></div></div></div><button onclick='flipCoin()' "+(!chosenSide||isSending?"disabled":"")+">"+tr("flip")+"</button><p id='flipError' class='status'></p></div>";
+ return kept+"<div class='choice-step'><button class='name-choice' onclick='backToPlayers()'>"+tr("back")+"</button><h2>"+tr("chooseCoin")+"</h2><div class='coin-pick-grid'><button type='button' data-coin-choice='warrior' class='coin-pick "+(chosenSide==="warrior"?"selected":"")+"'><span class='coin-pick-face warrior'></span><strong>"+tr("warrior")+"</strong><small>"+tr("warriorDesc")+"</small></button><button type='button' data-coin-choice='tree' class='coin-pick "+(chosenSide==="tree"?"selected":"")+"'><span class='coin-pick-face tree'></span><strong>"+tr("tree")+"</strong><small>"+tr("treeDesc")+"</small></button></div><div class='coin-stage'><div id='coin' class='coin "+(chosenSide==="tree"?"show-tree":"show-warrior")+"'><div class='coin-face warrior'></div><div class='coin-face tree'></div></div></div><button onclick='flipCoin()' "+(!chosenSide||isSending?"disabled":"")+">"+tr("flip")+"</button><p id='flipError' class='status'></p></div>";
 }
 function sendQuestion(){
  const targetId=$("targetSelect")?.value,field=$("questionInput"),question=field?.value.trim()||"",error=$("questionError");
@@ -180,7 +174,7 @@ function chooseAnswer(id){chosenAnswer=id;lastRenderKey="";poll()}
 function continueToCoin(){if(!chosenAnswer)return;choiceStep="coin";lastRenderKey="";poll()}
 function backToPlayers(){choiceStep="player";chosenSide="";lastRenderKey="";poll()}
 function chooseSide(side){chosenSide=side;lastRenderKey="";poll()}
-async function flipCoin(){if(!chosenAnswer||!chosenSide||isSending)return;isSending=true;const coin=$("coin");if(coin)coin.classList.add("spinning");const result=await playerAction("flip",{answerId:chosenAnswer,coinChoice:chosenSide});if(result!==true){isSending=false;const e=$("flipError");if(e)e.textContent=result;lastRenderKey=""}}
+async function flipCoin(){if(!chosenAnswer||!chosenSide||isSending)return;isSending=true;const result=await playerAction("flip",{answerId:chosenAnswer,coinChoice:chosenSide});if(result!==true){isSending=false;const e=$("flipError");if(e)e.textContent=result;lastRenderKey=""}}
 document.addEventListener("click",event=>{
  const playerButton=event.target.closest("[data-player-id]");
  if(playerButton&&$("answerChoices")?.contains(playerButton)){chooseAnswer(playerButton.dataset.playerId);return}
@@ -209,25 +203,25 @@ function showFullScreenCoinFlip(s){
  const coin=$("fullPageCoin");
  const warriorFace=$("fullPageCoinWarrior"),treeFace=$("fullPageCoinTree");
  const showFace=face=>{warriorFace.style.display=face==="warrior"?"block":"none";treeFace.style.display=face==="tree"?"block":"none"};
- showFace("warrior");
- // Swap sides only while the coin is nearly edge-on. This guarantees both faces
- // appear clearly and avoids the browser's unreliable hidden-backface rendering.
+ const startSide=result.coinChoice==="tree"?"tree":"warrior";
+ showFace(startSide);
+ // Flip quickly and swap original artwork near the thin edge of the coin.
  requestAnimationFrame(()=>{
   coin.classList.add("is-spinning");
-  [470,1417,2362].forEach((delay,index)=>setTimeout(()=>{
+  [324,918,1512].forEach((delay,index)=>setTimeout(()=>{
    if(coinAnimationRound!==roundKey)return;
-   showFace(index%2===0?"tree":"warrior");
+   const nextSide=index===2?finalSide:(index%2===0?(startSide==="tree"?"warrior":"tree"):startSide);
+   showFace(nextSide);
   },delay));
-  setTimeout(()=>{if(coinAnimationRound===roundKey)showFace(finalSide)},3150);
  });
  setTimeout(()=>{
   if(coinAnimationRound!==roundKey)return;
   showFace(finalSide);
-  coin.classList.remove("is-spinning");coin.classList.add("is-settled");
+  coin.classList.remove("is-spinning");
   $("fullPageCoinOutcome").hidden=false;
   const title=overlay.querySelector(".coin-flip-title");
   if(title)title.textContent=status;
- },3300);
+ },1900);
 }
 function hideFullScreenCoinFlip(){
  const overlay=$("coinFlipOverlay");
