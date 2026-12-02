@@ -2006,6 +2006,11 @@ async function imposterPrepareWordOptions(env,state){
  }
  state.wordOptions=imposterShuffle([{word:secret.word,wordAr:secret.wordAr||secret.word},...chosen]);
 }
+function imposterChooseSecretWord(words,previousCategory=""){
+ const alternate=previousCategory?(words||[]).filter(item=>item.category!==previousCategory):[];
+ const candidates=alternate.length?alternate:(words||[]);
+ return imposterShuffle(candidates)[0]||null;
+}
 async function imposterHostAction(request,env){
  const user=await getSessionUser(request,env);
  if(!user)return json({error:"Please sign in again."},401);
@@ -2020,8 +2025,8 @@ async function imposterHostAction(request,env){
   const words=await env.DB.prepare("SELECT category,word_en,word_ar FROM imposter_words").all();
   if(!words.results?.length)return json({error:"No words are available."},400);
   const previousCategory=restarting?String(state.secret?.category||""):"";
-  const alternateCategoryWords=previousCategory?words.results.filter(item=>item.category!==previousCategory):[];
-  const secret=imposterShuffle(alternateCategoryWords.length?alternateCategoryWords:words.results)[0];
+  const secret=imposterChooseSecretWord(words.results,previousCategory);
+  if(!secret)return json({error:"No Imposter words are available."},400);
   const imposter=imposterShuffle(state.players)[0];
   state.stage="playing";state.secret={category:secret.category,word:secret.word_en,wordAr:secret.word_ar||secret.word_en};
   state.roles={};state.players.forEach(p=>state.roles[p.id]=p.id===imposter.id?"imposter":"player");
