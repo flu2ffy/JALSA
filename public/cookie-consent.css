@@ -1,0 +1,24 @@
+:root{--jalsa-cookie-ink:#33231f;--jalsa-cookie-muted:#6d625d;--jalsa-cookie-blue:#2563eb;--jalsa-cookie-paper:#fffaf2;--jalsa-cookie-line:#ead8c4;--jalsa-cookie-wine:#741f2a}
+#jalsa-cookie-banner{position:fixed;z-index:999999;inset-inline:20px;bottom:18px;margin:0 auto;max-width:900px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:22px;padding:20px 22px;background:var(--jalsa-cookie-paper);color:var(--jalsa-cookie-ink);border:1px solid var(--jalsa-cookie-line);border-radius:20px;box-shadow:0 18px 55px rgba(35,18,13,.24);font-family:Arial,Helvetica,sans-serif;text-align:start}
+#jalsa-cookie-banner[hidden]{display:none!important}
+#jalsa-cookie-banner .jalsa-cookie-heading{display:block;font-size:16px;font-weight:800;margin:0 0 6px}
+#jalsa-cookie-banner .jalsa-cookie-description{font-size:13px;line-height:1.6;color:var(--jalsa-cookie-muted);margin:0 0 8px}
+#jalsa-cookie-banner .jalsa-cookie-policy{color:var(--jalsa-cookie-blue);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#jalsa-cookie-banner .jalsa-cookie-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+#jalsa-cookie-banner button{font:700 14px Arial,Helvetica,sans-serif;cursor:pointer;border-radius:12px}
+#jalsa-cookie-banner .jalsa-cookie-accept{border:1px solid var(--jalsa-cookie-wine);background:var(--jalsa-cookie-wine);color:#fff8ed;padding:14px 27px;min-width:118px;box-shadow:0 5px 14px rgba(116,31,42,.18)}
+#jalsa-cookie-banner .jalsa-cookie-decline{border:1px solid transparent;background:transparent;color:#665c58;padding:8px 10px;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+#jalsa-cookie-banner button:focus-visible,#jalsa-cookie-banner a:focus-visible,#jalsa-cookie-settings:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+#jalsa-cookie-settings{display:inline-flex;align-items:center;margin-inline-start:12px;border:0;background:transparent;color:var(--jalsa-cookie-blue);font:600 12px Arial,Helvetica,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}
+.jalsa-cookie-policy-card{max-width:900px;margin:32px auto;padding:clamp(22px,4vw,42px);background:#fffaf2;border:1px solid #ead8c4;border-radius:24px;box-shadow:0 12px 38px rgba(35,18,13,.08);color:#33231f;font-family:Arial,Helvetica,sans-serif;line-height:1.75}
+.jalsa-cookie-policy-card h1,.jalsa-cookie-policy-card h2{font-family:Georgia,serif;color:#651a24;line-height:1.2}
+.jalsa-cookie-policy-card h1{font-size:clamp(32px,5vw,48px);margin:8px 0 10px}
+.jalsa-cookie-policy-card h2{font-size:22px;margin:30px 0 8px}
+.jalsa-cookie-policy-card p,.jalsa-cookie-policy-card li{font-size:15px;color:#554944}
+.jalsa-cookie-policy-card a{color:#2563eb;text-decoration:underline;text-underline-offset:3px}
+.jalsa-cookie-policy-card .jalsa-policy-date{font-size:13px;color:#83736c}
+.jalsa-cookie-policy-card .jalsa-policy-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.jalsa-cookie-policy-card .jalsa-policy-actions button,.jalsa-cookie-policy-card .jalsa-policy-actions a{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;padding:12px 18px;font-weight:700}
+.jalsa-cookie-policy-card .jalsa-policy-actions button{background:#741f2a;color:#fff8ed;border:1px solid #741f2a;cursor:pointer}
+.jalsa-cookie-policy-card .jalsa-policy-actions a{background:#fff;border:1px solid #ead8c4;color:#741f2a;text-decoration:none}
+@media(max-width:700px){#jalsa-cookie-banner{inset-inline:10px;bottom:10px;grid-template-columns:1fr;gap:12px;padding:16px;border-radius:17px}#jalsa-cookie-banner .jalsa-cookie-actions{justify-content:stretch;display:grid;grid-template-columns:1fr auto}#jalsa-cookie-banner .jalsa-cookie-accept{min-width:0;width:100%;padding:14px 20px}#jalsa-cookie-banner .jalsa-cookie-decline{justify-self:end}.jalsa-cookie-policy-card{margin:16px 10px;padding:22px 18px}}
