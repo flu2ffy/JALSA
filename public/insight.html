@@ -212,11 +212,14 @@ function showFullScreenCoinFlip(s){
  showFace("warrior");
  // Swap sides only while the coin is nearly edge-on. This guarantees both faces
  // appear clearly and avoids the browser's unreliable hidden-backface rendering.
- [470,1417,2362].forEach((delay,index)=>setTimeout(()=>{
-  if(coinAnimationRound!==roundKey)return;
-  showFace(index%2===0?"tree":"warrior");
- },delay));
- requestAnimationFrame(()=>coin.classList.add("is-spinning"));
+ requestAnimationFrame(()=>{
+  coin.classList.add("is-spinning");
+  [470,1417,2362].forEach((delay,index)=>setTimeout(()=>{
+   if(coinAnimationRound!==roundKey)return;
+   showFace(index%2===0?"tree":"warrior");
+  },delay));
+  setTimeout(()=>{if(coinAnimationRound===roundKey)showFace(finalSide)},3150);
+ });
  setTimeout(()=>{
   if(coinAnimationRound!==roundKey)return;
   showFace(finalSide);
