@@ -29,7 +29,9 @@ button{border:0;border-radius:28px;padding:14px 22px;font-weight:900;background:
 .coin-pick-face,.coin-face-result{width:clamp(82px,24vw,124px);aspect-ratio:1;border-radius:50%;background-image:url('/insight-coin-faces.webp');background-repeat:no-repeat;background-size:200% 100%;box-shadow:0 8px 18px #45101844,inset 0 0 0 3px #f7d68f}
 .coin-pick-face.warrior,.coin-face-result.warrior{background-position:left center}
 .coin-pick-face.tree,.coin-face-result.tree{background-position:right center}
-.coin-face-result{width:115px;display:block;margin:12px auto}
+.coin-face-result{width:115px;display:block;margin:12px auto;background-size:100% 100%;background-repeat:no-repeat;box-shadow:0 8px 18px #45101844}
+.coin-face-result.warrior{background-image:url('/insight-coin-warrior.webp');background-position:center}
+.coin-face-result.tree{background-image:url('/insight-coin-tree.webp');background-position:center}
 .coin-stage{perspective:1000px;margin:20px auto;width:176px;height:176px}
 .coin{width:100%;height:100%;position:relative;transform-style:preserve-3d;border-radius:50%;transition:transform .8s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 15px 18px #45101899)}
 .coin-face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;border:4px solid #f5d28a;background-image:url('/insight-coin-faces.webp');background-size:200% 100%;background-repeat:no-repeat;box-shadow:inset 0 0 0 3px #f9e3aa}
@@ -58,7 +60,9 @@ button{border:0;border-radius:28px;padding:14px 22px;font-weight:900;background:
 .coin-flip-stage{width:min(72vw,420px);aspect-ratio:1;display:grid;place-items:center;perspective:1500px;filter:drop-shadow(0 26px 32px #090306aa)}
 .coin-flip-coin{width:100%;height:100%;position:relative;transform-style:preserve-3d;border-radius:50%;--coin-final:0deg;transform:rotateY(var(--coin-final));}
 .coin-flip-coin:before{content:"";position:absolute;inset:1.5%;border-radius:50%;border:12px ridge #d58b27;background:linear-gradient(135deg,#ffe5a2,#a65b18 45%,#f9ce6d 70%,#754016);box-shadow:0 0 50px #f5b84955,inset 0 0 15px #60300e;transform:translateZ(-9px)}
-.coin-flip-face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;background-image:url('/insight-coin-faces.webp');background-repeat:no-repeat;background-size:200% 100%;border:7px solid #f5d68e;box-shadow:inset 0 0 0 3px #7f4a17,0 0 24px #ffce6b66}
+.coin-flip-face{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:50%;backface-visibility:hidden;object-fit:contain;overflow:visible;filter:drop-shadow(0 0 10px #f7c55b66)}
+.coin-flip-face.warrior{transform:translateZ(5px)}
+.coin-flip-face.tree{transform:rotateY(180deg) translateZ(5px)}
 .coin-flip-face.warrior{background-position:left center;transform:translateZ(2px)}
 .coin-flip-face.tree{background-position:right center;transform:rotateY(180deg) translateZ(2px)}
 .coin-flip-coin.is-spinning{animation:coinFullSpin 3.15s cubic-bezier(.12,.68,.13,1) both}
@@ -203,7 +207,8 @@ function showFullScreenCoinFlip(s){
  if(s.revealed&&s.reveal){
   details="<p>“"+esc(s.reveal.question)+"”</p><p>"+esc(s.reveal.targetName)+" "+tr("answered")+" <strong>"+esc(s.reveal.answerName)+"</strong></p>";
  }
- overlay.innerHTML="<button type='button' class='coin-flip-close' onclick='dismissFullScreenCoinFlip()' aria-label='Close'>×</button><div class='coin-flip-content'><div class='coin-flip-eyebrow'>JALSA · INSIGHT</div><h2 class='coin-flip-title'>"+tr("coinInMotion")+"</h2><div class='coin-flip-stage'><div id='fullPageCoin' class='coin-flip-coin'><div class='coin-flip-face warrior'></div><div class='coin-flip-face tree'></div></div></div><p class='coin-flip-caption'>"+tr("landed")+" "+coinName+"</p><div id='fullPageCoinOutcome' class='coin-flip-outcome' hidden><strong>"+status+"</strong>"+details+"<p>"+tr("landed")+" "+coinName+"</p></div></div>";
+ const closeButton=s.isHost?"":"<button type='button' class='coin-flip-close' onclick='dismissFullScreenCoinFlip(event)' aria-label='Close'>×</button>";
+ overlay.innerHTML=closeButton+"<div class='coin-flip-content'><div class='coin-flip-eyebrow'>JALSA · INSIGHT</div><h2 class='coin-flip-title'>"+tr("coinInMotion")+"</h2><div class='coin-flip-stage'><div id='fullPageCoin' class='coin-flip-coin'><img class='coin-flip-face warrior' src='/insight-coin-warrior.webp' alt='Warrior coin face'><img class='coin-flip-face tree' src='/insight-coin-tree.webp' alt='Tree of Life coin face'></div></div><p class='coin-flip-caption'>"+tr("landed")+" "+coinName+"</p><div id='fullPageCoinOutcome' class='coin-flip-outcome' hidden><strong>"+status+"</strong>"+details+"<p>"+tr("landed")+" "+coinName+"</p></div></div>";
  overlay.classList.add("is-visible");
  const coin=$("fullPageCoin");
  coin.style.setProperty("--coin-final",finalSide==="tree"?"180deg":"0deg");
@@ -221,7 +226,9 @@ function hideFullScreenCoinFlip(){
  if(overlay){overlay.classList.remove("is-visible");overlay.remove()}
  coinAnimationRound="";dismissedCoinRound="";
 }
-function dismissFullScreenCoinFlip(){
+function dismissFullScreenCoinFlip(event){
+ if(event){event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation()}
+ // This is a local phone-screen action only: never call the game API or change shared room state.
  dismissedCoinRound=coinAnimationRound;
  const overlay=$("coinFlipOverlay");if(overlay){overlay.classList.remove("is-visible");overlay.remove()}
  coinAnimationRound="";$("resultTitle").textContent=tr("roundComplete");$("resultContent").innerHTML="<p class='center muted'>"+tr("waitingNext")+"</p>";
