@@ -1744,7 +1744,8 @@ Everyday Objects|Bedside table|طاولة جانبية
 Everyday Objects|Wardrobe|خزانة ملابس
 Everyday Objects|Bookshelf|رف كتب
 Everyday Objects|Hanger|علاقة ملابس
-Everyday Objects|Laundry basket|سلة غسيل`.trim().split("\n").map(line=>line.split("|"));
+Everyday Objects|Laundry basket|سلة غسيل
+Everyday Objects|Fireplace|مدفأة`.trim().split("\n").map(line=>line.split("|"));
   const countAfterCleanup=await env.DB.prepare("SELECT COUNT(*) AS count FROM imposter_words").first();
   const needed=Math.max(0,700-Number(countAfterCleanup?.count||0));
   const selected=[];
