@@ -1618,6 +1618,150 @@ async function ensureImposterSchema(env){
   await env.DB.batch(statements);
  }
 }
+ const cleanupVersion="imposter-clean-word-bank-v2";
+ const cleanupApplied=await env.DB.prepare("SELECT version FROM imposter_word_seed_versions WHERE version=? LIMIT 1").bind(cleanupVersion).first();
+ if(!cleanupApplied){
+  const removals=[["Cars",""]];
+  const removeWords=[["Fruit","Yuzu"],["Fruit","Medlar"],["Fruit","Salak"],["Fruit","Feijoa"],["Fruit","Longan"],["Fruit","Mangosteen"],["Fruit","Breadfruit"],["Fruit","Sapodilla"],["Fruit","Gooseberry"],["Fruit","Kumquat"],["Fruit","Soursop"],["Fruit","Boysenberry"],["Fruit","Elderberry"],["Restaurant","Caribou Coffee"],["Restaurant","Joe & The Juice"],["Restaurant","Pret A Manger"],["Restaurant","CAVA"],["Restaurant","Zaxby's"],["Restaurant","Gazebo"],["Restaurant","Bosporus"],["Restaurant","Fuddruckers"],["Restaurant","Texas de Brazil"],["Restaurant","MADO"],["Electronics","NAS storage"],["Electronics","Smart thermostat"],["Electronics","E-reader"],["Electronics","Graphics tablet"],["Electronics","Audio mixer"],["Electronics","Smart scale"],["Animals","Moose"],["Animals","Elk"],["Animals","Salamander"],["Animals","Toad"],["Animals","Orangutan"],["Animals","Porcupine"],["Animals","Skunk"],["Drinks","Root beer"],["Drinks","Rose milk"],["Music","Chorus"],["Music","Melody"],["Music","Rhythm"],["Video Games","Hollow Knight"],["Video Games","Stardew Valley"],["Space & Science","Orbit"],["Space & Science","Molecule"],["Space & Science","Electron"],["Places","Marina"],["Places","Ferry terminal"],["Places","Observatory"],["Places","Courthouse"]];
+  const removalStatements=[env.DB.prepare("DELETE FROM imposter_words WHERE lower(category)=lower(?)").bind("Cars")];
+  for(const item of removeWords){
+   removalStatements.push(env.DB.prepare("DELETE FROM imposter_words WHERE lower(category)=lower(?) AND lower(word_en)=lower(?)").bind(item[0],item[1]));
+  }
+  await env.DB.batch(removalStatements);
+  const presentRows=await env.DB.prepare("SELECT lower(word_en) AS word_key FROM imposter_words").all();
+  const presentWords=new Set((presentRows.results||[]).map(row=>String(row.word_key||"")));
+  const candidates=String.raw`Nature & Weather|Clear sky|سماء صافية
+Nature & Weather|Cloudy sky|سماء غائمة
+Nature & Weather|Drizzle|رذاذ
+Nature & Weather|Downpour|مطر غزير
+Nature & Weather|Heavy rain|أمطار غزيرة
+Nature & Weather|Light rain|مطر خفيف
+Nature & Weather|Snowstorm|عاصفة ثلجية
+Nature & Weather|Dust storm|عاصفة ترابية
+Nature & Weather|Sandstorm|عاصفة رملية
+Nature & Weather|Windstorm|عاصفة رياح
+Nature & Weather|Thunder|رعد
+Nature & Weather|Lightning|برق
+Nature & Weather|Rainbow|قوس قزح
+Nature & Weather|Fog|ضباب
+Nature & Weather|Mist|شبورة
+Nature & Weather|Dew|ندى
+Nature & Weather|Frost|صقيع
+Nature & Weather|Hail|بَرَد
+Nature & Weather|Sleet|مطر ثلجي
+Nature & Weather|Snow|ثلج
+Nature & Weather|Sunshine|أشعة الشمس
+Nature & Weather|Sunrise|شروق الشمس
+Nature & Weather|Sunset|غروب الشمس
+Nature & Weather|Moonlight|ضوء القمر
+Nature & Weather|Starlight|ضوء النجوم
+Nature & Weather|Heatwave|موجة حر
+Nature & Weather|Cold front|جبهة باردة
+Nature & Weather|Warm front|جبهة دافئة
+Nature & Weather|Monsoon|رياح موسمية
+Nature & Weather|Drought|جفاف
+Nature & Weather|Flood|فيضان
+Nature & Weather|Tornado|إعصار قمعي
+Nature & Weather|Hurricane|إعصار
+Nature & Weather|Cyclone|إعصار مداري
+Nature & Weather|Typhoon|إعصار تايفون
+Nature & Weather|Blizzard|عاصفة ثلجية شديدة
+Nature & Weather|Avalanche|انهيار جليدي
+Nature & Weather|Earthquake|زلزال
+Nature & Weather|Volcanic eruption|ثوران بركاني
+Nature & Weather|Lava|حمم بركانية
+Nature & Weather|Tsunami|تسونامي
+Nature & Weather|Landslide|انهيار أرضي
+Nature & Weather|Aftershock|هزة ارتدادية
+Nature & Weather|Meteor shower|زخة شهب
+Nature & Weather|Northern lights|الشفق القطبي
+Nature & Weather|Full moon|بدر
+Nature & Weather|Ocean|محيط
+Nature & Weather|Sea|بحر
+Nature & Weather|Cave|كهف
+Nature & Weather|Glacier|نهر جليدي
+Nature & Weather|Iceberg|جبل جليدي
+Nature & Weather|Coral reef|شعاب مرجانية
+Nature & Weather|Rainforest|غابة مطيرة
+Nature & Weather|Jungle|أدغال
+Nature & Weather|Savanna|سافانا
+Nature & Weather|Prairie|مرج عشبي
+Nature & Weather|Grassland|أرض عشبية
+Everyday Objects|Toothbrush|فرشاة أسنان
+Everyday Objects|Toothpaste|معجون أسنان
+Everyday Objects|Towel|منشفة
+Everyday Objects|Pillow|وسادة
+Everyday Objects|Blanket|بطانية
+Everyday Objects|Mirror|مرآة
+Everyday Objects|Lamp|مصباح
+Everyday Objects|Wall clock|ساعة حائط
+Everyday Objects|Water bottle|زجاجة ماء
+Everyday Objects|Coffee mug|كوب قهوة
+Everyday Objects|Drinking glass|كأس
+Everyday Objects|Dinner plate|طبق
+Everyday Objects|Soup bowl|وعاء شوربة
+Everyday Objects|Spoon|ملعقة
+Everyday Objects|Fork|شوكة
+Everyday Objects|Frying pan|مقلاة
+Everyday Objects|Cooking pot|قدر طبخ
+Everyday Objects|Cutting board|لوح تقطيع
+Everyday Objects|Kitchen sponge|إسفنجة مطبخ
+Everyday Objects|Dish soap|سائل جلي
+Everyday Objects|Refrigerator|ثلاجة
+Everyday Objects|Oven|فرن
+Everyday Objects|Microwave|ميكروويف
+Everyday Objects|Toaster|محمصة خبز
+Everyday Objects|Blender|خلاط
+Everyday Objects|Kettle|غلاية
+Everyday Objects|Washing machine|غسالة
+Everyday Objects|Iron|مكواة
+Everyday Objects|Vacuum cleaner|مكنسة كهربائية
+Everyday Objects|Broom|مكنسة
+Everyday Objects|Mop|ممسحة أرضية
+Everyday Objects|Bucket|دلو
+Everyday Objects|Dustbin|سلة مهملات
+Everyday Objects|Umbrella|مظلة
+Everyday Objects|Sunglasses|نظارة شمسية
+Everyday Objects|Wallet|محفظة
+Everyday Objects|House keys|مفاتيح المنزل
+Everyday Objects|Handbag|حقيبة يد
+Everyday Objects|Purse|محفظة نسائية
+Everyday Objects|Wristwatch|ساعة يد
+Everyday Objects|Perfume bottle|زجاجة عطر
+Everyday Objects|Comb|مشط
+Everyday Objects|Hairbrush|فرشاة شعر
+Everyday Objects|Hair dryer|مجفف شعر
+Everyday Objects|Nail clipper|قصافة أظافر
+Everyday Objects|Soap bar|قطعة صابون
+Everyday Objects|Shampoo bottle|زجاجة شامبو
+Everyday Objects|Tissue box|علبة مناديل
+Everyday Objects|Remote control|جهاز تحكم
+Everyday Objects|Door mat|دعاسة باب
+Everyday Objects|Curtain|ستارة
+Everyday Objects|Carpet|سجادة
+Everyday Objects|Shoe rack|رف أحذية
+Everyday Objects|Bedside table|طاولة جانبية
+Everyday Objects|Wardrobe|خزانة ملابس
+Everyday Objects|Bookshelf|رف كتب
+Everyday Objects|Hanger|علاقة ملابس
+Everyday Objects|Laundry basket|سلة غسيل`.trim().split("\n").map(line=>line.split("|"));
+  const countAfterCleanup=await env.DB.prepare("SELECT COUNT(*) AS count FROM imposter_words").first();
+  const needed=Math.max(0,700-Number(countAfterCleanup?.count||0));
+  const selected=[];
+  for(const item of candidates){
+   const key=String(item[1]||"").trim().toLocaleLowerCase();
+   if(!key||presentWords.has(key))continue;
+   presentWords.add(key);
+   selected.push(item);
+   if(selected.length>=needed)break;
+  }
+  if(selected.length<needed)throw new Error("The curated Imposter replacement list is shorter than the required word-bank gap.");
+  const now=new Date().toISOString();
+  const insertStatements=selected.map((item,index)=>env.DB.prepare("INSERT INTO imposter_words (id,category,word_en,word_ar,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind("imposter-clean-v2-"+String(index+1).padStart(3,"0"),item[0],item[1],item[2],now,now));
+  insertStatements.push(env.DB.prepare("INSERT OR IGNORE INTO imposter_word_seed_versions (version,applied_at) VALUES (?,?)").bind(cleanupVersion,now));
+  await env.DB.batch(insertStatements);
+ }
+
 function imposterShuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 async function createImposterRoom(request,env){
  const user=await getSessionUser(request,env);
