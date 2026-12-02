@@ -2635,7 +2635,7 @@ async function recordCookieConsent(request, env) {
   const choice = cleanText(body.choice, 16);
   const policyVersion = cleanText(body.policyVersion, 40);
   if (!["accepted","declined"].includes(choice)) return json({ error: "Choose accept or decline." }, 400);
-  if (!/^jalsa-cookie-v1-[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(policyVersion)) return json({ error: "Invalid cookie policy version." }, 400);
+  if (!/^jalsa-cookie-v[12]-[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(policyVersion)) return json({ error: "Invalid cookie policy version." }, 400);
   const recordedAt = new Date().toISOString();
   await env.DB.prepare("INSERT INTO cookie_consent_records (id,user_id,choice,policy_version,recorded_at) VALUES (?,?,?,?,?)")
     .bind(crypto.randomUUID(), user.id, choice, policyVersion, recordedAt).run();
