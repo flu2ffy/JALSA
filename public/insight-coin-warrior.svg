@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Gold coin embossed with a warrior and sword">
+<defs>
+ <radialGradient id="rim" cx="30%" cy="22%" r="82%"><stop stop-color="#fff7ca"/><stop offset=".25" stop-color="#f2cc70"/><stop offset=".55" stop-color="#a65e25"/><stop offset=".82" stop-color="#f5d98f"/><stop offset="1" stop-color="#5b2b12"/></radialGradient>
+ <radialGradient id="inner" cx="42%" cy="32%" r="78%"><stop stop-color="#97542f"/><stop offset=".58" stop-color="#4b211d"/><stop offset="1" stop-color="#1b0d12"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4ba"/><stop offset=".34" stop-color="#dba24d"/><stop offset=".72" stop-color="#80401d"/><stop offset="1" stop-color="#f4d58b"/></linearGradient>
+ <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#74401e"/><stop offset=".36" stop-color="#fff6d2"/><stop offset=".68" stop-color="#d69d50"/><stop offset="1" stop-color="#643018"/></linearGradient>
+ <filter id="emboss" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="4" result="blur"/><feOffset in="blur" dx="2" dy="5" result="offset"/><feComponentTransfer in="offset" result="shadow"><feFuncA type="linear" slope=".48"/></feComponentTransfer><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="256" cy="256" r="250" fill="#271018"/>
+<circle cx="256" cy="256" r="246" fill="url(#rim)" stroke="#fff0ae" stroke-width="4"/>
+<circle cx="256" cy="256" r="229" fill="#6d3719" stroke="#32180f" stroke-width="5"/>
+<circle cx="256" cy="256" r="216" fill="url(#inner)" stroke="#f0cc7c" stroke-width="4"/>
+<circle cx="256" cy="256" r="201" fill="none" stroke="#dca953" stroke-width="2"/>
+<circle cx="256" cy="256" r="190" fill="none" stroke="#f2d58c" stroke-width="1.5" stroke-dasharray="3 8"/>
+<g fill="#f5da96" stroke="#6a3419" stroke-width="2">
+ <circle cx="256" cy="57" r="5"/><circle cx="356" cy="83" r="5"/><circle cx="429" cy="157" r="5"/><circle cx="455" cy="256" r="5"/><circle cx="429" cy="355" r="5"/><circle cx="356" cy="429" r="5"/><circle cx="256" cy="455" r="5"/><circle cx="156" cy="429" r="5"/><circle cx="83" cy="355" r="5"/><circle cx="57" cy="256" r="5"/><circle cx="83" cy="157" r="5"/><circle cx="156" cy="83" r="5"/>
+</g>
+<g filter="url(#emboss)" stroke-linejoin="round">
+ <path d="M111 377c-29-43-15-101 10-141-26 5-46-12-40-43 17 14 32 9 38-17 9-43 49-75 96-76 50-2 91 29 100 72 8 36-3 71-23 98-15 20-25 42-18 68l49 56H143Z" fill="#271116" stroke="#bd843c" stroke-width="6"/>
+ <path d="M125 236c-15-37 6-99 48-116-11 27-3 48 22 67-31 8-48 35-45 69 2 34-4 62 11 93-35-17-48-67-36-113Z" fill="#63301b" stroke="#e6b663" stroke-width="4"/>
+ <path d="M204 178c20-29 61-39 88-17 18 15 18 38 31 53l23 21-22 14c-2 25-24 45-51 50l-4 34-43 2-10-41c-22-13-39-38-39-66 0-20 10-38 27-50Z" fill="url(#gold)" stroke="#5a2917" stroke-width="6"/>
+ <path d="M205 180c24-26 65-28 88-5-22-4-44 11-54 31-10 21-14 44-31 56-13 9-26 8-37 2-11-31 7-67 34-84Z" fill="#32131a" stroke="#dca24f" stroke-width="4"/>
+ <path d="M298 213c13 4 28 13 46 23l-21 10c-4 15-15 25-29 29M274 281q16 8 30-2" fill="none" stroke="#71391d" stroke-width="5" stroke-linecap="round"/>
+ <path d="M218 222q13-10 26-1" fill="none" stroke="#fff0b5" stroke-width="4" stroke-linecap="round"/><circle cx="241" cy="229" r="4" fill="#2a1216"/>
+ <path d="M121 194c20-60 84-92 137-66-45-2-78 29-85 69-8 42-31 70-61 88M118 292c31-18 48-49 51-78M141 333c31-23 47-52 49-79" fill="none" stroke="#e6b55e" stroke-width="5" stroke-linecap="round"/>
+ <path d="M172 327c25-13 51-7 67 12l31 15 38-17c29 14 48 38 55 67H145c5-31 12-58 27-77Z" fill="#5d2919" stroke="#d39a49" stroke-width="6"/>
+ <path d="M189 347q35-8 64 19 31-24 65-16M218 365l35 21 36-20" fill="none" stroke="#f0cc79" stroke-width="5"/>
+ <path d="M371 72l18 180-17 43-17-43Z" fill="url(#steel)" stroke="#f2d18a" stroke-width="5"/><path d="M371 92l2 154" stroke="#fff8d9" stroke-width="4"/>
+ <path d="M340 286q34 16 66-2l2 17q-33 19-70 1Z" fill="url(#rim)" stroke="#542713" stroke-width="5"/><path d="M366 304h18l1 64h-18Z" fill="#482016" stroke="#e7b65f" stroke-width="5"/><path d="M364 367h22l12 18-23 17-23-17Z" fill="url(#rim)" stroke="#542713" stroke-width="5"/>
+</g>
+<g fill="#f1d18a"><path d="M105 249l6 13 14 5-14 5-6 14-5-14-14-5 14-5Z"/><path d="M405 194l5 10 11 4-11 4-5 11-4-11-11-4 11-4Z"/></g>
+<circle cx="256" cy="256" r="242" fill="none" stroke="#fff2bd" stroke-width="2" opacity=".72"/>
+</svg>
