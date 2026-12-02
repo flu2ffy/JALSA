@@ -1953,7 +1953,8 @@ function imposterChooseNextSpeaker(state,previousId=null){
 }
 function imposterPublicState(state){
  const speaker=(state.players||[]).find(p=>p.id===state.currentSpeakerId)||null;
- const guesser=(state.players||[]).find(p=>p.id===state.guesserId)||null;
+ const imposterId=Object.keys(state.roles||{}).find(id=>state.roles[id]==="imposter");
+ const guesser=(state.players||[]).find(p=>p.id===(state.stage==="guessing"?(imposterId||state.guesserId):state.guesserId))||null;
  return {stage:state.stage,players:(state.players||[]).map(p=>({id:p.id,name:p.name})),
   turnIndex:state.turnIndex||0,turnsCompleted:state.turnsCompleted||0,
   currentSpeakerName:speaker?.name||"",readyCount:(state.ready||[]).length,
@@ -1966,8 +1967,9 @@ async function getImposterPlayerState(request,env,url){
  const playerId=url.searchParams.get("playerId")||"",player=room.state.players.find(p=>p.id===playerId);
  if(!player)return json({error:"Player not found. Scan the QR again."},404);
  const state=room.state,speaker=(state.players||[]).find(p=>p.id===state.currentSpeakerId)||null;
- const guesser=(state.players||[]).find(p=>p.id===state.guesserId)||null;
- const isGuesser=state.stage==="guessing"&&state.guesserId===playerId;
+ const imposterId=Object.keys(state.roles||{}).find(id=>state.roles[id]==="imposter");
+ const guesser=(state.players||[]).find(p=>p.id===(state.stage==="guessing"?(imposterId||state.guesserId):state.guesserId))||null;
+ const isGuesser=state.stage==="guessing"&&state.roles?.[playerId]==="imposter";
  return json({state:{
   stage:state.stage,player:{id:player.id,name:player.name},
   players:(state.players||[]).map(p=>({id:p.id,name:p.name})),
@@ -2004,6 +2006,11 @@ async function imposterPrepareWordOptions(env,state){
  }
  state.wordOptions=imposterShuffle([{word:secret.word,wordAr:secret.wordAr||secret.word},...chosen]);
 }
+function imposterChooseSecretWord(words,previousCategory=""){
+ const alternate=previousCategory?(words||[]).filter(item=>item.category!==previousCategory):[];
+ const candidates=alternate.length?alternate:(words||[]);
+ return imposterShuffle(candidates)[0]||null;
+}
 async function imposterHostAction(request,env){
  const user=await getSessionUser(request,env);
  if(!user)return json({error:"Please sign in again."},401);
@@ -2017,7 +2024,10 @@ async function imposterHostAction(request,env){
   if(!restarting&&(state.stage!=="lobby"||state.players.length<3))return json({error:"At least 3 players are needed."},400);
   const words=await env.DB.prepare("SELECT category,word_en,word_ar FROM imposter_words").all();
   if(!words.results?.length)return json({error:"No words are available."},400);
-  const secret=imposterShuffle(words.results)[0],imposter=imposterShuffle(state.players)[0];
+  const previousCategory=restarting?String(state.secret?.category||""):"";
+  const secret=imposterChooseSecretWord(words.results,previousCategory);
+  if(!secret)return json({error:"No Imposter words are available."},400);
+  const imposter=imposterShuffle(state.players)[0];
   state.stage="playing";state.secret={category:secret.category,word:secret.word_en,wordAr:secret.word_ar||secret.word_en};
   state.roles={};state.players.forEach(p=>state.roles[p.id]=p.id===imposter.id?"imposter":"player");
   const previousScores=state.scores||{};state.scores={};state.roundPoints={};state.players.forEach(p=>{state.scores[p.id]=restarting?Number(previousScores[p.id]||0):0;state.roundPoints[p.id]=0});
@@ -2054,22 +2064,22 @@ async function imposterPlayerAction(request,env){
   state.votes=state.votes||{};state.votes[playerId]=targetId;
   if(Object.keys(state.votes).length===state.players.length){
    const counts={};Object.values(state.votes).forEach(id=>counts[id]=(counts[id]||0)+1);
-   const ranked=Object.entries(counts).sort((a,b)=>b[1]-a[1]),top=ranked[0]?.[1]||0;
-   const winners=ranked.filter(x=>x[1]===top).map(x=>x[0]);
-   const imposterId=Object.keys(state.roles).find(id=>state.roles[id]==="imposter");
+   const imposterId=Object.keys(state.roles||{}).find(id=>state.roles[id]==="imposter");
+   if(!imposterId||!state.players.some(player=>player.id===imposterId))return json({error:"The Imposter role could not be found for this round."},500);
    state.scores=state.scores||{};state.roundPoints=state.roundPoints||{};
    for(const player of state.players){state.scores[player.id]=Number(state.scores[player.id]||0);state.roundPoints[player.id]=Number(state.roundPoints[player.id]||0)}
    for(const [voterId,target] of Object.entries(state.votes)){
     if(target===imposterId){state.scores[voterId]+=100;state.roundPoints[voterId]+=100}
    }
-   state.guesserId=imposterShuffle(winners)[0]||imposterId||null;
-   if(!state.guesserId)return json({error:"The game could not select a player for the word challenge."},500);
+   state.guesserId=imposterId;
    await imposterPrepareWordOptions(env,state);
    state.stage="guessing";
   }
  }else if(body.action==="guess-word"){
   if(state.stage!=="guessing")return json({error:"The word challenge is not open."},409);
-  if(playerId!==state.guesserId)return json({error:"Only the most-voted player can choose the word."},403);
+  const imposterId=Object.keys(state.roles||{}).find(id=>state.roles[id]==="imposter");
+  if(!imposterId||playerId!==imposterId)return json({error:"Only the Imposter can choose the secret word."},403);
+  state.guesserId=imposterId;
   if(state.result)return json({error:"The word has already been chosen."},409);
   const index=Number(body.optionIndex),option=Number.isInteger(index)?(state.wordOptions||[])[index]:null;
   if(!option)return json({error:"Choose one of the available words."},400);
@@ -2078,7 +2088,7 @@ async function imposterPlayerAction(request,env){
   state.scores=state.scores||{};state.roundPoints=state.roundPoints||{};
   state.scores[playerId]=Number(state.scores[playerId]||0);state.roundPoints[playerId]=Number(state.roundPoints[playerId]||0);
   if(correct){state.scores[playerId]+=100;state.roundPoints[playerId]+=100}
-  const guesser=state.players.find(p=>p.id===state.guesserId),imposterId=Object.keys(state.roles).find(id=>state.roles[id]==="imposter");
+  const guesser=state.players.find(p=>p.id===state.guesserId);
   const counts={};Object.values(state.votes||{}).forEach(id=>counts[id]=(counts[id]||0)+1);
   const displayScores=state.players.map(p=>({id:p.id,name:p.name,score:Number(state.scores[p.id]||0),earned:Number(state.roundPoints[p.id]||0)})).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
   state.result={
@@ -3186,8 +3196,13 @@ async function kharjChooseSecret(state,env){
  const rows=await env.DB.prepare("SELECT id,category_id,word_en,word_ar FROM kharj_words ORDER BY category_id,word_en").all();
  const categories=new Set(state.categories||[]);
  const pool=(rows.results||[]).filter(row=>categories.has(row.category_id)).map(row=>({id:row.id,categoryId:row.category_id,wordEn:row.word_en,wordAr:row.word_ar||row.word_en}));
- const unused=pool.filter(item=>!(state.usedWordIds||[]).includes(item.id));
- return kharjShuffle(unused.length?unused:pool)[0]||null;
+ const previousCategory=state.secret?.categoryId||null;
+ const alternateCategoryPool=previousCategory&&categories.size>1?pool.filter(item=>item.categoryId!==previousCategory):pool;
+ const used=new Set(state.usedWordIds||[]);
+ const alternateUnused=alternateCategoryPool.filter(item=>!used.has(item.id));
+ const anyUnused=pool.filter(item=>!used.has(item.id));
+ const candidates=alternateUnused.length?alternateUnused:anyUnused.length?anyUnused:alternateCategoryPool.length?alternateCategoryPool:pool;
+ return kharjShuffle(candidates)[0]||null;
 }
 async function kharjPrepareWordOptions(state,env){
  const rows=await env.DB.prepare("SELECT id,word_en,word_ar FROM kharj_words WHERE category_id=? AND id<>? ORDER BY word_en")
@@ -3257,6 +3272,7 @@ async function getKharjHostState(request,env,url){
  const publicState={
   stage:state.stage,round:state.round||0,outsiderCaught:state.outsiderCaught===true,players:(state.players||[]).map(p=>({id:p.id,name:p.name,score:Number(state.scores?.[p.id]||0),roundPoints:Number(state.roundPoints?.[p.id]||0)})),
   categories:(state.categories||[]).map(kharjCategory).filter(Boolean).map(c=>({id:c.id,nameEn:c.en,nameAr:c.ar})),
+  currentCategory:(()=>{const c=kharjCategory(state.secret?.categoryId);return c?{id:c.id,nameEn:c.en,nameAr:c.ar}:null})(),
   revealIndex:state.revealIndex||0,askRound:state.askRound||0,specialPick:state.specialPick===true,askerName:(state.players||[]).find(p=>p.id===state.askerId)?.name||"",askTargetName:(state.players||[]).find(p=>p.id===state.askTargetId)?.name||"",voteIndex:state.voteIndex||0,voteCount:Object.keys(state.votes||{}).length,
   outcome:state.stage==="results"?{wordEn:state.secret?.wordEn,wordAr:state.secret?.wordAr,category:state.secret?.categoryId,outsiderName:state.players.find(p=>p.id===state.outsiderId)?.name||"",voteSummary:state.voteSummary||[],guess:state.guess||"",guessCorrect:!!state.outcome?.guessCorrect}:null
  };
@@ -3320,13 +3336,17 @@ async function kharjControllerAction(request,env){
   if(names.some(n=>n.length<2||n.length>32))return json({error:"Each player name must contain 2 to 32 characters."},400);
   if(new Set(names.map(n=>n.toLocaleLowerCase())).size!==names.length)return json({error:"Player names must be unique."},409);
   const categories=Array.isArray(body.categories)?[...new Set(body.categories.map(String))].filter(id=>!!kharjCategory(id)):[];
-  if(categories.length!==1)return json({error:"Choose exactly one category."},400);
+  if(categories.length<2)return json({error:"Choose at least two categories so the category can change randomly each round."},400);
+  for(const categoryId of categories){
+   const count=await env.DB.prepare("SELECT COUNT(DISTINCT lower(word_en)) AS count FROM kharj_words WHERE category_id=?").bind(categoryId).first();
+   if(Number(count?.count||0)<10)return json({error:"Each selected category needs at least 10 different words for the final word challenge."},400);
+  }
   state.players=names.map(name=>({id:toBase64Url(randomBytes(12)),name}));
   state.scores={};state.roundPoints={};for(const player of state.players){state.scores[player.id]=0;state.roundPoints[player.id]=0}
   state.categories=categories;state.language=body.language==="ar"?"ar":"en";state.stage="setup-ready";
  }else if(body.action==="start"){
   if(!["setup-ready","results"].includes(state.stage))return json({error:"Finish setup before starting a round."},409);
-  if((state.players||[]).length<3||(state.categories||[]).length!==1)return json({error:"Add at least 3 players and choose exactly one category first."},400);
+  if((state.players||[]).length<3||(state.categories||[]).length<2)return json({error:"Add at least 3 players and choose at least two categories."},400);
   try{await kharjStartRound(state,env)}catch(error){return json({error:error.message},400)}
  }else if(body.action==="reveal"){
   if(state.stage!=="revealing"||state.revealed)return json({error:"This card is not ready to reveal."},409);
