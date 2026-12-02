@@ -48,7 +48,6 @@
  function decide(choice){
   const consent=saveConsent(choice);
   if(banner)banner.hidden=true;
-  if(lastUserId)syncConsent(lastUserId);
   window.dispatchEvent(new CustomEvent("jalsa-cookie-consent-changed",{detail:consent}));
  }
  function openSettings(){if(!banner)return;banner.hidden=false;applyCopy();banner.querySelector(".jalsa-cookie-accept").focus()}
