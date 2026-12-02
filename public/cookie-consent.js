@@ -64,7 +64,6 @@
  async function decide(choice){
   const consent=saveConsent(choice);
   if(banner)banner.hidden=true;
-  window.dispatchEvent(new CustomEvent("jalsa-cookie-consent-changed",{detail:consent}));
   await syncCurrentConsent();
  }
  function openSettings(){if(!banner)return;banner.hidden=false;applyCopy();banner.querySelector(".jalsa-cookie-accept").focus()}
@@ -89,7 +88,6 @@
   if(userId){lastUserId=String(userId);syncConsent(lastUserId)}
   else syncCurrentConsent();
  });
- window.addEventListener("jalsa-cookie-consent-changed",()=>{syncCurrentConsent()});
  const observer=new MutationObserver(applyCopy);
  observer.observe(document.documentElement,{attributes:true,attributeFilter:["lang","dir"]});
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
