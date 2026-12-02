@@ -1434,7 +1434,7 @@ async function refreshSession(){
   if(lastError)console.warn('JALSA session check failed; retry sign-in only if this continues:',lastError);
   authReady=true;
   showAdminButton();
-  if(currentUser)window.dispatchEvent(new Event("jalsa-authenticated"));
+  if(currentUser)window.dispatchEvent(new CustomEvent("jalsa-authenticated",{detail:{userId:currentUser.id}}));
  }
 function requireLogin(){if(currentUser)return true;showAuth('login');authMessage(t('playLoginRequired'));return false}
 async function handleLogin(event){
@@ -1444,7 +1444,7 @@ async function handleLogin(event){
     const email=document.getElementById('loginEmail').value.trim();
     const password=document.getElementById('loginPassword').value;
     const data=await apiRequest('/login',{email,password});
-    currentUser=data.user;showAdminButton();window.dispatchEvent(new Event("jalsa-authenticated"));closeAuth();
+    currentUser=data.user;showAdminButton();window.dispatchEvent(new CustomEvent("jalsa-authenticated",{detail:{userId:currentUser.id}}));closeAuth();
     document.getElementById('loginPassword').value='';
   }catch(error){authMessage(error.message)}
   finally{submit.disabled=false}
@@ -1469,7 +1469,7 @@ async function handleVerify(event){
   const submit=document.getElementById('verifySubmit');submit.disabled=true;
   try{
     const data=await apiRequest('/verify',{email:pendingVerificationEmail,code:document.getElementById('verifyCode').value.trim()});
-    currentUser=data.user;pendingRegistrationPassword='';showAdminButton();window.dispatchEvent(new Event("jalsa-authenticated"));closeAuth();document.getElementById('verifyCode').value='';
+    currentUser=data.user;pendingRegistrationPassword='';showAdminButton();window.dispatchEvent(new CustomEvent("jalsa-authenticated",{detail:{userId:currentUser.id}}));closeAuth();document.getElementById('verifyCode').value='';
   }catch(error){authMessage(error.message)}
   finally{submit.disabled=false}
 }
