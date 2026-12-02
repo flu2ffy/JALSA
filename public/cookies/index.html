@@ -14,7 +14,7 @@
 <body>
 <header class="policy-top"><a class="policy-brand" href="/">JALSA</a><a href="/ar/cookies/">العربية</a></header>
 <main class="jalsa-cookie-policy-card">
-<p class="jalsa-policy-date">Last updated: 2 December 2026 · Policy version: jalsa-cookie-v1-2026-12-02</p>
+<p class="jalsa-policy-date">Last updated: 2 December 2026 · Policy version: jalsa-cookie-v2-2026-12-02</p>
 <h1>Cookie &amp; Privacy Policy</h1>
 <p>This page explains the cookies, browser storage and personal information used by the current JALSA website at jalsa.me. We aim to explain what is collected, why it is needed, and how you can make a choice.</p>
 
@@ -23,6 +23,15 @@
 <p><strong>Important:</strong> declining optional cookies does not disable essential storage required to sign in, protect accounts, or run the games. The current JALSA app does not intentionally use advertising or analytics cookies. The choice banner records your preference; it does not mean JALSA is currently running an advertising tracker.</p>
 <div class="jalsa-policy-actions"><button id="jalsaManageCookieConsent" type="button">Change cookie choice</button><a href="/">Back to JALSA</a></div>
 
+<h2>How HTTP cookies work</h2>
+<p>HTTP requests do not automatically remember the previous page or request. A cookie gives the browser and website a small piece of information they can use to recognize a session or remember a setting. A cookie normally contains a name and value, along with rules such as its domain, path, expiry and security attributes.</p>
+<ol>
+<li><strong>You visit JALSA:</strong> your browser sends a request to the website to load a page.</li>
+<li><strong>The server sets a cookie:</strong> after you sign in, JALSA responds with a <code>Set-Cookie</code> instruction for <code>jalsa_session</code>. It includes the cookie value and rules such as expiry and security settings.</li>
+<li><strong>Your browser stores it:</strong> the browser saves the cookie for the JALSA website according to the cookie's domain, path and other rules.</li>
+<li><strong>Your browser sends it back:</strong> on later matching requests, the browser automatically includes the cookie in the request. JALSA can then use it to look up and validate your signed-in session.</li>
+</ol>
+<p>The <code>jalsa_session</code> value is a random session token. It is marked <code>HttpOnly</code>, so page JavaScript cannot read it, and <code>Secure</code>, so browsers send it only over HTTPS. JALSA stores a one-way hash of the token in its database rather than the readable token itself.</p>
 <h2>2. Cookies and browser storage we use</h2>
 <ul>
 <li><strong>Essential sign-in cookie — <code>jalsa_session</code>.</strong> When you sign in or verify an account, JALSA sets this cookie to keep your account signed in and authenticate protected requests. It is configured as Secure, HttpOnly and SameSite=Lax, with a maximum lifetime of 30 days. The browser holds the session value; JALSA's database stores a one-way hash rather than the readable token. This cookie is essential for account features and is not disabled by the optional-cookie choice.</li>
