@@ -119,3 +119,9 @@ Create a live Paddle webhook destination pointing to `https://jalsa.me/api/paddl
 Keep the Preview values and Preview secrets on Sandbox; do not copy Sandbox keys, tokens, Price IDs, or webhook secrets into Production. The admin Dashboard → Subscriptions panel should show payment configuration as complete only when all four Paddle values are present. A completed checkout is not enough by itself: verify that the live webhook updates a test customer's JALSA subscription status and premium badge.
 
 Before the live release, test checkout and cancellation with a separate account on the live site, then confirm the webhook event and subscription status in Paddle and JALSA. Never commit API keys or webhook signing secrets to this repository.
+
+
+## Imposter curated word-bank preview
+- The test branch removes the Cars category and 50 low-quality or overly obscure entries.
+- The versioned Preview database update refills the bank to 700 words using bilingual Nature & Weather and Everyday Objects categories.
+- The cleanup runs once per database using a version marker. Review in Preview only; do not merge until the game has been tested.
