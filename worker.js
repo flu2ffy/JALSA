@@ -1617,13 +1617,12 @@ async function ensureImposterSchema(env){
   statements.push(env.DB.prepare("INSERT OR IGNORE INTO imposter_word_seed_versions (version,applied_at) VALUES (?,?)").bind(version,now));
   await env.DB.batch(statements);
  }
-}
- const cleanupVersion="imposter-clean-word-bank-v2";
+ const cleanupVersion="imposter-clean-word-bank-v3";
  const cleanupApplied=await env.DB.prepare("SELECT version FROM imposter_word_seed_versions WHERE version=? LIMIT 1").bind(cleanupVersion).first();
  if(!cleanupApplied){
   const removals=[["Cars",""]];
   const removeWords=[["Fruit","Yuzu"],["Fruit","Medlar"],["Fruit","Salak"],["Fruit","Feijoa"],["Fruit","Longan"],["Fruit","Mangosteen"],["Fruit","Breadfruit"],["Fruit","Sapodilla"],["Fruit","Gooseberry"],["Fruit","Kumquat"],["Fruit","Soursop"],["Fruit","Boysenberry"],["Fruit","Elderberry"],["Restaurant","Caribou Coffee"],["Restaurant","Joe & The Juice"],["Restaurant","Pret A Manger"],["Restaurant","CAVA"],["Restaurant","Zaxby's"],["Restaurant","Gazebo"],["Restaurant","Bosporus"],["Restaurant","Fuddruckers"],["Restaurant","Texas de Brazil"],["Restaurant","MADO"],["Electronics","NAS storage"],["Electronics","Smart thermostat"],["Electronics","E-reader"],["Electronics","Graphics tablet"],["Electronics","Audio mixer"],["Electronics","Smart scale"],["Animals","Moose"],["Animals","Elk"],["Animals","Salamander"],["Animals","Toad"],["Animals","Orangutan"],["Animals","Porcupine"],["Animals","Skunk"],["Drinks","Root beer"],["Drinks","Rose milk"],["Music","Chorus"],["Music","Melody"],["Music","Rhythm"],["Video Games","Hollow Knight"],["Video Games","Stardew Valley"],["Space & Science","Orbit"],["Space & Science","Molecule"],["Space & Science","Electron"],["Places","Marina"],["Places","Ferry terminal"],["Places","Observatory"],["Places","Courthouse"]];
-  const removalStatements=[env.DB.prepare("DELETE FROM imposter_words WHERE lower(category)=lower(?)").bind("Cars")];
+  const removalStatements=[env.DB.prepare("DELETE FROM imposter_words WHERE lower(category)=lower(?)").bind("Cars"),env.DB.prepare("DELETE FROM imposter_words WHERE lower(category)=lower(?)").bind("Video Games")];
   for(const item of removeWords){
    removalStatements.push(env.DB.prepare("DELETE FROM imposter_words WHERE lower(category)=lower(?) AND lower(word_en)=lower(?)").bind(item[0],item[1]));
   }
@@ -1770,23 +1769,66 @@ Everyday Objects|Measuring cup|كوب قياس
 Everyday Objects|Measuring spoon|ملعقة قياس
 Everyday Objects|Dish rack|رف تجفيف الصحون
 Everyday Objects|Soap dispenser|موزع صابون
-Everyday Objects|Lint roller|أسطوانة إزالة الوبر`.trim().split("\n").map(line=>line.split("|"));
+Everyday Objects|Lint roller|أسطوانة إزالة الوبر
+Nature & Weather|Pine tree|شجرة صنوبر
+Nature & Weather|Palm tree|نخلة
+Nature & Weather|Waterfall|شلال
+Nature & Weather|River|نهر
+Nature & Weather|Lake|بحيرة
+Nature & Weather|Mountain|جبل
+Nature & Weather|Valley|وادي
+Nature & Weather|Desert|صحراء
+Nature & Weather|Island|جزيرة
+Nature & Weather|Forest|غابة
+Nature & Weather|Rose|وردة
+Nature & Weather|Cactus|صبار
+Everyday Objects|Scissors|مقص
+Everyday Objects|Stapler|دباسة
+Everyday Objects|Paper clip|مشبك ورق
+Everyday Objects|Envelope|ظرف
+Everyday Objects|Printer|طابعة
+Everyday Objects|Computer mouse|فأرة حاسوب
+Everyday Objects|Computer keyboard|لوحة مفاتيح الحاسوب
+Everyday Objects|Computer monitor|شاشة حاسوب
+Everyday Objects|Headphones|سماعات رأس
+Everyday Objects|Earbuds|سماعات أذن
+Everyday Objects|Speaker|مكبر صوت
+Everyday Objects|Charger|شاحن
+Everyday Objects|USB flash drive|ذاكرة فلاش USB
+Everyday Objects|Power bank|شاحن متنقل
+Everyday Objects|Camera|كاميرا
+Everyday Objects|Tripod|حامل ثلاثي
+Everyday Objects|Picture frame|إطار صورة
+Everyday Objects|Vase|مزهرية
+Everyday Objects|Doorbell|جرس الباب
+Everyday Objects|Padlock|قفل
+Everyday Objects|First aid kit|حقيبة إسعافات أولية
+Everyday Objects|Sewing kit|عدة خياطة
+Everyday Objects|Measuring tape|شريط قياس
+Everyday Objects|Toolbox|صندوق أدوات
+Everyday Objects|Hammer|مطرقة
+Everyday Objects|Screwdriver|مفك براغي
+Everyday Objects|Pliers|كماشة
+Everyday Objects|Wrench|مفتاح ربط
+Everyday Objects|Paintbrush|فرشاة دهان
+Everyday Objects|Paint roller|أسطوانة طلاء`.trim().split("\n").map(line=>line.split("|"));
   const countAfterCleanup=await env.DB.prepare("SELECT COUNT(*) AS count FROM imposter_words").first();
   const needed=Math.max(0,700-Number(countAfterCleanup?.count||0));
   const selected=[];
   for(const item of candidates){
+   if(selected.length>=needed)break;
    const key=String(item[1]||"").trim().toLocaleLowerCase();
    if(!key||presentWords.has(key))continue;
    presentWords.add(key);
    selected.push(item);
-   if(selected.length>=needed)break;
   }
   if(selected.length<needed)throw new Error("The curated Imposter replacement list is shorter than the required word-bank gap.");
   const now=new Date().toISOString();
-  const insertStatements=selected.map((item,index)=>env.DB.prepare("INSERT INTO imposter_words (id,category,word_en,word_ar,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind("imposter-clean-v2-"+String(index+1).padStart(3,"0"),item[0],item[1],item[2],now,now));
+  const insertStatements=selected.map((item,index)=>env.DB.prepare("INSERT INTO imposter_words (id,category,word_en,word_ar,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind("imposter-clean-v3-"+String(index+1).padStart(3,"0"),item[0],item[1],item[2],now,now));
   insertStatements.push(env.DB.prepare("INSERT OR IGNORE INTO imposter_word_seed_versions (version,applied_at) VALUES (?,?)").bind(cleanupVersion,now));
   await env.DB.batch(insertStatements);
  }
+}
 
 function imposterShuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 async function createImposterRoom(request,env){
