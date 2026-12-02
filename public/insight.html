@@ -52,14 +52,15 @@ button{border:0;border-radius:28px;padding:14px 22px;font-weight:900;background:
 .coin-flip-overlay:before,.coin-flip-overlay:after{content:"";position:absolute;inset:-25%;z-index:-1;pointer-events:none;border-radius:50%;border:1px solid #e6b85a55;box-shadow:0 0 70px #eda94322,inset 0 0 80px #eda94316;animation:coinHalo 5s linear infinite}
 .coin-flip-overlay:after{inset:-10%;border-style:dashed;border-color:#eecb8066;animation-direction:reverse;animation-duration:18s}
 .coin-flip-content{width:min(760px,100%);display:flex;flex-direction:column;align-items:center;gap:17px;text-align:center}
+.coin-flip-close{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:4;width:46px;height:46px;border:1px solid #ffd98599;border-radius:50%;background:#2b1114;color:#fff2d4;font-size:30px;line-height:1;cursor:pointer;box-shadow:0 4px 18px #0006}
 .coin-flip-eyebrow{font-size:13px;font-weight:900;letter-spacing:5px;color:#ffd985;text-transform:uppercase;text-shadow:0 2px 16px #ffb83c88}
 .coin-flip-title{font:bold clamp(29px,6vw,54px) Georgia,serif;color:#fff2d4;margin:0;text-shadow:0 4px 25px #ffb64a66}
 .coin-flip-stage{width:min(72vw,420px);aspect-ratio:1;display:grid;place-items:center;perspective:1500px;filter:drop-shadow(0 26px 32px #090306aa)}
 .coin-flip-coin{width:100%;height:100%;position:relative;transform-style:preserve-3d;border-radius:50%;--coin-final:0deg;transform:rotateY(var(--coin-final));}
 .coin-flip-coin:before{content:"";position:absolute;inset:1.5%;border-radius:50%;border:12px ridge #d58b27;background:linear-gradient(135deg,#ffe5a2,#a65b18 45%,#f9ce6d 70%,#754016);box-shadow:0 0 50px #f5b84955,inset 0 0 15px #60300e;transform:translateZ(-9px)}
 .coin-flip-face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;background-image:url('/insight-coin-faces.webp');background-repeat:no-repeat;background-size:200% 100%;border:7px solid #f5d68e;box-shadow:inset 0 0 0 3px #7f4a17,0 0 24px #ffce6b66}
-.coin-flip-face.warrior{background-position:left center}
-.coin-flip-face.tree{background-position:right center;transform:rotateY(180deg)}
+.coin-flip-face.warrior{background-position:left center;transform:translateZ(2px)}
+.coin-flip-face.tree{background-position:right center;transform:translateZ(2px) rotateY(180deg)}
 .coin-flip-coin.is-spinning{animation:coinFullSpin 3.15s cubic-bezier(.12,.68,.13,1) both}
 @keyframes coinFullSpin{0%{transform:rotateY(0deg) rotateX(18deg) scale(.55)}12%{transform:rotateY(720deg) rotateX(-14deg) scale(.88)}33%{transform:rotateY(1440deg) rotateX(12deg) scale(1.06)}58%{transform:rotateY(2160deg) rotateX(-9deg) scale(1.02)}82%{transform:rotateY(2880deg) rotateX(5deg) scale(1.01)}100%{transform:rotateY(calc(1800deg + var(--coin-final))) rotateX(0deg) scale(1)}}
 .coin-flip-coin.is-settled{transform:rotateY(var(--coin-final));animation:coinSettle .55s cubic-bezier(.2,.8,.2,1)}
@@ -78,15 +79,15 @@ button{border:0;border-radius:28px;padding:14px 22px;font-weight:900;background:
 </head><body>
 <header><a class="brand" href="/" aria-label="JALSA home"><img class="site-logo" src="/jalsa-logo.png" alt="JALSA"></a><div class="header-tools"><button id="langToggle" type="button" onclick="toggleLanguage()">العربية</button><a id="homeLink" href="/">Home</a></div></header>
 <main><h1 id="gameTitle">INSIGHT</h1><p class="sub" id="tagline">Secrets. Suspense. One flip can reveal everything.</p><div id="gameStoppedNotice" class="notice hidden">This game is temporarily unavailable while the JALSA team works on it. Please check back later.</div>
-<section id="hostLobby" class="panel hidden"><h2 id="hostTitle">INSIGHT · Host room</h2><p class="muted" id="hostIntro">Let everyone scan this QR code and enter their name.</p><div id="qr"><span>Preparing QR…</span></div><p id="joinUrl" class="center muted"></p><div class="players" id="hostPlayers"></div><p id="hostCount" class="center muted">0 players</p><button id="startBtn" disabled onclick="hostAction('start')">Start game</button><p id="hostMessage" class="status"></p></section>
+<section id="hostLobby" class="panel hidden"><h2 id="hostTitle">INSIGHT · Host room</h2><p class="muted" id="hostIntro">Let everyone scan this QR code and enter their name.</p><div id="qr"><span>Preparing QR…</span></div><p id="joinUrl" class="center muted"></p><div class="players" id="hostPlayers"></div><p id="hostCount" class="center muted">0 players</p><button id="startBtn" disabled onclick="hostAction('start')">Start game</button><button id="endBtn" class="hidden" onclick="hostAction('end')">End game</button><button id="playAgainBtn" class="hidden" onclick="hostAction('restart')">Play again</button><p id="hostMessage" class="status"></p></section>
 <section id="joinPanel" class="panel hidden"><h2 id="joinTitle">Join INSIGHT</h2><label id="nameLabel" for="playerName">Your name</label><input id="playerName" maxlength="32" placeholder="Enter your name"><button id="joinNext" onclick="joinGame()">Next</button><p id="joinError" class="status"></p></section>
 <section id="phonePanel" class="panel hidden"><div class="center"><strong id="phoneRound">ROUND 1</strong></div><div id="phoneContent" class="center"><h2>Focus on the screen</h2><p>Wait for the game to begin.</p></div></section>
 <section id="resultPanel" class="panel hidden"><h2 id="resultTitle" class="center">Round complete</h2><div id="resultContent"></div><div class="center"><button id="nextBtn" class="hidden" onclick="hostAction('next')">Next round</button></div></section>
 </main>
 <script src="/qrcode.min.js"></script><script>
 const UI={
-en:{title:"INSIGHT",tagline:"Secrets. Suspense. One flip can reveal everything.",home:"Home",hostTitle:"INSIGHT · Host room",hostIntro:"Let everyone scan this QR code and enter their name.",joinTitle:"Join INSIGHT",name:"Your name",namePlaceholder:"Enter your name",next:"Next",start:"Start game",players:"players",waitingStart:"Waiting to start",round:"ROUND",roundComplete:"Round complete",nextRound:"Next round",focus:"Focus on the screen",waitBegin:"Wait for the game to begin.",heartbreaker:"You're the Heartbreaker",askNasty:"Ask anyone a nasty question.",choosePlayer:"Choose a player",yourQuestion:"Your question",questionPlaceholder:"Write your question…",send:"Send question",sending:"Sending…",shortQuestion:"Please write at least 4 characters.",chooseFirst:"Choose a player first.",sent:"Question sent!",hiddenQuestion:"Your question is hidden from your screen now.",waitRecipient:"Wait for the recipient to make their choice.",questionForYou:"A question for you",continue:"Continue",chooseAnswer:"Choose the person you think is the answer",warrior:"The Warrior",warriorDesc:"The sword-bearing woman",tree:"Tree of Life",treeDesc:"The ancient tree",back:"← Back · Change person",chooseCoin:"Choose the coin side",flip:"Flip coin",autoNext:"Next round starts automatically in a few seconds.",safeTitle:"Secret safe!",revealedTitle:"The secret is revealed!",landed:"The coin landed on:",coinInMotion:"The coin is in the air…",ended:"Game ended",waitingDelivery:"Your question is on its way…",waitingNext:"Wait for the next moment.",answerStays:"The answer stays secret. The coin landed on the chosen side.",heartbreakerLabel:"HEARTBREAKER",answered:"answered:",chosenSide:"Chosen side:",coinResult:"Coin:",mark:"INSIGHT",unavailable:"This game is temporarily unavailable. Please check back later."},
-ar:{title:"ولع الجلسة",tagline:"أسئلة سرية وتشويق ورمية عملة قد تكشف كل شيء.",home:"الرئيسية",hostTitle:"ولع الجلسة · غرفة المضيف",hostIntro:"امسحوا رمز QR وأدخلوا أسماءكم للانضمام.",joinTitle:"انضم إلى ولع الجلسة",name:"اسمك",namePlaceholder:"اكتب اسمك",next:"التالي",start:"ابدأ اللعبة",players:"لاعبين",waitingStart:"بانتظار البدء",round:"الجولة",roundComplete:"انتهت الجولة",nextRound:"الجولة التالية",focus:"ركز على الشاشة",waitBegin:"انتظر حتى تبدأ اللعبة.",heartbreaker:"أنت صاحب السؤال",askNasty:"اسأل أي لاعب سؤالاً محرجاً.",choosePlayer:"اختر لاعباً",yourQuestion:"سؤالك",questionPlaceholder:"اكتب سؤالك هنا…",send:"إرسال السؤال",sending:"جارٍ الإرسال…",shortQuestion:"اكتب سؤالاً لا يقل عن 4 أحرف.",chooseFirst:"اختر لاعباً أولاً.",sent:"تم إرسال السؤال!",hiddenQuestion:"لن يظهر سؤالك على شاشتك بعد الآن.",waitRecipient:"انتظر حتى يختار اللاعب المستلم.",questionForYou:"هناك سؤال لك",continue:"متابعة",chooseAnswer:"اختر الشخص الذي تعتقد أنه الإجابة",warrior:"المحاربة",warriorDesc:"السيدة التي تحمل السيف",tree:"شجرة الحياة",treeDesc:"الشجرة العتيقة",back:"← رجوع · تغيير اللاعب",chooseCoin:"اختر وجه العملة",flip:"ارمِ العملة",autoNext:"ستبدأ الجولة التالية تلقائياً بعد لحظات.",safeTitle:"السر بأمان!",revealedTitle:"انكشف السر!",landed:"الوجه الذي ظهر:",coinInMotion:"العملة في الهواء…",ended:"انتهت اللعبة",waitingDelivery:"سؤالك في الطريق…",waitingNext:"انتظر اللحظة التالية.",answerStays:"الإجابة سرية. العملة توقفت على الجانب الذي اخترته.",heartbreakerLabel:"صاحب السؤال",answered:"أجاب:",chosenSide:"الجانب المختار:",coinResult:"نتيجة العملة:",mark:"ولع الجلسة",unavailable:"اللعبة غير متاحة مؤقتاً. يرجى العودة لاحقاً."}
+en:{title:"INSIGHT",tagline:"Secrets. Suspense. One flip can reveal everything.",home:"Home",hostTitle:"INSIGHT · Host room",hostIntro:"Let everyone scan this QR code and enter their name.",joinTitle:"Join INSIGHT",name:"Your name",namePlaceholder:"Enter your name",next:"Next",start:"Start game",players:"players",waitingStart:"Waiting to start",round:"ROUND",roundComplete:"Round complete",nextRound:"Next round",focus:"Focus on the screen",waitBegin:"Wait for the game to begin.",heartbreaker:"You're the Heartbreaker",askNasty:"Ask anyone a nasty question.",choosePlayer:"Choose a player",yourQuestion:"Your question",questionPlaceholder:"Write your question…",send:"Send question",sending:"Sending…",shortQuestion:"Please write at least 4 characters.",chooseFirst:"Choose a player first.",sent:"Question sent!",hiddenQuestion:"Your question is hidden from your screen now.",waitRecipient:"Wait for the recipient to make their choice.",questionForYou:"A question for you",continue:"Continue",chooseAnswer:"Choose the person you think is the answer",warrior:"The Warrior",warriorDesc:"The sword-bearing woman",tree:"Tree of Life",treeDesc:"The ancient tree",back:"← Back · Change person",chooseCoin:"Choose the coin side",flip:"Flip coin",autoNext:"The result stays visible for 26 seconds, or until you close it.",safeTitle:"Secret safe!",revealedTitle:"The secret is revealed!",landed:"The coin landed on:",coinInMotion:"The coin is in the air…",ended:"Game ended",endGame:"End game",playAgain:"Play again",waitingDelivery:"Your question is on its way…",waitingNext:"Wait for the next moment.",answerStays:"The answer stays secret. The coin landed on the chosen side.",heartbreakerLabel:"HEARTBREAKER",answered:"answered:",chosenSide:"Chosen side:",coinResult:"Coin:",mark:"INSIGHT",unavailable:"This game is temporarily unavailable. Please check back later."},
+ar:{title:"ولع الجلسة",tagline:"أسئلة سرية وتشويق ورمية عملة قد تكشف كل شيء.",home:"الرئيسية",hostTitle:"ولع الجلسة · غرفة المضيف",hostIntro:"امسحوا رمز QR وأدخلوا أسماءكم للانضمام.",joinTitle:"انضم إلى ولع الجلسة",name:"اسمك",namePlaceholder:"اكتب اسمك",next:"التالي",start:"ابدأ اللعبة",players:"لاعبين",waitingStart:"بانتظار البدء",round:"الجولة",roundComplete:"انتهت الجولة",nextRound:"الجولة التالية",focus:"ركز على الشاشة",waitBegin:"انتظر حتى تبدأ اللعبة.",heartbreaker:"أنت صاحب السؤال",askNasty:"اسأل أي لاعب سؤالاً محرجاً.",choosePlayer:"اختر لاعباً",yourQuestion:"سؤالك",questionPlaceholder:"اكتب سؤالك هنا…",send:"إرسال السؤال",sending:"جارٍ الإرسال…",shortQuestion:"اكتب سؤالاً لا يقل عن 4 أحرف.",chooseFirst:"اختر لاعباً أولاً.",sent:"تم إرسال السؤال!",hiddenQuestion:"لن يظهر سؤالك على شاشتك بعد الآن.",waitRecipient:"انتظر حتى يختار اللاعب المستلم.",questionForYou:"هناك سؤال لك",continue:"متابعة",chooseAnswer:"اختر الشخص الذي تعتقد أنه الإجابة",warrior:"المحاربة",warriorDesc:"السيدة التي تحمل السيف",tree:"شجرة الحياة",treeDesc:"الشجرة العتيقة",back:"← رجوع · تغيير اللاعب",chooseCoin:"اختر وجه العملة",flip:"ارمِ العملة",autoNext:"ستبقى النتيجة ظاهرة لمدة 26 ثانية أو حتى تغلقها.",safeTitle:"السر بأمان!",revealedTitle:"انكشف السر!",landed:"الوجه الذي ظهر:",coinInMotion:"العملة في الهواء…",ended:"انتهت اللعبة",endGame:"إنهاء اللعبة",playAgain:"العبوا مرة أخرى",waitingDelivery:"سؤالك في الطريق…",waitingNext:"انتظر اللحظة التالية.",answerStays:"الإجابة سرية. العملة توقفت على الجانب الذي اخترته.",heartbreakerLabel:"صاحب السؤال",answered:"أجاب:",chosenSide:"الجانب المختار:",coinResult:"نتيجة العملة:",mark:"ولع الجلسة",unavailable:"اللعبة غير متاحة مؤقتاً. يرجى العودة لاحقاً."}
 };
 let lang=(new URLSearchParams(location.search).get("lang")||localStorage.getItem("jalsa_language")||"en")==="ar"?"ar":"en";
 const tr=k=>UI[lang][k]||UI.en[k]||k;
@@ -95,7 +96,7 @@ function applyLanguage(){
  document.title=tr("title")+" · JALSA";
  $("gameTitle").textContent=tr("title");$("tagline").textContent=tr("tagline");$("langToggle").textContent=lang==="ar"?"English":"العربية";$("homeLink").textContent=tr("home");
  $("hostTitle").textContent=tr("hostTitle");$("hostIntro").textContent=tr("hostIntro");$("gameStoppedNotice").textContent=tr("unavailable");$("joinTitle").textContent=tr("joinTitle");$("nameLabel").textContent=tr("name");$("playerName").placeholder=tr("namePlaceholder");$("joinNext").textContent=tr("next");
- $("startBtn").textContent=tr("start");$("resultTitle").textContent=tr("roundComplete");$("nextBtn").textContent=tr("nextRound");
+ $("startBtn").textContent=tr("start");$("endBtn").textContent=tr("endGame");$("playAgainBtn").textContent=tr("playAgain");$("resultTitle").textContent=tr("roundComplete");$("nextBtn").textContent=tr("nextRound");
 }
 function refreshQrLanguage(){
  if(!isHost||!roomId||!key)return;
@@ -104,7 +105,7 @@ function refreshQrLanguage(){
  if(window.QRCode){$("qr").innerHTML="";try{new QRCode($("qr"),{text:link,width:196,height:196,colorDark:"#16090d",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}catch(e){$("qr").textContent=link}}
 }
 function toggleLanguage(){lang=lang==="en"?"ar":"en";localStorage.setItem("jalsa_language",lang);applyLanguage();refreshQrLanguage();lastRenderKey="";poll()}
-const qs=new URLSearchParams(location.search);let roomId=qs.get("roomId"),key=qs.get("key"),playerId=localStorage.getItem("insight:"+roomId),isHost=false,lastRenderKey="",chosenAnswer="",chosenSide="",choiceStep="player",isSending=false,targetRevealSeen=false,activeQuestionKey="",activeRoundNumber=0,coinAnimationRound="";
+const qs=new URLSearchParams(location.search);let roomId=qs.get("roomId"),key=qs.get("key"),playerId=localStorage.getItem("insight:"+roomId),isHost=false,lastRenderKey="",chosenAnswer="",chosenSide="",choiceStep="player",isSending=false,targetRevealSeen=false,activeQuestionKey="",activeRoundNumber=0,coinAnimationRound="",dismissedCoinRound="";
 const $=id=>document.getElementById(id);
 applyLanguage();
 function freeGameSessionHeaders(){try{const saved=JSON.parse(localStorage.getItem("jalsa_free_game_session_v1")||"null");return saved&&saved.gameId==="insight"&&saved.sessionId?{"X-JALSA-Free-Game-Session":saved.sessionId}:{}}catch{return {}}}
@@ -130,12 +131,12 @@ function render(s){
  }
  const renderKey=JSON.stringify({host:s.isHost,stage:s.stage,round:s.round,players:s.players.map(p=>[p.id,p.name]),role:s.role,question:s.questionForTarget,waiting:s.waitingForDelivery,answered:s.answered,revealed:s.revealed,reveal:s.reveal,coinOutcome:s.coinOutcome,canChoose:s.canChoose,heartbreakerCanAsk:s.heartbreakerCanAsk,language:lang,choiceStep,chosenAnswer,chosenSide,targetRevealSeen});
  if(renderKey===lastRenderKey)return;lastRenderKey=renderKey;
- if(s.stage==="round-result"){showFullScreenCoinFlip(s);return}else{hideFullScreenCoinFlip()}
+ if(s.stage==="round-result"){show("resultPanel");$("resultTitle").textContent=s.revealed?tr("revealedTitle"):tr("safeTitle");$("resultContent").innerHTML=s.revealed?revealMarkup(s.reveal,s.coinOutcome):safeCoinMarkup(s.coinOutcome);$("nextBtn").classList.add("hidden");showFullScreenCoinFlip(s);return}else{hideFullScreenCoinFlip()}
  if(s.isHost){
   show("hostLobby");
   $("hostPlayers").innerHTML=s.players.map(p=>"<span class='player'>"+esc(p.name)+"</span>").join("");
   $("hostCount").textContent=s.players.length+" "+tr("players")+" · "+(s.stage==="lobby"?tr("waitingStart"):tr("round")+" "+s.round);
-  $("startBtn").disabled=s.players.length<3||s.stage!=="lobby";
+  $("startBtn").disabled=s.players.length<3||s.stage!=="lobby";$("startBtn").classList.toggle("hidden",s.stage!=="lobby");$("endBtn").classList.toggle("hidden",s.stage!=="active");$("playAgainBtn").classList.toggle("hidden",s.stage!=="ended");
   if(s.stage==="round-result"){
    show("resultPanel");$("nextBtn").classList.add("hidden");
    $("resultContent").innerHTML=s.revealed?revealMarkup(s.reveal,s.coinOutcome):safeCoinMarkup(s.coinOutcome);
@@ -189,7 +190,7 @@ document.addEventListener("click",event=>{
 
 function showFullScreenCoinFlip(s){
  const result=s.coinOutcome||{},side=result.coinResult||"warrior",roundKey=String(s.round)+":"+side;
- if(coinAnimationRound===roundKey)return;
+ if(coinAnimationRound===roundKey||dismissedCoinRound===roundKey)return;
  coinAnimationRound=roundKey;
  let overlay=$("coinFlipOverlay");
  if(!overlay){
@@ -202,7 +203,7 @@ function showFullScreenCoinFlip(s){
  if(s.revealed&&s.reveal){
   details="<p>“"+esc(s.reveal.question)+"”</p><p>"+esc(s.reveal.targetName)+" "+tr("answered")+" <strong>"+esc(s.reveal.answerName)+"</strong></p>";
  }
- overlay.innerHTML="<div class='coin-flip-content'><div class='coin-flip-eyebrow'>JALSA · INSIGHT</div><h2 class='coin-flip-title'>"+tr("coinInMotion")+"</h2><div class='coin-flip-stage'><div id='fullPageCoin' class='coin-flip-coin'><div class='coin-flip-face warrior'></div><div class='coin-flip-face tree'></div></div></div><p class='coin-flip-caption'>"+tr("landed")+" "+coinName+"</p><div id='fullPageCoinOutcome' class='coin-flip-outcome' hidden><strong>"+status+"</strong>"+details+"<p>"+tr("landed")+" "+coinName+"</p></div></div>";
+ overlay.innerHTML="<button type='button' class='coin-flip-close' onclick='dismissFullScreenCoinFlip()' aria-label='Close'>×</button><div class='coin-flip-content'><div class='coin-flip-eyebrow'>JALSA · INSIGHT</div><h2 class='coin-flip-title'>"+tr("coinInMotion")+"</h2><div class='coin-flip-stage'><div id='fullPageCoin' class='coin-flip-coin'><div class='coin-flip-face warrior'></div><div class='coin-flip-face tree'></div></div></div><p class='coin-flip-caption'>"+tr("landed")+" "+coinName+"</p><div id='fullPageCoinOutcome' class='coin-flip-outcome' hidden><strong>"+status+"</strong>"+details+"<p>"+tr("landed")+" "+coinName+"</p></div></div>";
  overlay.classList.add("is-visible");
  const coin=$("fullPageCoin");
  coin.style.setProperty("--coin-final",finalSide==="tree"?"180deg":"0deg");
@@ -218,6 +219,11 @@ function showFullScreenCoinFlip(s){
 function hideFullScreenCoinFlip(){
  const overlay=$("coinFlipOverlay");
  if(overlay){overlay.classList.remove("is-visible");overlay.remove()}
+ coinAnimationRound="";dismissedCoinRound="";
+}
+function dismissFullScreenCoinFlip(){
+ dismissedCoinRound=coinAnimationRound;
+ const overlay=$("coinFlipOverlay");if(overlay){overlay.classList.remove("is-visible");overlay.remove()}
  coinAnimationRound="";
 }
 
