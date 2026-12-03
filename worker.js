@@ -3019,6 +3019,8 @@ async function getGameContent(request, env) {
 async function getAdminContent(request, env) {
   if (!await requireAdmin(request, env)) return json({ error: "Administrator access required." }, 403);
   await ensureZankoExtendedSchema(env);
+  const categoryGroups=await env.DB.prepare("SELECT group_en,group_ar FROM game_categories WHERE TRIM(COALESCE(group_en,''))<>'' GROUP BY lower(trim(group_en))").all();
+  for(const group of categoryGroups.results||[]) await ensureCategoryGroupRecord(env,group.group_en,group.group_ar||group.group_en);
   const [cats, questions, groups] = await Promise.all([
     env.DB.prepare("SELECT id, name_en, name_ar, image_url, icon, group_en, group_ar, sort_order FROM game_categories ORDER BY sort_order, name_en").all(),
     env.DB.prepare("SELECT * FROM game_questions ORDER BY game_type, category_id, difficulty, created_at DESC").all(),
