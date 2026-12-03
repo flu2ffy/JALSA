@@ -187,7 +187,7 @@ async function ensureZankoExtendedSchema(env) {
         db.prepare("UPDATE game_categories SET group_en=CASE WHEN id IN ('cartoon','disney') THEN 'Movies' WHEN id IN ('biology','physics','math') THEN 'Science' WHEN id='music' THEN 'Music' ELSE group_en END WHERE id IN ('cartoon','disney','biology','physics','math','music') AND (TRIM(COALESCE(group_en,''))='' OR lower(TRIM(group_en))='other')"),
         db.prepare("UPDATE game_categories SET group_ar=CASE WHEN id IN ('cartoon','disney') THEN 'أفلام' WHEN id IN ('biology','physics','math') THEN 'العلوم' WHEN id='music' THEN 'الموسيقى' ELSE group_ar END WHERE id IN ('cartoon','disney','biology','physics','math','music') AND (TRIM(COALESCE(group_ar,''))='' OR TRIM(group_ar)='أخرى')"),
         db.prepare("UPDATE game_categories SET group_en='Other' WHERE TRIM(COALESCE(group_en,''))=''"),
-        db.prepare("UPDATE game_categories SET group_ar='أخرى' WHERE TRIM(COALESCE(group_ar,''))=''''")
+        db.prepare("UPDATE game_categories SET group_ar='أخرى' WHERE TRIM(COALESCE(group_ar,''))=''")
       ]);
     })();
     zankoExtendedSchemaPromises.set(db, pending);
