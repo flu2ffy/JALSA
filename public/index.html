@@ -2112,6 +2112,33 @@ function v17GetCategoryGroups(){
  });
  return Array.from(groups.values()).sort((a,b)=>a.sort_order-b.sort_order||a.name_en.localeCompare(b.name_en));
 }
+async function v17EditCategoryGroup(id){
+ const group=v17GetCategoryGroups().find(item=>item.id===id);if(!group)return;
+ const nameEn=prompt(isArabic?"اسم المجموعة بالإنجليزية:":"Group name (English):",group.name_en);
+ if(nameEn===null)return;
+ const nameAr=prompt(isArabic?"اسم المجموعة بالعربية:":"Group name (Arabic):",group.name_ar);
+ if(nameAr===null)return;
+ if(!nameEn.trim()||!nameAr.trim()){alert(isArabic?"أدخل اسم المجموعة باللغتين.":"Enter the group name in both languages.");return}
+ try{
+  await v17Request("/admin/category-groups/"+encodeURIComponent(id),"PATCH",{name_en:nameEn.trim(),name_ar:nameAr.trim()});
+  await v17LoadAdminContent();await renderZankoAdmin();
+  v17SetAdminStatus(isArabic?"تم تعديل المجموعة وتحديث الفئات المرتبطة بها.":"Group updated. Assigned categories were updated too.",false);
+ }catch(error){v17SetAdminStatus(error.message,true)}
+}
+async function v17DeleteCategoryGroup(id){
+ const group=v17GetCategoryGroups().find(item=>item.id===id);if(!group)return;
+ const assigned=(v17Content.categories||[]).filter(category=>String(category.group_en||"").trim().toLowerCase()===group.name_en.toLowerCase()).length;
+ if(assigned>0){
+  v17SetAdminStatus(isArabic?"هذه المجموعة مستخدمة في "+assigned+" فئات. انقل الفئات إلى مجموعة أخرى أولاً.":"This group is used by "+assigned+" categories. Move those categories to another group first.",true);
+  return;
+ }
+ if(!confirm((isArabic?"حذف المجموعة؟ ":"Delete this group? ")+group.name_en+" / "+group.name_ar))return;
+ try{
+  await v17Request("/admin/category-groups/"+encodeURIComponent(id),"DELETE");
+  await v17LoadAdminContent();await renderZankoAdmin();
+  v17SetAdminStatus(isArabic?"تم حذف المجموعة.":"Group deleted.",false);
+ }catch(error){v17SetAdminStatus(error.message,true)}
+}
 async function renderZankoAdmin(){
  v17RenderCategories();
  const select=document.getElementById("zankoQuestionCategory"),categoryGroups=new Map();
@@ -2126,7 +2153,11 @@ async function renderZankoAdmin(){
  enSelect.value=currentGroup?currentGroup.name_en:"";
  arSelect.value=currentGroup?currentGroup.name_ar:"";
  const groupList=document.getElementById("categoryGroupList");
- if(groupList)groupList.innerHTML=groups.length?groups.map(g=>"<div class='v17-mini-row'><div><strong>"+escapeHtml(g.name_en)+"</strong><div class='v17-muted' dir='rtl'>"+escapeHtml(g.name_ar)+"</div></div></div>").join(""):"<p class='v17-muted'>"+escapeHtml(v17T("noGroupsYet"))+"</p>";
+ if(groupList){
+  groupList.innerHTML=groups.length?groups.map(g=>"<div class='v17-mini-row'><div><strong>"+escapeHtml(g.name_en)+"</strong><div class='v17-muted' dir='rtl'>"+escapeHtml(g.name_ar)+"</div></div><span class='v17-table-actions'><button type='button' class='v17-small-button' data-edit-group='"+escapeHtml(g.id)+"'>"+v17T("edit")+"</button><button type='button' class='v17-small-button danger' data-delete-group='"+escapeHtml(g.id)+"'>"+v17T("delete")+"</button></span></div>").join(""):"<p class='v17-muted'>"+escapeHtml(v17T("noGroupsYet"))+"</p>";
+  groupList.querySelectorAll("[data-edit-group]").forEach(button=>button.addEventListener("click",()=>v17EditCategoryGroup(button.dataset.editGroup)));
+  groupList.querySelectorAll("[data-delete-group]").forEach(button=>button.addEventListener("click",()=>v17DeleteCategoryGroup(button.dataset.deleteGroup)));
+ }
  renderZankoQuestions();
 }
 function v17SyncCategoryGroupLanguage(fromArabic){
