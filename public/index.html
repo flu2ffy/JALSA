@@ -975,8 +975,8 @@ html[dir="rtl"] .game-card:nth-child(6)::before{background-image:url('/kharj-car
             <input id="categoryId" type="hidden">
             <label class="v17-field"><span data-v17="nameEnglish">Name (English)</span><input id="categoryNameEn" required maxlength="80"></label>
             <label class="v17-field"><span data-v17="nameArabic">Name (Arabic)</span><input id="categoryNameAr" required maxlength="80" dir="rtl"></label>
-            <label class="v17-field"><span data-v17="groupEnglish">Group (English)</span><input id="categoryGroupEn" list="categoryGroupOptions" maxlength="80" value="Other" data-v17-placeholder="groupEnglishPlaceholder"><datalist id="categoryGroupOptions"></datalist></label>
-            <label class="v17-field"><span data-v17="groupArabic">Group (Arabic)</span><input id="categoryGroupAr" list="categoryArabicGroupOptions" maxlength="80" dir="rtl" value="أخرى" data-v17-placeholder="groupArabicPlaceholder"><datalist id="categoryArabicGroupOptions"></datalist></label>
+            <label class="v17-field"><span data-v17="groupEnglish">Main category group (English)</span><select id="categoryGroupEn" required onchange="v17SyncCategoryGroupLanguage()"><option value="Movies">Movies</option><option value="Science">Science</option><option value="Music">Music</option><option value="Islam">Islam</option><option value="Other" selected>Other</option></select></label>
+            <label class="v17-field"><span data-v17="groupArabic">Main category group (Arabic)</span><select id="categoryGroupAr" required dir="rtl" onchange="v17SyncCategoryGroupLanguage(true)"><option value="أفلام">أفلام</option><option value="العلوم">العلوم</option><option value="الموسيقى">الموسيقى</option><option value="إسلام">إسلام</option><option value="أخرى" selected>أخرى</option></select></label>
             <label class="v17-field"><span data-v17="categoryImage">Category image</span><input id="categoryImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><input id="categoryImageUrl" type="hidden"><small class="v17-upload-hint" data-v17="fileHint">Choose a picture from your computer. Image files up to 20 MB.</small><div class="v17-upload-preview" id="categoryImagePreview"></div></label>
             <label class="v17-field"><span data-v17="categoryIcon">Icon / emoji</span><input id="categoryIcon" maxlength="12" value="🎯"></label>
             <div class="v17-action-row"><button class="primary" type="submit" id="categorySubmitButton" data-v17="addCategory">Add category</button><button class="v17-secondary" type="button" onclick="resetCategoryForm()" data-v17="clearForm">Clear</button></div>
@@ -2091,12 +2091,23 @@ async function renderZankoAdmin(){
  const select=document.getElementById("zankoQuestionCategory"),groups=new Map();
  v17Content.categories.forEach(c=>{const en=c.group_en||"Other",ar=c.group_ar||"أخرى",key=en.toLowerCase();if(!groups.has(key))groups.set(key,{en,ar,categories:[]});groups.get(key).categories.push(c)});
  select.innerHTML=Array.from(groups.values()).map(g=>"<optgroup label='"+escapeHtml(isArabic?g.ar:g.en)+"'>"+g.categories.map(c=>"<option value='"+escapeHtml(c.id)+"'>"+escapeHtml(c.name_en)+" / "+escapeHtml(c.name_ar)+"</option>").join("")+"</optgroup>").join("");
- const builtInGroups=[{en:"Movies",ar:"أفلام"},{en:"Science",ar:"العلوم"},{en:"Music",ar:"الموسيقى"},{en:"Other",ar:"أخرى"}];
- const suggestions=new Map(builtInGroups.map(g=>[g.en.toLowerCase(),g]));
- groups.forEach(g=>suggestions.set(g.en.toLowerCase(),{en:g.en,ar:g.ar}));
- const list=document.getElementById("categoryGroupOptions");if(list)list.innerHTML=Array.from(suggestions.values()).map(g=>"<option value='"+escapeHtml(g.en)+"'></option>").join("");
- const arabicList=document.getElementById("categoryArabicGroupOptions");if(arabicList)arabicList.innerHTML=Array.from(suggestions.values()).map(g=>"<option value='"+escapeHtml(g.ar)+"'></option>").join("");
+ const builtInGroups=[{en:"Movies",ar:"أفلام"},{en:"Science",ar:"العلوم"},{en:"Music",ar:"الموسيقى"},{en:"Islam",ar:"إسلام"},{en:"Other",ar:"أخرى"}];
+ const options=new Map(builtInGroups.map(g=>[g.en.toLowerCase(),g]));
+ groups.forEach(g=>options.set(g.en.toLowerCase(),{en:g.en,ar:g.ar}));
+ const enSelect=document.getElementById("categoryGroupEn"),arSelect=document.getElementById("categoryGroupAr");
+ const selectedEn=enSelect.value||"Other",selectedAr=arSelect.value||"أخرى";
+ enSelect.innerHTML=Array.from(options.values()).map(g=>"<option value='"+escapeHtml(g.en)+"'>"+escapeHtml(g.en)+"</option>").join("");
+ arSelect.innerHTML=Array.from(options.values()).map(g=>"<option value='"+escapeHtml(g.ar)+"'>"+escapeHtml(g.ar)+"</option>").join("");
+ enSelect.value=options.has(selectedEn.toLowerCase())?selectedEn:"Other";
+ arSelect.value=Array.from(options.values()).some(g=>g.ar===selectedAr)?selectedAr:(options.get(enSelect.value.toLowerCase())?.ar||"أخرى");
  renderZankoQuestions();
+}
+function v17SyncCategoryGroupLanguage(fromArabic){
+ const pairs=[{en:"Movies",ar:"أفلام"},{en:"Science",ar:"العلوم"},{en:"Music",ar:"الموسيقى"},{en:"Islam",ar:"إسلام"},{en:"Other",ar:"أخرى"}];
+ v17Content.categories.forEach(c=>{const en=c.group_en||"Other",ar=c.group_ar||"أخرى";if(!pairs.some(p=>p.en.toLowerCase()===en.toLowerCase()))pairs.push({en,ar})});
+ const enSelect=document.getElementById("categoryGroupEn"),arSelect=document.getElementById("categoryGroupAr");
+ if(fromArabic){const pair=pairs.find(p=>p.ar===arSelect.value);if(pair)enSelect.value=pair.en}
+ else{const pair=pairs.find(p=>p.en.toLowerCase()===enSelect.value.toLowerCase());if(pair)arSelect.value=pair.ar}
 }
 
 function v17RenderCategories(){
