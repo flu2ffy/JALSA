@@ -3120,6 +3120,8 @@ async function importZankoContent(request,env) {
   if(!await requireAdmin(request,env)) return json({error:"Administrator access required."},403);
   await ensureZankoExtendedSchema(env);
   const body=await readBody(request);
+  const nonZankoReferences=await env.DB.prepare("SELECT COUNT(*) AS count FROM game_questions WHERE game_type<>'zanko' AND category_id IS NOT NULL").first();
+  if(Number(nonZankoReferences?.count||0)>0) return json({error:"Import stopped safely: a non-Zanko game is linked to a Zanko category in this test database. No data was changed."},409);
   const sourceCategories=Array.isArray(body.categories)?body.categories:[];
   const sourceQuestions=Array.isArray(body.questions)?body.questions.filter(q=>q&&q.game_type==="zanko"):[];
   if(!sourceCategories.length) return json({error:"The backup does not contain any Zanko categories."},400);
