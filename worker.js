@@ -102,6 +102,9 @@ export default {
       if (url.pathname === "/api/admin/content/seed" && request.method === "POST") return await seedGameContent(request, env);
       if (url.pathname === "/api/admin/categories" && request.method === "POST") return await createCategory(request, env);
       if (url.pathname === "/api/admin/category-groups" && request.method === "POST") return await createCategoryGroup(request, env);
+      const categoryGroupMatch=url.pathname.match(/^\/api\/admin\/category-groups\/([^/]+)$/);
+      if(categoryGroupMatch&&request.method==="PATCH") return await updateCategoryGroup(request,env,decodeURIComponent(categoryGroupMatch[1]));
+      if(categoryGroupMatch&&request.method==="DELETE") return await deleteCategoryGroup(request,env,decodeURIComponent(categoryGroupMatch[1]));
       if (url.pathname === "/api/admin/questions" && request.method === "POST") return await createQuestion(request, env);
       if (url.pathname === "/api/admin/feedback" && request.method === "GET") return await listFeedback(request, env);
       if (url.pathname === "/api/admin/imposter-words" && request.method === "GET") return await listImposterWords(request, env);
@@ -3086,6 +3089,33 @@ async function createCategoryGroup(request,env) {
   if(existing) return json({error:"This group already exists."},409);
   const group=await ensureCategoryGroupRecord(env,nameEn,nameAr);
   return json({ok:true,group});
+}
+async function updateCategoryGroup(request,env,id) {
+  if(!await requireAdmin(request,env)) return json({error:"Administrator access required."},403);
+  await ensureZankoExtendedSchema(env);
+  const existing=await env.DB.prepare("SELECT id,name_en,name_ar FROM game_category_groups WHERE id=? LIMIT 1").bind(id).first();
+  if(!existing) return json({error:"Category group not found."},404);
+  const body=await readBody(request),nameEn=cleanText(body.name_en,80),nameAr=cleanText(body.name_ar,80);
+  if(!nameEn||!nameAr) return json({error:"Enter the group name in English and Arabic."},400);
+  const duplicate=await env.DB.prepare("SELECT id FROM game_category_groups WHERE lower(trim(name_en))=lower(trim(?)) AND id<>? LIMIT 1").bind(nameEn,id).first();
+  if(duplicate) return json({error:"Another group already uses this English name."},409);
+  const now=new Date().toISOString();
+  await env.DB.batch([
+    env.DB.prepare("UPDATE game_category_groups SET name_en=?,name_ar=?,updated_at=? WHERE id=?").bind(nameEn,nameAr,now,id),
+    env.DB.prepare("UPDATE game_categories SET group_en=?,group_ar=?,updated_at=? WHERE lower(trim(group_en))=lower(trim(?))").bind(nameEn,nameAr,now,existing.name_en)
+  ]);
+  return json({ok:true,group:{id,name_en:nameEn,name_ar:nameAr}});
+}
+async function deleteCategoryGroup(request,env,id) {
+  if(!await requireAdmin(request,env)) return json({error:"Administrator access required."},403);
+  await ensureZankoExtendedSchema(env);
+  const existing=await env.DB.prepare("SELECT id,name_en,name_ar FROM game_category_groups WHERE id=? LIMIT 1").bind(id).first();
+  if(!existing) return json({error:"Category group not found."},404);
+  const assigned=await env.DB.prepare("SELECT COUNT(*) AS count FROM game_categories WHERE lower(trim(group_en))=lower(trim(?))").bind(existing.name_en).first();
+  const categoryCount=Number(assigned?.count||0);
+  if(categoryCount>0) return json({error:"This group has "+categoryCount+" categories. Move those categories to another group before deleting it."},409);
+  await env.DB.prepare("DELETE FROM game_category_groups WHERE id=?").bind(id).run();
+  return json({ok:true});
 }
 async function createCategory(request, env) {
   if (!await requireAdmin(request, env)) return json({ error: "Administrator access required." }, 403);
