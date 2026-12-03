@@ -100,6 +100,7 @@ export default {
       if (url.pathname === "/api/game-content" && request.method === "GET") return await getGameContent(request, env);
       if (url.pathname === "/api/admin/content" && request.method === "GET") return await getAdminContent(request, env);
       if (url.pathname === "/api/admin/content/seed" && request.method === "POST") return await seedGameContent(request, env);
+      if (url.pathname === "/api/admin/zanko-import" && request.method === "POST") return await importZankoContent(request, env);
       if (url.pathname === "/api/admin/categories" && request.method === "POST") return await createCategory(request, env);
       if (url.pathname === "/api/admin/category-groups" && request.method === "POST") return await createCategoryGroup(request, env);
       const categoryGroupMatch=url.pathname.match(/^\/api\/admin\/category-groups\/([^/]+)$/);
@@ -3114,6 +3115,89 @@ async function deleteCategoryGroup(request,env,id) {
   if(categoryCount>0) return json({error:"This group has "+categoryCount+" categories. Move those categories to another group before deleting it."},409);
   await env.DB.prepare("DELETE FROM game_category_groups WHERE id=?").bind(id).run();
   return json({ok:true});
+}
+async function importZankoContent(request,env) {
+  if(!await requireAdmin(request,env)) return json({error:"Administrator access required."},403);
+  await ensureZankoExtendedSchema(env);
+  const body=await readBody(request);
+  const sourceCategories=Array.isArray(body.categories)?body.categories:[];
+  const sourceQuestions=Array.isArray(body.questions)?body.questions.filter(q=>q&&q.game_type==="zanko"):[];
+  if(!sourceCategories.length) return json({error:"The backup does not contain any Zanko categories."},400);
+  if(sourceCategories.length>100||sourceQuestions.length>5000) return json({error:"The backup is larger than the supported Zanko import limit."},413);
+  const normalizeMedia=value=>{
+    const media=cleanText(value,2000);
+    if(/^\/api\/media\/uploads\//i.test(media)) return "https://jalsa.me"+media;
+    return media;
+  };
+  const categoryIds=new Set(),questionIds=new Set();
+  const now=new Date().toISOString();
+  const categories=[];
+  for(let index=0;index<sourceCategories.length;index++){
+    const item=sourceCategories[index]||{};
+    const id=cleanText(item.id,48).toLowerCase();
+    const nameEn=cleanText(item.name_en,80),nameAr=cleanText(item.name_ar,80);
+    if(!/^[a-z0-9_-]{2,48}$/.test(id)||!nameEn||!nameAr) return json({error:"A Zanko category is missing a valid ID or bilingual name."},400);
+    if(categoryIds.has(id)) return json({error:"The Zanko backup contains duplicate category IDs."},400);
+    categoryIds.add(id);
+    categories.push({
+      id,name_en:nameEn,name_ar:nameAr,image_url:normalizeMedia(item.image_url),
+      icon:cleanText(item.icon,12)||"🎯",
+      group_en:cleanText(item.group_en,80)||"Other",
+      group_ar:cleanText(item.group_ar,80)||"أخرى",
+      sort_order:Number.isFinite(Number(item.sort_order))?Number(item.sort_order):index,
+      created_at:cleanText(item.created_at,60)||now,
+      updated_at:cleanText(item.updated_at,60)||now
+    });
+  }
+  const questions=[];
+  for(let index=0;index<sourceQuestions.length;index++){
+    const item=sourceQuestions[index]||{};
+    const categoryId=cleanText(item.category_id,48).toLowerCase();
+    if(!categoryIds.has(categoryId)) return json({error:"A Zanko question refers to a category that is missing from the backup."},400);
+    const id=cleanText(item.id,80)||crypto.randomUUID();
+    if(questionIds.has(id)) return json({error:"The Zanko backup contains duplicate question IDs."},400);
+    questionIds.add(id);
+    const mediaType=cleanText(item.media_type,12)||"none";
+    const mediaUrl=normalizeMedia(item.media_url);
+    const answerMediaType=cleanText(item.answer_media_type,12)||"none";
+    const answerMediaUrl=normalizeMedia(item.answer_media_url);
+    if(!validMedia(mediaType,mediaUrl)) return json({error:"A Zanko question has an invalid question media type or URL."},400);
+    if(!["none","image","video"].includes(answerMediaType)||!validMedia(answerMediaType,answerMediaUrl)) return json({error:"A Zanko question has invalid answer media."},400);
+    const difficulty=["easy","medium","hard"].includes(item.difficulty)?item.difficulty:"medium";
+    questions.push({
+      id,game_type:"zanko",category_id:categoryId,difficulty,
+      question_en:cleanText(item.question_en,1000),question_ar:cleanText(item.question_ar,1000),
+      answer_en:cleanText(item.answer_en,1000),answer_ar:cleanText(item.answer_ar,1000),
+      media_type:mediaType,media_url:mediaUrl||null,
+      answer_media_type:answerMediaType,answer_media_url:answerMediaUrl||null,
+      created_at:cleanText(item.created_at,60)||now,updated_at:cleanText(item.updated_at,60)||now
+    });
+  }
+  const categoryJson=JSON.stringify(categories),questionJson=JSON.stringify(questions);
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM game_questions WHERE game_type='zanko'"),
+    env.DB.prepare("DELETE FROM game_categories"),
+    env.DB.prepare(`INSERT INTO game_categories (id,name_en,name_ar,image_url,icon,group_en,group_ar,sort_order,created_at,updated_at)
+      SELECT json_extract(value,'$.id'),json_extract(value,'$.name_en'),json_extract(value,'$.name_ar'),
+             NULLIF(json_extract(value,'$.image_url'),''),json_extract(value,'$.icon'),
+             json_extract(value,'$.group_en'),json_extract(value,'$.group_ar'),
+             CAST(json_extract(value,'$.sort_order') AS INTEGER),json_extract(value,'$.created_at'),json_extract(value,'$.updated_at')
+      FROM json_each(?)`).bind(categoryJson),
+    env.DB.prepare(`INSERT INTO game_questions (id,game_type,category_id,difficulty,question_en,question_ar,answer_en,answer_ar,media_type,media_url,answer_media_type,answer_media_url,product_name_en,product_name_ar,product_emoji,price_value,created_at,updated_at)
+      SELECT json_extract(value,'$.id'),'zanko',json_extract(value,'$.category_id'),json_extract(value,'$.difficulty'),
+             json_extract(value,'$.question_en'),json_extract(value,'$.question_ar'),json_extract(value,'$.answer_en'),json_extract(value,'$.answer_ar'),
+             json_extract(value,'$.media_type'),NULLIF(json_extract(value,'$.media_url'),''),
+             json_extract(value,'$.answer_media_type'),NULLIF(json_extract(value,'$.answer_media_url'),''),
+             NULL,NULL,NULL,NULL,json_extract(value,'$.created_at'),json_extract(value,'$.updated_at')
+      FROM json_each(?)`).bind(questionJson),
+    env.DB.prepare("DELETE FROM game_category_groups"),
+    env.DB.prepare(`INSERT OR IGNORE INTO game_category_groups (id,name_en,name_ar,sort_order,created_at,updated_at)
+      SELECT 'group-' || lower(hex(randomblob(16))),trim(group_en),COALESCE(NULLIF(trim(group_ar),''),trim(group_en)),
+             MIN(sort_order),?,?
+      FROM game_categories WHERE trim(COALESCE(group_en,''))<>''
+      GROUP BY lower(trim(group_en))`).bind(now,now)
+  ]);
+  return json({ok:true,imported:{categories:categories.length,questions:questions.length},scope:"zanko-only"});
 }
 async function createCategory(request, env) {
   if (!await requireAdmin(request, env)) return json({ error: "Administrator access required." }, 403);
