@@ -103,6 +103,8 @@ export default {
       if (url.pathname === "/api/admin/zanko-import" && request.method === "POST") return await importZankoContent(request, env);
       if (url.pathname === "/api/admin/categories" && request.method === "POST") return await createCategory(request, env);
       if (url.pathname === "/api/admin/category-groups" && request.method === "POST") return await createCategoryGroup(request, env);
+      if (url.pathname === "/api/admin/category-order" && request.method === "PATCH") return await reorderCategoryOrder(request, env);
+      if (url.pathname === "/api/admin/category-group-order" && request.method === "PATCH") return await reorderCategoryGroupOrder(request, env);
       const categoryGroupMatch=url.pathname.match(/^\/api\/admin\/category-groups\/([^/]+)$/);
       if(categoryGroupMatch&&request.method==="PATCH") return await updateCategoryGroup(request,env,decodeURIComponent(categoryGroupMatch[1]));
       if(categoryGroupMatch&&request.method==="DELETE") return await deleteCategoryGroup(request,env,decodeURIComponent(categoryGroupMatch[1]));
@@ -3013,7 +3015,7 @@ async function getGameContent(request, env) {
   if (!await getSessionUser(request, env)) return json({ error: "Please sign in to play." }, 401);
   await ensureZankoExtendedSchema(env);
   const [cats, questions] = await Promise.all([
-    env.DB.prepare("SELECT id, name_en, name_ar, image_url, icon, group_en, group_ar, sort_order FROM game_categories ORDER BY sort_order, name_en").all(),
+    env.DB.prepare("SELECT c.id, c.name_en, c.name_ar, c.image_url, c.icon, c.group_en, c.group_ar, c.sort_order FROM game_categories c LEFT JOIN game_category_groups g ON lower(trim(g.name_en))=lower(trim(c.group_en)) ORDER BY COALESCE(g.sort_order,9999), c.sort_order, c.name_en").all(),
     env.DB.prepare("SELECT * FROM game_questions ORDER BY created_at, id").all()
   ]);
   return json({ categories: cats.results || [], questions: questions.results || [] });
@@ -3024,7 +3026,7 @@ async function getAdminContent(request, env) {
   const categoryGroups=await env.DB.prepare("SELECT group_en,group_ar FROM game_categories WHERE TRIM(COALESCE(group_en,''))<>'' GROUP BY lower(trim(group_en))").all();
   for(const group of categoryGroups.results||[]) await ensureCategoryGroupRecord(env,group.group_en,group.group_ar||group.group_en);
   const [cats, questions, groups] = await Promise.all([
-    env.DB.prepare("SELECT id, name_en, name_ar, image_url, icon, group_en, group_ar, sort_order FROM game_categories ORDER BY sort_order, name_en").all(),
+    env.DB.prepare("SELECT c.id, c.name_en, c.name_ar, c.image_url, c.icon, c.group_en, c.group_ar, c.sort_order FROM game_categories c LEFT JOIN game_category_groups g ON lower(trim(g.name_en))=lower(trim(c.group_en)) ORDER BY COALESCE(g.sort_order,9999), c.sort_order, c.name_en").all(),
     env.DB.prepare("SELECT * FROM game_questions ORDER BY game_type, category_id, difficulty, created_at DESC").all(),
     env.DB.prepare("SELECT id,name_en,name_ar,sort_order FROM game_category_groups ORDER BY sort_order,name_en").all()
   ]);
@@ -3088,6 +3090,32 @@ async function createCategoryGroup(request,env) {
   if(existing) return json({error:"This group already exists."},409);
   const group=await ensureCategoryGroupRecord(env,nameEn,nameAr);
   return json({ok:true,group});
+}
+async function reorderCategoryOrder(request,env) {
+  if(!await requireAdmin(request,env)) return json({error:"Administrator access required."},403);
+  await ensureZankoExtendedSchema(env);
+  const body=await readBody(request),groupEn=cleanText(body.group_en,80);
+  const ids=Array.isArray(body.category_ids)?body.category_ids.map(value=>cleanText(value,48)):[];
+  if(!groupEn||!ids.length||ids.length>100||ids.some(id=>!id)||new Set(ids).size!==ids.length) return json({error:"A valid category order is required."},400);
+  const current=await env.DB.prepare("SELECT id FROM game_categories WHERE lower(trim(COALESCE(group_en,'')))=lower(trim(?))").bind(groupEn).all();
+  const rows=current.results||[],expected=new Set(rows.map(row=>row.id));
+  if(rows.length!==ids.length||ids.some(id=>!expected.has(id))) return json({error:"The category list changed. Reload the editor and try again."},409);
+  const now=new Date().toISOString();
+  await env.DB.batch(ids.map((id,index)=>env.DB.prepare("UPDATE game_categories SET sort_order=?,updated_at=? WHERE id=?").bind(index,now,id)));
+  return json({ok:true});
+}
+async function reorderCategoryGroupOrder(request,env) {
+  if(!await requireAdmin(request,env)) return json({error:"Administrator access required."},403);
+  await ensureZankoExtendedSchema(env);
+  const body=await readBody(request);
+  const ids=Array.isArray(body.group_ids)?body.group_ids.map(value=>cleanText(value,80)):[];
+  if(!ids.length||ids.length>100||ids.some(id=>!id)||new Set(ids).size!==ids.length) return json({error:"A valid group order is required."},400);
+  const current=await env.DB.prepare("SELECT id FROM game_category_groups").all();
+  const rows=current.results||[],expected=new Set(rows.map(row=>row.id));
+  if(rows.length!==ids.length||ids.some(id=>!expected.has(id))) return json({error:"The group list changed. Reload the editor and try again."},409);
+  const now=new Date().toISOString();
+  await env.DB.batch(ids.map((id,index)=>env.DB.prepare("UPDATE game_category_groups SET sort_order=?,updated_at=? WHERE id=?").bind(index,now,id)));
+  return json({ok:true});
 }
 async function updateCategoryGroup(request,env,id) {
   if(!await requireAdmin(request,env)) return json({error:"Administrator access required."},403);
