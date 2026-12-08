@@ -345,7 +345,7 @@ async function drainNarrationQueue(){
     lastNarrationSeq=seq;
     try{localStorage.setItem("jalsa_mafia_narration_"+roomId,String(lastNarrationSeq))}catch{}
     $("playerStatus").textContent="";
-    await new Promise(resolve=>setTimeout(resolve,5000));
+    await new Promise(resolve=>setTimeout(resolve,2000));
    }catch(error){
     console.error("JALSA Mafia narration playback failed:",url,error);
     $("playerStatus").textContent=error?.name==="NotAllowedError"
