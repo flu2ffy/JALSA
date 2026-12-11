@@ -1,8 +1,9 @@
 import { catalogDate, priceCatalog } from "./price-duel-seed.js";
+import { priceExpansion } from "./price-duel-expansion.js";
 
 const initialized = new WeakMap();
-const seeded = new Map(priceCatalog.map(item => [item.id, item]));
-const categories = new Set(["watch","instrument","audio","camera","yacht","building","vehicle","other"]);
+const seeded = new Map([...priceCatalog, ...priceExpansion].map(item => [item.id, item]));
+const categories = new Set(["watch","instrument","audio","camera","yacht","building","vehicle","tech","game","island","home","travel","tools","other"]);
 const kinds = new Set(["asking","construction","sold"]);
 
 function json(data,status=200) {
@@ -21,7 +22,7 @@ async function ensureCatalog(db) {
 
 async function getCatalog(db) {
   await ensureCatalog(db);
-  const items=new Map(priceCatalog.map(item=>[item.id,{...item,revision:0}]));
+  const items=new Map([...seeded].map(([id,item])=>[id,{...item,revision:0}]));
   const rows=await db.prepare("SELECT id,revision,item_json,deleted FROM price_duel_overrides").all();
   for(const row of rows.results){
     if(row.deleted)items.delete(row.id);

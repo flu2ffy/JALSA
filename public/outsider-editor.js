@@ -9,7 +9,7 @@
     minutes: ["Minutes", "الدقائق"], chance: ["Chance", "الاحتمالات"]
   };
   const endpoint = "/admin/outsider/questions";
-  let questions = [], edited, search = "", filter = "", page = 0, loading = false;
+  let questions = [], edited, search = "", filter = "", loading = false;
   function el(tag, text, className) {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;
@@ -48,7 +48,7 @@
   }
   function form() {
     const entry = edited || { prompt: "", promptAr: "", min: 0, max: 15, category: "everyday", enabled: true };
-    const box = el("form", undefined, "price-duel-admin-form");
+    const box = el("form", undefined, "v17-card price-duel-admin-form");
     const fields = el("div", undefined, "outsider-fields");
     const english = el("textarea");
     const arabic = el("textarea");
@@ -133,37 +133,49 @@
       const term = search.trim().toLowerCase();
       const matches = questions.filter(item => (!filter || item.category === filter) &&
         (!term || item.prompt.toLowerCase().includes(term) || item.promptAr.includes(term)));
-      const pages = Math.max(1, Math.ceil(matches.length / 20));
-      page = Math.min(page, pages - 1);
-      const rows = el("div", undefined, "outsider-questions");
-      for (const entry of matches.slice(page * 20, page * 20 + 20)) {
-        const row = el("article");
-        const first = el("b", t(entry.prompt, entry.promptAr));
-        const second = el("div", t(entry.promptAr, entry.prompt));
-        first.dir = second.dir = "auto";
+      const table = el("table", undefined, "v17-table outsider-bank");
+      const headings = table.createTHead().insertRow();
+      for (const label of [t("Category", "التصنيف"), t("Question", "السؤال"), t("Range", "النطاق"), t("Status", "الحالة"), t("Actions", "الإجراءات")]) {
+        const th = el("th", label);
+        th.scope = "col";
+        headings.append(th);
+      }
+      const rows = table.createTBody();
+      for (const entry of matches) {
+        const row = rows.insertRow();
+        row.insertCell().textContent = categoryLabel(entry.category);
+        const question = row.insertCell();
+        question.dir = "auto";
+        question.textContent = t(entry.prompt, entry.promptAr);
         const range = `${summary.format(entry.min)}–${summary.format(entry.max)}`;
-        row.append(first, second, el("small", `${categoryLabel(entry.category)} · ${range} · ${entry.enabled ? t("Enabled", "مفعّل") : t("Disabled", "معطّل")}`),
-          el("div", undefined, "outsider-actions"));
-        row.lastChild.append(button(t("Edit", "عدّل"), () => {
+        row.insertCell().append(el("bdi", range));
+        row.insertCell().append(el("span", entry.enabled ? t("Enabled", "مفعّل") : t("Disabled", "معطّل"), "v17-status-pill" + (entry.enabled ? " good" : "")));
+        const actions = el("div", undefined, "v17-table-actions");
+        const edit = button(t("Edit", "عدّل"), () => {
           edited = entry;
           render();
           tab.querySelector("textarea")?.focus();
-        }), button(t("Delete", "احذف"), control => remove(entry, control)));
-        rows.append(row);
+        });
+        const removeButton = button(t("Delete", "احذف"), control => remove(entry, control));
+        edit.className = "v17-small-button";
+        removeButton.className = "v17-small-button danger";
+        actions.append(edit, removeButton);
+        row.insertCell().append(actions);
       }
-      const previous = button(t("Previous", "السابق"), () => { page--; list(); });
-      const next = button(t("Next", "التالي"), () => { page++; list(); });
-      previous.disabled = page === 0;
-      next.disabled = page >= pages - 1;
-      const navigation = el("div", undefined, "outsider-actions");
-      navigation.append(previous, el("span", `${summary.format(page + 1)} / ${summary.format(pages)}`), next);
-      results.replaceChildren(matches.length ? rows : el("p", t("No matching questions.", "لا توجد أسئلة مطابقة.")), navigation);
+      results.replaceChildren(matches.length ? table : el("p", t("No matching questions.", "لا توجد أسئلة مطابقة."), "v17-muted"));
     }
-    find.addEventListener("input", () => { search = find.value; page = 0; list(); });
-    selectCategory.addEventListener("change", () => { filter = selectCategory.value; page = 0; list(); });
-    const tools = el("div", undefined, "outsider-actions");
-    tools.append(labeled(t("Find a question", "ابحث عن سؤال"), find), labeled(t("Category", "التصنيف"), selectCategory));
-    tab.replaceChildren(el("h3", name()), el("p", t(`${total} questions · ${enabled} enabled`, `${total} سؤالًا · ${enabled} مفعّلًا`)), status, form(), tools, results);
+    find.className = "v17-search";
+    results.className = "v17-table-wrap";
+    find.addEventListener("input", () => { search = find.value; list(); });
+    selectCategory.addEventListener("change", () => { filter = selectCategory.value; list(); });
+    const tools = el("div", undefined, "v17-section-heading outsider-actions");
+    const totalLabel = el("div");
+    totalLabel.append(el("h2", t("All Outsider questions", "جميع أسئلة اللاعب الدخيل")),
+      el("p", t(`${total} questions · ${enabled} enabled`, `${total} سؤالًا · ${enabled} مفعّلًا`)));
+    tools.append(totalLabel, labeled(t("Find a question", "ابحث عن سؤال"), find), labeled(t("Category", "التصنيف"), selectCategory));
+    const bank = el("div", undefined, "v17-card v17-question-bank");
+    bank.append(tools, results);
+    tab.replaceChildren(el("h3", name()), status, form(), bank);
     list();
   }
   async function load() {

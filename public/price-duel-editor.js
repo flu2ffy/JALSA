@@ -9,6 +9,7 @@
     "Or upload a real photo":"أو ارفع صورة حقيقية","Price source":"مصدر السعر","Photo credit":"مصدر الصورة",
     "Save item":"احفظ العنصر","Clear":"مسح","Search items":"ابحث عن العناصر","All categories":"جميع الفئات",
     "Watches":"ساعات","Instruments":"آلات موسيقية","Cameras":"كاميرات","Audio":"أجهزة صوتية","Yachts":"يخوت","Buildings":"مبانٍ","Vehicles":"مركبات","Other":"أخرى",
+    "Technology":"تقنية","Games":"ألعاب","Private islands":"جزر خاصة","Home":"المنزل","Travel gear":"مستلزمات السفر","Tools":"أدوات",
     "Listed price":"السعر المعروض","Estimated construction cost":"تكلفة البناء التقديرية","Recorded sale price":"سعر البيع المسجّل",
     "Edit":"تعديل","Remove":"إزالة","Remove this item from Price Guessing?":"هل تريد إزالة هذا العنصر من تخمين الأسعار؟",
     "Item saved.":"تم حفظ العنصر.","Item removed.":"تمت إزالة العنصر.","No matching items.":"لا توجد عناصر مطابقة.",
@@ -19,7 +20,7 @@
     "items":"عنصرًا","of":"من","Page":"الصفحة"
   };
   const t=key=>document.documentElement.lang==="ar"?words[key]||key:key;
-  const categories={watch:"Watches",instrument:"Instruments",camera:"Cameras",audio:"Audio",yacht:"Yachts",building:"Buildings",vehicle:"Vehicles",other:"Other"};
+  const categories={watch:"Watches",instrument:"Instruments",camera:"Cameras",audio:"Audio",yacht:"Yachts",building:"Buildings",vehicle:"Vehicles",tech:"Technology",game:"Games",island:"Private islands",home:"Home",travel:"Travel gear",tools:"Tools",other:"Other"};
   const kinds={asking:"Listed price",construction:"Estimated construction cost",sold:"Recorded sale price"};
   const money=n=>new Intl.NumberFormat(document.documentElement.lang==="ar"?"ar-AE":"en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(n);
   let catalog=[],page=0,editing=null,busy=false,ready=false;

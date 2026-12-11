@@ -1,4 +1,4 @@
-import { startDuel, chooseItem, nextDuel } from "./price-duel-rules.js";
+import { startDuel, chooseItem, nextDuel } from "./price-duel-rules.js?v=2.0";
 
 const strings = {
   title:["Which costs more?","أيّهما أغلى؟"],intro:["Pick the pricier item. Your pick stays to face a new challenger.","اختر القطعة الأغلى. تبقى القطعة التي اخترتها لتواجه منافسًا جديدًا."],
@@ -7,6 +7,7 @@ const strings = {
   correct:["Correct. Your pick was more expensive.","صحيح. اختيارك كان الأغلى."],wrong:["The other item was more expensive.","القطعة الأخرى كانت الأغلى."],
   asking:["Listed price","السعر المعروض"],construction:["Estimated construction cost","تكلفة البناء التقديرية"],sold:["Recorded sale price","سعر البيع المسجّل"],
   watch:["Watches","ساعات"],instrument:["Instruments","آلات موسيقية"],camera:["Cameras","كاميرات"],audio:["Audio","أجهزة صوتية"],yacht:["Yachts","يخوت"],building:["Buildings","مبانٍ"],vehicle:["Vehicles","مركبات"],other:["Other","أخرى"],
+  tech:["Technology","تقنية"],game:["Games","ألعاب"],island:["Private islands","جزر خاصة"],home:["Home","المنزل"],travel:["Travel gear","مستلزمات السفر"],tools:["Tools","أدوات"],
   source:["Price source","مصدر السعر"],credit:["Photo credit","مصدر الصورة"],pick:["Pick this item","اختر هذه القطعة"],higher:["More expensive","الأغلى"],
   network:["Could not load the catalog. Try again.","تعذّر تحميل قائمة العناصر. حاول مجددًا."],few:["There aren’t enough items with different prices.","لا توجد عناصر كافية بأسعار مختلفة."],
   unavailable:["This game is temporarily unavailable. Please check back later.","هذه اللعبة غير متاحة مؤقتًا. يرجى العودة لاحقًا."],
@@ -50,6 +51,7 @@ function sourceAnchor(href,text){
 }
 function card(item,index){
   const reveal=game.selected!==null,higher=item.price>game.pair[1-index].price;
+  const showPrice=reveal||game.anchorId===item.id;
   const frame=node("article",null,"choice"+(game.selected===index?" picked":"")+(reveal&&higher?" higher":""));
   const control=node("button",null,"choice-content");
   control.type="button";
@@ -76,12 +78,13 @@ function card(item,index){
   const name=node("strong",lang==="ar"&&item.titleAr?item.titleAr:item.title,"item-title");
   name.dir="auto";
   label.append(node("span",t(item.category),"item-category"),name);
-  if(reveal){
-    label.append(node("strong",price(item.price),"money"),node("span",t(item.kind)+(higher?" · "+t("higher"):""),"price-kind"));
-  } else label.append(node("span",t("pick"),"pick"));
+  if(showPrice) {
+    label.append(node("strong",price(item.price),"money"),node("span",t(item.kind)+(reveal&&higher?" · "+t("higher"):""),"price-kind"));
+  }
+  if(!reveal)label.append(node("span",t("pick"),"pick"));
   control.append(img,label);
   frame.append(control);
-  if(reveal&&(item.source||item.photoCredit)){
+  if(showPrice&&(item.source||item.photoCredit)){
     const links=node("div",null,"source-links");
     if(item.source)links.append(sourceAnchor(item.source,"source"));
     if(item.photoCredit)links.append(sourceAnchor(item.photoCredit,"credit"));

@@ -36,5 +36,5 @@ export function nextDuel(game,items) {
   if(index<0)return null;
   const pair=[...game.pair];
   pair[1-game.selected]=bag.splice(index,1)[0];
-  return {...game,pair,bag,round:game.round+1,correct:null,selected:null};
+  return {...game,pair,bag,round:game.round+1,anchorId:anchor.id,correct:null,selected:null};
 }

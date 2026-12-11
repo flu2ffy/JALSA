@@ -3,6 +3,5 @@
 .outsider-fields textarea{width:100%;min-height:4em}
 .outsider-fields input[type=checkbox]{width:1.25rem;height:1.25rem}
 .outsider-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;margin:.6rem 0}
-.outsider-questions{display:grid;gap:.5rem;margin:.9rem 0}
-.outsider-questions article{background:#fff8ed;border:1px solid #e9cda8;border-radius:10px;padding:.7rem;overflow-wrap:anywhere}
-.outsider-questions article b{display:block}
+.outsider-bank td:nth-child(3),.outsider-bank td:nth-child(4){white-space:nowrap}
+.outsider-bank td:nth-child(2){width:60%;overflow-wrap:anywhere}

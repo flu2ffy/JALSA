@@ -1,6 +1,7 @@
 import { whiteLieAdminRequest, whiteLieRequest } from "./white-lie.js";
 import { createPartyCode, isPartyCodeGame, lookupPartyCode } from "./party-codes.js";
 import { outsiderAdmin, outsiderRequest } from "./outsider.js";
+import { installIslamQuestions } from "./zanko-islam.js";
 import { priceDuelAdmin, priceDuelCatalog } from "./price-duel.js";
 
 const COOKIE_NAME = "jalsa_session";
@@ -3072,6 +3073,7 @@ async function deleteAdminUser(request, env, id) {
 async function getGameContent(request, env) {
   if (!await getSessionUser(request, env)) return json({ error: "Please sign in to play." }, 401);
   await ensureZankoExtendedSchema(env);
+  await installIslamQuestions(env);
   const [cats, questions] = await Promise.all([
     env.DB.prepare("SELECT c.id, c.name_en, c.name_ar, c.image_url, c.icon, c.group_en, c.group_ar, c.sort_order FROM game_categories c LEFT JOIN game_category_groups g ON lower(trim(g.name_en))=lower(trim(c.group_en)) ORDER BY COALESCE(g.sort_order,9999), c.sort_order, c.name_en").all(),
     env.DB.prepare("SELECT * FROM game_questions ORDER BY created_at, id").all()
@@ -3081,6 +3083,7 @@ async function getGameContent(request, env) {
 async function getAdminContent(request, env) {
   if (!await requireAdmin(request, env)) return json({ error: "Administrator access required." }, 403);
   await ensureZankoExtendedSchema(env);
+  await installIslamQuestions(env);
   const categoryGroups=await env.DB.prepare("SELECT group_en,group_ar FROM game_categories WHERE TRIM(COALESCE(group_en,''))<>'' GROUP BY lower(trim(group_en))").all();
   for(const group of categoryGroups.results||[]) await ensureCategoryGroupRecord(env,group.group_en,group.group_ar||group.group_en);
   const [cats, questions, groups] = await Promise.all([
