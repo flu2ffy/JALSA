@@ -5,8 +5,8 @@ const questions = [
   ["Rounded to the nearest Earth day, how long does Venus take to spin once?", 243],
   ["How many legs does a lobster have, counting its claws?", 10],
   ["How many eyes does a honeybee have?", 5],
-  ["How many pockets does a standard pool table have?", 6],
-  ["How many points is the letter Q worth in English Scrabble?", 10],
+  ["In centimetres, how wide was the ear span of the English Lop rabbit measured by Guinness World Records in 2003?", 79],
+  ["Rounded to the nearest centimetre, how long were Diana Armstrong’s fingernails combined when Guinness measured them in 2022?", 1307],
   ["How many teeth are in a full set of adult human teeth, including wisdom teeth?", 32],
   ["How many bones are in the standard adult human skeleton?", 206],
   ["Rounded to the nearest Earth day, how long is a year on Mercury?", 88],
@@ -23,7 +23,7 @@ const questions = [
   ["Rounded to the nearest Earth year, how long does Neptune take to orbit the Sun?", 165],
   ["How many individual tentacles and arms combined does a typical squid have?", 10],
   ["How many pieces does a completed Rubik’s Cube have on its outside, counting each physical piece once?", 26],
-  ["At 37 holes per minute, how many holes would a very determined rabbit dig in 13 minutes?", 481]
+  ["In centimetres, how long was Darius the Flemish giant rabbit when measured in 2010?", 129]
 ];
 
 function reply(data, status = 200) {

@@ -7,6 +7,7 @@ let code = joinCode || params.get("room") || "";
 let token = code ? sessionStorage.getItem("white-lie:" + code) : null;
 let state;
 let busy = false;
+let pollInProgress = false;
 let revision = 0;
 let previous = "";
 let ended = false;
@@ -165,12 +166,12 @@ function sendRound(action, values) {
 
 async function send(action, body = {}) {
   const polling = action === "state";
-  if (busy || ended) return;
+  if (busy || ended || (polling && pollInProgress)) return;
   const requestRevision = polling ? revision : ++revision;
   if (!polling) {
     busy = true;
     message.textContent = "";
-  }
+  } else pollInProgress = true;
   try {
     const endpoint = "/api/white-lie/" + action + (code ? "?room=" + encodeURIComponent(code) : "");
     const response = await fetch(endpoint, {
@@ -205,7 +206,8 @@ async function send(action, body = {}) {
       else if (!polling) message.textContent = error.message || "Could not connect. Try again.";
     }
   } finally {
-    if (!polling) busy = false;
+    if (polling) pollInProgress = false;
+    else busy = false;
   }
 }
 
