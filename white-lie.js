@@ -1,4 +1,5 @@
 const roundsPerGame = 10;
+const revealDuration = 5000;
 const roomLifetime = 6 * 60 * 60 * 1000;
 const questions = [
   ["How many hearts does an octopus have?", 3],
@@ -34,6 +35,55 @@ function error(message, status = 400) {
   return reply({ error: message }, status);
 }
 
+async function loadQuestionBank(db) {
+  await db.prepare("CREATE TABLE IF NOT EXISTS white_lie_question_bank (id INTEGER PRIMARY KEY, revision INTEGER NOT NULL, questions TEXT NOT NULL)").run();
+  const query = db.prepare("SELECT revision, questions FROM white_lie_question_bank WHERE id = 1");
+  let row = await query.first();
+  if (!row) {
+    const defaults = questions.map(([prompt, answer], index) => ({ id: String(index), prompt, answer }));
+    await db.prepare("INSERT OR IGNORE INTO white_lie_question_bank VALUES (1, 0, ?)").bind(JSON.stringify(defaults)).run();
+    row = await query.first();
+  }
+  return { revision: row.revision, questions: JSON.parse(row.questions) };
+}
+
+export async function whiteLieAdminRequest(request, env) {
+  const bank = await loadQuestionBank(env.DB);
+  if (request.method === "GET") return reply(bank);
+  if (!["POST", "PATCH", "DELETE"].includes(request.method)) return error("Method not allowed.", 405);
+  let body;
+  try { body = await request.json(); } catch { return error("Invalid request."); }
+  if (!body || body.revision !== bank.revision) return error("The question bank changed. Reload it and try again.", 409);
+  const index = bank.questions.findIndex(question => question.id === body.id);
+  if (request.method !== "POST" && index < 0) return error("Question not found.", 404);
+  if (request.method === "DELETE") {
+    if (bank.questions.length <= roundsPerGame) return error("Keep at least 10 questions for a full game.", 409);
+    bank.questions.splice(index, 1);
+  } else {
+    const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+    if (!prompt || prompt.length > 240 || !Number.isSafeInteger(body.answer)) {
+      return error("Enter a question of up to 240 characters and a whole-number answer.");
+    }
+    if (bank.questions.some((question, position) => position !== index && question.prompt.toLowerCase() === prompt.toLowerCase())) {
+      return error("That question is already in the bank.", 409);
+    }
+    if (request.method === "POST") {
+      if (bank.questions.length >= 500) return error("The question bank can hold up to 500 questions.", 409);
+      bank.questions.push({ id: crypto.randomUUID(), prompt, answer: body.answer });
+    } else {
+      bank.questions[index] = { id: body.id, prompt, answer: body.answer };
+    }
+  }
+  const updated = await env.DB.prepare("UPDATE white_lie_question_bank SET revision = revision + 1, questions = ? WHERE id = 1 AND revision = ?")
+    .bind(JSON.stringify(bank.questions), bank.revision).run();
+  if (!updated.meta.changes) return error("The question bank changed. Reload it and try again.", 409);
+  return reply({ revision: bank.revision + 1, questions: bank.questions });
+}
+
+function roundQuestion(round) {
+  return typeof round.question === "number" ? questions[round.question] : round.question;
+}
+
 function shuffle(items) {
   const shuffled = [...items];
   for (let i = shuffled.length - 1; i > 0; i--) {
@@ -60,7 +110,8 @@ function publicState(room, token) {
   }));
   return {
     phase: room.phase, host, player: Boolean(player), roundNumber: room.roundNumber,
-    roundCount: roundsPerGame, roundId: round?.id, question: round ? questions[round.question][0] : null,
+    roundCount: roundsPerGame, roundId: round?.id, question: round ? roundQuestion(round)[0] : null,
+    nextRoundInMs: room.phase === "results" ? Math.max(0, room.nextRoundAt - Date.now()) : null,
     players: room.players.map(entry => ({
       name: entry.name, score: entry.score, me: entry.id === token,
       points: reveal ? (round.points[entry.id] || 0) : 0
@@ -77,9 +128,10 @@ function startRound(room) {
   const question = room.deck[room.roundNumber++];
   room.round = { id: crypto.randomUUID(), question, answers: {}, votes: {} };
   room.phase = "answering";
+  delete room.nextRoundAt;
 }
 
-function applyAction(room, action, token, body) {
+function applyAction(room, action, token, body, questionBank) {
   const host = token === room.host;
   const player = room.players.find(entry => entry.id === token);
   const round = room.round;
@@ -92,15 +144,13 @@ function applyAction(room, action, token, body) {
     room.players.push({ id: token, name, score: 0 });
     return;
   }
-  if (action === "start" || action === "next") {
+  if (action === "start") {
     if (!host) return "Only the host can start a round.";
-    if (action === "start") {
-      if (!["lobby", "finished"].includes(room.phase)) return "A game is already in progress.";
-      if (room.players.length < 2) return "At least 2 players need to join.";
-      room.deck = shuffle(questions.map((_, index) => index)).slice(0, roundsPerGame);
-      room.roundNumber = 0;
-      room.players.forEach(entry => { entry.score = 0; });
-    } else if (room.phase !== "results") return "Finish the current round first.";
+    if (!["lobby", "finished"].includes(room.phase)) return "A game is already in progress.";
+    if (room.players.length < 2) return "At least 2 players need to join.";
+    room.deck = shuffle(questionBank.questions).slice(0, roundsPerGame).map(({ prompt, answer }) => [prompt, answer]);
+    room.roundNumber = 0;
+    room.players.forEach(entry => { entry.score = 0; });
     startRound(room);
     return;
   }
@@ -109,7 +159,7 @@ function applyAction(room, action, token, body) {
   if (action === "answer" && room.phase === "answering") {
     if (Object.hasOwn(round.answers, token)) return "You already submitted an answer.";
     if (typeof body.answer !== "number" || !Number.isSafeInteger(body.answer)) return "Enter a whole number.";
-    const correct = questions[round.question][1];
+    const correct = roundQuestion(round)[1];
     if (body.answer === correct) return "This is the correct answer. Choose another answer.";
     round.answers[token] = body.answer;
     if (Object.keys(round.answers).length === room.players.length) {
@@ -138,6 +188,7 @@ function applyAction(room, action, token, body) {
       }
       room.players.forEach(entry => { entry.score += round.points[entry.id] || 0; });
       room.phase = room.roundNumber === roundsPerGame ? "finished" : "results";
+      if (room.phase === "results") room.nextRoundAt = Date.now() + revealDuration;
     }
     return;
   }
@@ -149,7 +200,7 @@ export async function whiteLieRequest(request, env, url) {
   const action = url.pathname.split("/").at(-1);
   const method = request.method;
   if (action === "state" ? method !== "GET" : method !== "POST") return error("Method not allowed.", 405);
-  if (!["create", "join", "state", "start", "next", "answer", "vote"].includes(action)) return error("Not found.", 404);
+  if (!["create", "join", "state", "start", "answer", "vote"].includes(action)) return error("Not found.", 404);
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS white_lie_rooms (code TEXT PRIMARY KEY, revision INTEGER NOT NULL, expires INTEGER NOT NULL, state TEXT NOT NULL)").run();
   let body = {};
   if (method === "POST") {
@@ -176,14 +227,21 @@ export async function whiteLieRequest(request, env, url) {
   if (!/^[0-9A-F]{8}$/.test(code)) return error("Enter a valid room code.");
   const session = request.headers.get("Authorization")?.replace(/^Bearer /, "");
   const token = action === "join" ? crypto.randomUUID() : session;
+  const questionBank = action === "start" ? await loadQuestionBank(env.DB) : null;
   for (let attempt = 0; attempt < 12; attempt++) {
     const row = await env.DB.prepare("SELECT revision, state FROM white_lie_rooms WHERE code = ? AND expires > ?").bind(code, now).first();
     if (!row) return error("Room not found or expired.", 404);
     const room = JSON.parse(row.state);
     if (action !== "join" && action !== "state" && (!token || (token !== room.host && !room.players.some(entry => entry.id === token)))) return error("Join the room first.", 403);
-    if (action === "state") return reply({ state: publicState(room, token) });
-    const message = applyAction(room, action, token, body);
-    if (message) return error(message, 409);
+    if (action === "state") {
+      if (room.phase !== "results" || (room.nextRoundAt && room.nextRoundAt > Date.now())) {
+        return reply({ state: publicState(room, token) });
+      }
+      startRound(room);
+    } else {
+      const message = applyAction(room, action, token, body, questionBank);
+      if (message) return error(message, 409);
+    }
     const result = await env.DB.prepare("UPDATE white_lie_rooms SET revision = revision + 1, expires = ?, state = ? WHERE code = ? AND revision = ?").bind(now + roomLifetime, JSON.stringify(room), code, row.revision).run();
     if (result.meta.changes) return reply({ ...(action === "join" && { token }), state: publicState(room, token) });
   }

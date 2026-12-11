@@ -1,4 +1,4 @@
-import { whiteLieRequest } from "./white-lie.js";
+import { whiteLieAdminRequest, whiteLieRequest } from "./white-lie.js";
 
 const COOKIE_NAME = "jalsa_session";
 const SESSION_DAYS = 30;
@@ -33,6 +33,10 @@ export default {
     try {
 
       if (url.pathname.startsWith("/api/white-lie/")) return await whiteLieRequest(request, env, url);
+      if (url.pathname === "/api/admin/white-lie/questions" && env.WHITE_LIE_PREVIEW === "1") {
+        if (!await requireAdmin(request, env)) return json({ error: "Administrator access required." }, 403);
+        return await whiteLieAdminRequest(request, env);
+      }
 
       if (url.pathname === "/api/paddle/webhook" && request.method === "POST") return await handlePaddleWebhook(request, env);
       if (url.pathname === "/api/paddle/config" && request.method === "GET") return await getPaddleCheckoutConfig(request, env);

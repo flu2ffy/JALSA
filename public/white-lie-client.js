@@ -11,6 +11,14 @@ let pollInProgress = false;
 let revision = 0;
 let previous = "";
 let ended = false;
+let countdownEnds = 0;
+
+function renderCountdown() {
+  const countdown = document.querySelector("#round-countdown");
+  if (!countdown) return;
+  const seconds = Math.max(0, Math.ceil((countdownEnds - performance.now()) / 1000));
+  countdown.textContent = seconds ? "Next round in " + seconds : "Starting next round…";
+}
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -45,7 +53,7 @@ function form(parent, label, attributes, submitLabel, handler) {
 
 function render() {
   if (ended) return;
-  const key = JSON.stringify(state);
+  const key = JSON.stringify(state, (name, value) => name === "nextRoundInMs" ? undefined : value);
   if (key === previous) return;
   previous = key;
   const draft = game.querySelector("input");
@@ -135,9 +143,13 @@ function render() {
       game.append(element("h2", winners.join(", ") + (winners.length === 1 ? " wins!" : " tie!"), "panel"));
     }
     showPlayers([...players].sort((a, b) => b.score - a.score), true);
-    if (host) game.append(button(phase === "finished" ? "Play again · same room" : "Next round",
-      () => send(phase === "finished" ? "start" : "next")));
-    else game.append(element("p", phase === "finished" ? "Stay here if the host starts another game." : "Waiting for the host to continue.", "muted"));
+    if (phase === "results") {
+      const timer = element("p", null, "status");
+      timer.id = "round-countdown";
+      game.append(timer);
+      renderCountdown();
+    } else if (host) game.append(button("Play again · same room", () => send("start")));
+    else game.append(element("p", "Stay here if the host starts another game.", "muted"));
   }
 }
 
@@ -198,6 +210,7 @@ async function send(action, body = {}) {
     }
     if (state && (state.phase !== data.state.phase || state.roundId !== data.state.roundId)) message.textContent = "";
     state = data.state;
+    if (state.phase === "results") countdownEnds = performance.now() + state.nextRoundInMs;
     connection.textContent = "";
     render();
   } catch (error) {
@@ -214,3 +227,4 @@ async function send(action, body = {}) {
 render();
 if (code) send("state");
 setInterval(() => { if (code && !busy && !ended) send("state"); }, 1200);
+setInterval(renderCountdown, 150);
