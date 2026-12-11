@@ -19,12 +19,13 @@ label{display:block;font-weight:700;margin-bottom:.45rem}input,button{font:inher
 @media(max-width:540px){.lobby{grid-template-columns:1fr}.qr{justify-self:start}}
 </style>
 <script src="/qrcode.min.js" defer></script>
+<script src="/white-lie-language.js" defer></script>
 <script src="/white-lie-client.js" defer></script>
 </head>
 <body><main>
-<header><a href="/">JALSA</a><span id="connection" role="status"></span></header>
-<h1>The White Lie</h1>
-<p class="intro">Make up a believable number, sell your answer, and spot the truth. Score 3 points for each player you fool and 5 for finding the right answer.</p>
+<header><a href="/">JALSA</a><span id="connection" role="status"></span><a id="language" href="?lang=ar" lang="ar">العربية</a></header>
+<h1 id="game-title">The White Lie</h1>
+<p class="intro" id="game-intro">Make up a believable word or number, sell your answer, and spot the truth. Score 3 points for each player you fool and 5 for finding the right answer.</p>
 <section class="panel" id="game" aria-label="Game"></section>
 <p id="message" role="status"></p>
 </main></body>

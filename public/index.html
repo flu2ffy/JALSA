@@ -767,7 +767,13 @@ html[dir="rtl"] .game-card:nth-child(5)::before{background-image:url('/mafia-bg.
 .game-card:nth-child(6){position:relative;isolation:isolate;overflow:hidden;background:transparent!important}
 .game-card:nth-child(6)::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:24px;background-image:url('/kharj-card-en.webp');background-size:cover;background-position:center;background-repeat:no-repeat;opacity:.42}
 html[dir="rtl"] .game-card:nth-child(6)::before{background-image:url('/kharj-card-ar.webp')}
-.game-card.white-lie-card{background:radial-gradient(ellipse at 85% 10%,#675281,transparent 65%),#29243b;color:#fff9ed}.game-card.white-lie-card h3,.game-card.white-lie-card p{color:inherit}.game-card.white-lie-card .primary{background:#e4fa83;color:#211828;box-shadow:0 4px 0 #8d9946}
+.game-card.white-lie-card{--white-lie-art:url('/white-lie-card-en.webp');background:#29243b;background-image:linear-gradient(180deg,rgba(25,20,32,.60),rgba(25,20,32,.43) 45%,rgba(25,20,32,.80)),var(--white-lie-art);background-size:cover;background-position:center;color:#fff9ed}
+html[lang="ar"] .game-card.white-lie-card{--white-lie-art:url('/white-lie-card-ar.webp')}
+.game-card.white-lie-card h3,.game-card.white-lie-card p{color:inherit;text-shadow:0 1px 4px #231928}
+.game-card.white-lie-card .primary{justify-self:start}
+.white-lie-language-en,.white-lie-language-ar{display:none}
+html[lang="en"] .white-lie-language-en,html[lang="ar"] .white-lie-language-ar{display:inline}
+#whiteLieQuestionForm label[hidden]{display:none}
 .game-card:nth-child(6)::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:24px;background:linear-gradient(180deg,rgba(8,8,18,.02) 0%,rgba(8,8,18,.12) 42%,rgba(8,8,18,.62) 100%)}
 .game-card:nth-child(6)>*{position:relative;z-index:2}
 .game-card:nth-child(6) h3,.game-card:nth-child(6) p{color:#fff8ec!important;text-shadow:0 2px 7px rgba(0,0,0,.72)}
@@ -782,7 +788,7 @@ html[dir="rtl"] .game-card:nth-child(6)::before{background-image:url('/kharj-car
 <main id="homePage">
 <section class="home-hero" id="top"><div class="hero-glow"></div><div class="hero-copy"><h1 id="heroTitle">Every game deserves a JALSA.</h1><p id="heroSubtitle">Gather your friends. Pick a game. Make memories.</p><button class="primary-light" id="exploreButton" onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})">Explore games →</button></div>
 <div class="hero-art" aria-hidden="true"><img id="heroFamily" src="/hero-family.png" data-en="/hero-family.png" data-ar="/hero-family-ar.png" alt="" loading="eager"></div></div></section>
-<section class="games-section" id="games"><div class="section-intro"><h2 id="gamesTitle">Choose your game</h2><p id="gamesIntro">Made for friends, family, and unforgettable game nights.</p></div><div class="game-cards"><article class="game-card"><h3 id="zankoCardTitle">Zanko</h3><p id="zankoCardDescription">Quick thinking, clever questions, and friendly competition.</p><button class="primary" id="zankoPlay" onclick="startZankoSetup()">Play together</button></article><article class="game-card"><h3 id="priceCardTitle">Price Guessing</h3><p id="priceCardDescription">Guess the price before everyone else.</p><button class="primary" id="pricePlay" onclick="openPriceSetup()">Play together</button></article><article class="game-card"><h3 id="imposterCardTitle">Imposter</h3><p id="imposterCardDescription">Find the player who does not know the secret word.</p><button class="primary" id="imposterPlay" onclick="startImposterGame()">Play together</button></article><article class="game-card"><h3 id="insightCardTitle">INSIGHT</h3><p id="insightCardDescription">Secret questions, suspense, and a coin flip that can reveal everything.</p><button class="primary" id="insightPlay" onclick="startInsightGame()">Play together</button></article><article class="game-card"><h3 id="mafiaCardTitle">Mafia</h3><p id="mafiaCardDescription">A hidden-role mystery. Trust no one.</p><button class="primary" id="mafiaPlay" onclick="startMafiaGame()">Play together</button></article><article class="game-card"><h3 id="kharjCardTitle">Kharj Al Jalsa</h3><p id="kharjCardDescription">One phone, one secret word, one outsider. Find them together.</p><button class="primary" id="kharjPlay" onclick="startKharjGame()">Play together</button></article><article class="game-card white-lie-card"><h3>The White Lie</h3><p>Bluff with a number and spot the truth. Scan a QR code to play with 2–10.</p><button class="primary" type="button" onclick="location.href='/white-lie'">Play together</button></article><article class="game-card soon-card"><div class="game-icon">🎲</div><h3 id="moreCardTitle">More games coming soon</h3><p id="moreCardDescription">The JALSA game table is just getting started.</p></article></div></section>
+<section class="games-section" id="games"><div class="section-intro"><h2 id="gamesTitle">Choose your game</h2><p id="gamesIntro">Made for friends, family, and unforgettable game nights.</p></div><div class="game-cards"><article class="game-card"><h3 id="zankoCardTitle">Zanko</h3><p id="zankoCardDescription">Quick thinking, clever questions, and friendly competition.</p><button class="primary" id="zankoPlay" onclick="startZankoSetup()">Play together</button></article><article class="game-card"><h3 id="priceCardTitle">Price Guessing</h3><p id="priceCardDescription">Guess the price before everyone else.</p><button class="primary" id="pricePlay" onclick="openPriceSetup()">Play together</button></article><article class="game-card"><h3 id="imposterCardTitle">Imposter</h3><p id="imposterCardDescription">Find the player who does not know the secret word.</p><button class="primary" id="imposterPlay" onclick="startImposterGame()">Play together</button></article><article class="game-card"><h3 id="insightCardTitle">INSIGHT</h3><p id="insightCardDescription">Secret questions, suspense, and a coin flip that can reveal everything.</p><button class="primary" id="insightPlay" onclick="startInsightGame()">Play together</button></article><article class="game-card"><h3 id="mafiaCardTitle">Mafia</h3><p id="mafiaCardDescription">A hidden-role mystery. Trust no one.</p><button class="primary" id="mafiaPlay" onclick="startMafiaGame()">Play together</button></article><article class="game-card"><h3 id="kharjCardTitle">Kharj Al Jalsa</h3><p id="kharjCardDescription">One phone, one secret word, one outsider. Find them together.</p><button class="primary" id="kharjPlay" onclick="startKharjGame()">Play together</button></article><article class="game-card white-lie-card"><h3><span class="white-lie-language-en">The White Lie</span><span class="white-lie-language-ar">الكذبة البيضاء</span></h3><p><span class="white-lie-language-en">Bluff with a word or number and spot the truth. Scan a QR code to play with 2–10.</span><span class="white-lie-language-ar">اختلق كلمة أو رقمًا واكتشف الحقيقة. امسح الرمز للعب من لاعبين إلى ١٠ لاعبين.</span></p><button class="primary" type="button" onclick="location.href='/white-lie?lang='+document.documentElement.lang"><span class="white-lie-language-en">Play together</span><span class="white-lie-language-ar">العبوا معًا</span></button></article><article class="game-card soon-card"><div class="game-icon">🎲</div><h3 id="moreCardTitle">More games coming soon</h3><p id="moreCardDescription">The JALSA game table is just getting started.</p></article></div></section>
 </main>
 <footer class="site-footer"><span class="powered">Powered by Noah Jason</span><a class="support" href="mailto:support@jalsa.me">support@jalsa.me</a><span class="version">v1.9</span><nav class="legal-links" aria-label="Pricing and legal information"><a href="/pricing/">Pricing</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/cookies/">Cookie Notice</a></nav></footer>
 
@@ -942,7 +948,7 @@ html[dir="rtl"] .game-card:nth-child(6)::before{background-image:url('/kharj-car
       <button type="button" data-admin-tab="price" onclick="switchAdminTab('price')" data-v17="priceEditor">Price Guessing editor</button>
       <button type="button" data-admin-tab="imposter" onclick="switchAdminTab('imposter')" data-v17="imposterEditor">Imposter editor</button>
       <button type="button" data-admin-tab="kharj" onclick="switchAdminTab('kharj')" data-v17="kharjEditor">Kharj Al Jalsa editor</button>
-      <button type="button" data-admin-tab="whiteLie" onclick="switchAdminTab('whiteLie')">The White Lie editor</button>
+      <button type="button" data-admin-tab="whiteLie" onclick="switchAdminTab('whiteLie')" data-white-lie-text="The White Lie editor">The White Lie editor</button>
       <button type="button" data-admin-tab="games" onclick="switchAdminTab('games')" data-v17="gamesAvailability">Game availability</button>
     </nav>
     <p class="v17-form-message" id="adminPageStatus" hidden></p>
@@ -1055,19 +1061,23 @@ html[dir="rtl"] .game-card:nth-child(6)::before{background-image:url('/kharj-car
   </section>
 
     <section class="v17-admin-tab" id="adminTabWhiteLie" hidden>
-      <div class="v17-section-heading"><div><h1>The White Lie editor</h1><p>Manage the questions and correct whole-number answers used in new games.</p></div><span class="v17-count" id="whiteLieQuestionCount">0</span></div>
+      <div class="v17-section-heading"><div><h1 data-white-lie-text="The White Lie editor">The White Lie editor</h1><p data-white-lie-text="Manage bilingual questions and their correct answers for new games.">Manage bilingual questions and their correct answers for new games.</p></div><span class="v17-count" id="whiteLieQuestionCount">0</span></div>
       <p class="v17-form-message" id="whiteLieEditorStatus" role="status" hidden></p>
       <div class="v17-admin-grid">
         <section class="v17-card">
           <h2 id="whiteLieFormTitle">Add a question</h2>
           <form id="whiteLieQuestionForm">
-            <label class="v17-field">Question<input id="whiteLiePrompt" required maxlength="240"></label>
-            <label class="v17-field">Correct answer<input id="whiteLieAnswer" required type="number" step="1"></label>
-            <div class="v17-action-row"><button class="primary" type="submit">Save question</button><button class="v17-secondary" id="whiteLieClear" type="button">Clear</button></div>
+            <label class="v17-field"><span data-white-lie-text="Question (English)">Question (English)</span><input id="whiteLiePrompt" lang="en" dir="ltr" required maxlength="240"></label>
+            <label class="v17-field"><span data-white-lie-text="Question (Arabic)">Question (Arabic)</span><input id="whiteLiePromptAr" lang="ar" dir="rtl" required maxlength="240"></label>
+            <label class="v17-field"><span data-white-lie-text="Answer type">Answer type</span><select id="whiteLieAnswerType"><option value="number" data-white-lie-text="Whole number">Whole number</option><option value="word" data-white-lie-text="Word or phrase">Word or phrase</option></select></label>
+            <label class="v17-field"><span id="whiteLieAnswerLabel">Correct answer</span><input id="whiteLieAnswer" dir="auto" required maxlength="60"></label>
+            <label class="v17-field" hidden><span data-white-lie-text="Correct answer (Arabic)">Correct answer (Arabic)</span><input id="whiteLieAnswerAr" lang="ar" dir="rtl" maxlength="60"></label>
+            <label class="v17-field" hidden><span data-white-lie-text="Alternate spellings or synonyms">Alternate spellings or synonyms</span><input id="whiteLieAliases" dir="auto" maxlength="1250"><small data-white-lie-text="Separate with commas in either language.">Separate with commas in either language.</small></label>
+            <div class="v17-action-row"><button class="primary" type="submit" data-white-lie-text="Save question">Save question</button><button class="v17-secondary" id="whiteLieClear" type="button" data-white-lie-text="Clear">Clear</button></div>
           </form>
         </section>
         <section class="v17-card">
-          <h2>Question bank</h2>
+          <h2 data-white-lie-text="Question bank">Question bank</h2>
           <input id="whiteLieSearch" class="v17-search" type="search" aria-label="Search questions and answers" placeholder="Search questions and answers">
           <div id="whiteLieQuestionList" class="v17-mini-list"></div>
         </section>
@@ -2420,6 +2430,7 @@ v17SyncLanguage();
 v17BindFilePreviews();
 </script>
 
+<script src="/white-lie-language.js" defer></script>
 <script src="/white-lie-editor.js" defer></script>
 <!-- Cloudflare preview build trigger for Zanko refresh/media fixes -->
 </body></html>
