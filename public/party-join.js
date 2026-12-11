@@ -1,6 +1,6 @@
 (() => {
-  const names = { imposter: "Imposter", insight: "INSIGHT", mafia: "Mafia", "white-lie": "The White Lie" };
-  const arNames = { imposter: "المحتال", insight: "إنسايت", mafia: "مافيا", "white-lie": "الكذبة البيضاء" };
+  const names = { imposter: "Imposter", insight: "INSIGHT", mafia: "Mafia", "white-lie": "The White Lie", outsider: "The Outsider" };
+  const arNames = { imposter: "المحتال", insight: "إنسايت", mafia: "مافيا", "white-lie": "الكذبة البيضاء", outsider: "اللاعب الدخيل" };
   const playerPaths = { imposter: "/imposter-player.html", insight: "/insight.html", mafia: "/mafia-player.html" };
   const translations = {
     "Join by code": "انضم بالرمز", "Room code": "رمز الغرفة", "Copy invite link": "انسخ رابط الدعوة",
@@ -99,8 +99,8 @@
         submit.disabled = true;
         try {
           if (!/^[0-9A-F]{8}$/.test(code)) throw new Error("Room not found or expired. Check the game and code.");
-          if (game === "white-lie") {
-            location.href = "/white-lie?" + new URLSearchParams({ join: code, lang });
+          if (game === "white-lie" || game === "outsider") {
+            location.href = "/" + game + "?" + new URLSearchParams({ join: code, lang });
             return;
           }
           const response = await fetch("/api/party-code?" + new URLSearchParams({ game, code }), { signal: AbortSignal.timeout(8000) });

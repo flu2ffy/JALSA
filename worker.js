@@ -1,5 +1,6 @@
 import { whiteLieAdminRequest, whiteLieRequest } from "./white-lie.js";
 import { createPartyCode, isPartyCodeGame, lookupPartyCode } from "./party-codes.js";
+import { outsiderAdmin, outsiderRequest } from "./outsider.js";
 import { priceDuelAdmin, priceDuelCatalog } from "./price-duel.js";
 
 const COOKIE_NAME = "jalsa_session";
@@ -51,6 +52,14 @@ export default {
         const invite = await lookupPartyCode(env.DB, game, url.searchParams.get("code"));
         return invite ? json(invite, 200, { "Cache-Control": "no-store" }) :
           json({ error: "Room not found or expired. Check the game and code." }, 404);
+      }
+      if (env.WHITE_LIE_PREVIEW === "1" && url.pathname === "/api/admin/outsider/questions") {
+        if (!await requireAdmin(request, env)) return json({ error: "Administrator access required." }, 403);
+        return await outsiderAdmin(request, env);
+      }
+      if (env.WHITE_LIE_PREVIEW === "1" && url.pathname.startsWith("/api/outsider/")) {
+        if (!(await readGameAvailability(env, "outsider")).enabled) return json({ error: "This game is temporarily unavailable. Please check back later." }, 423);
+        return await outsiderRequest(request, env, url);
       }
       if (url.pathname.startsWith("/api/white-lie/")) {
         if (env.WHITE_LIE_PREVIEW === "1" && !(await readGameAvailability(env, "white-lie")).enabled) {
@@ -201,7 +210,8 @@ const GAME_AVAILABILITY = [
   { id: "insight", name: "INSIGHT" },
   { id: "mafia", name: "Mafia" },
   { id: "kharj", name: "Kharj Al Jalsa" },
-  { id: "white-lie", name: "The White Lie", previewOnly: true }
+  { id: "white-lie", name: "The White Lie", previewOnly: true },
+  { id: "outsider", name: "The Outsider", previewOnly: true }
 ];
 const availableGames = env => GAME_AVAILABILITY.filter(game => !game.previewOnly || env.WHITE_LIE_PREVIEW === "1");
 const gameAvailabilityPromises = new WeakMap();
@@ -863,8 +873,8 @@ async function ensureGameAvailabilitySchema(env) {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS jalsa_preview_updates (id TEXT PRIMARY KEY)").run();
       await env.DB.batch([
         env.DB.prepare(`UPDATE game_availability SET enabled=1, updated_at=? WHERE game_id='price'
-          AND NOT EXISTS (SELECT 1 FROM jalsa_preview_updates WHERE id='price-duel-enabled')`).bind(new Date().toISOString()),
-        env.DB.prepare("INSERT OR IGNORE INTO jalsa_preview_updates VALUES ('price-duel-enabled')")
+          AND NOT EXISTS (SELECT 1 FROM jalsa_preview_updates WHERE id='price-duel-preview-launch')`).bind(new Date().toISOString()),
+        env.DB.prepare("INSERT OR IGNORE INTO jalsa_preview_updates VALUES ('price-duel-preview-launch')")
       ]);
     }).catch(error => { gameAvailabilityPromises.delete(env.DB); throw error; });
     gameAvailabilityPromises.set(env.DB, ready);
