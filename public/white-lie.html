@@ -28,11 +28,14 @@ main>.panel{margin-top:0;box-shadow:var(--shadow)}
 .room-code{direction:ltr;text-align:start;font:800 clamp(1.4rem,5vw,2.25rem)/1.2 ui-monospace,monospace;letter-spacing:.08em;color:var(--wine)}
 html[dir="rtl"] .room-code{text-align:right}
 label{display:block;font-weight:700;margin-bottom:.45rem}
-input,button{font:inherit;min-height:3rem;padding:.65rem 1.05rem}
+input,select,button{font:inherit;min-height:3rem;padding:.65rem 1.05rem}
 input{background:#fffdf8;color:var(--ink);border:1px solid #c09975;border-radius:.65rem;width:min(100%,23rem)}
+select{background:#fffdf8;color:var(--ink);border:1px solid #c09975;border-radius:.65rem;max-width:100%;margin-bottom:.7rem}
 button{cursor:pointer;font-weight:750;background:linear-gradient(135deg,#a83232,#8d222b);color:#fffaf2;border:1px solid transparent;border-radius:999px;box-shadow:0 4px 0 #68171f}
 button:disabled{cursor:default;opacity:.65;box-shadow:none}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--wine2);outline-offset:3px}
+button.secondary{background:#fff7e9;color:var(--wine2);border-color:#d8b389;box-shadow:none}
+button.compact{min-height:2.35rem;font-size:.85rem;padding:.25rem .7rem}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--wine2);outline-offset:3px}
 .controls{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
 .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.75rem,1fr));gap:.7rem;margin-top:1rem}
 .option{display:grid;align-content:center;gap:.15rem;min-height:5rem;padding:.7rem;text-align:center;background:#fff1db;border:1px solid #d8b389;border-radius:.85rem;color:var(--ink);overflow-wrap:anywhere;box-shadow:none}
@@ -42,7 +45,24 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .muted{color:var(--muted)}.status{font-weight:750;color:var(--wine2)}
 #message{color:var(--wine2);min-height:1.5em;margin-top:.75rem}
 ol{padding-inline-start:1.6rem;margin-bottom:0}li{padding:.25rem 0;overflow-wrap:anywhere}
-@media(max-width:540px){.lobby{grid-template-columns:1fr}.qr{justify-self:start}.brand img{width:96px;height:44px}}
+.host-controls{margin-top:.85rem}
+.roster li>small{display:block}.roster li button{margin-top:.2rem}
+.reveal-summary{background:#fff1db;border:1px solid #dcbd94;border-radius:1rem;padding:clamp(.75rem,3vw,1.2rem)}
+.reveal-summary strong{display:block;font-size:clamp(1.35rem,4vw,2rem);color:var(--wine);overflow-wrap:anywhere;margin-bottom:.35rem}
+.reveal-summary p{margin:0 0 .35rem}
+.question-recap{margin:.9rem 0 .45rem}
+dialog{width:min(30rem,calc(100% - 2rem));padding:1.25rem;border:1px solid var(--line);border-radius:1rem;background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+dialog::backdrop{background:#38231f80}
+dialog input,dialog select{width:100%;margin-bottom:.8rem}
+body:not([data-phase="entry"]):not([data-phase="lobby"]) .game-hero{padding:1rem 1rem 2rem}
+body:not([data-phase="entry"]):not([data-phase="lobby"]) .game-hero h1{font-size:clamp(1.65rem,5vw,2.75rem)}
+body:not([data-phase="entry"]):not([data-phase="lobby"]) .intro{display:none}
+@media(max-width:540px){
+  .lobby{grid-template-columns:1fr}.qr{justify-self:start}.brand img{width:96px;height:44px}
+  header{min-height:59px;gap:.55rem}
+  #game form .controls input{flex:1;min-width:0}.number-sign{padding-inline:.7rem}
+  #round-countdown{font-size:1rem}
+}
 </style>
 <script src="/qrcode.min.js" defer></script>
 <script src="/white-lie-language.js" defer></script>
@@ -57,5 +77,6 @@ ol{padding-inline-start:1.6rem;margin-bottom:0}li{padding:.25rem 0;overflow-wrap
 <main>
 <section class="panel" id="game" aria-label="Game"></section>
 <p id="message" role="status"></p>
+<div id="recovery-link"></div>
 </main></body>
 </html>

@@ -774,6 +774,9 @@ html[lang="ar"] .game-card.white-lie-card{--white-lie-art:url('/white-lie-card-a
 .white-lie-language-en,.white-lie-language-ar{display:none}
 html[lang="en"] .white-lie-language-en,html[lang="ar"] .white-lie-language-ar{display:inline}
 #whiteLieQuestionForm label[hidden]{display:none}
+#whiteLieQuestionPreview section{margin-block:.6rem;padding:.7rem;border:1px solid var(--line);border-radius:12px}
+#whiteLieQuestionPreview p{margin:.25rem 0;overflow-wrap:anywhere}
+#whiteLieReports .v17-mini-item{margin-block:.45rem}
 .game-card:nth-child(6)::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:24px;background:linear-gradient(180deg,rgba(8,8,18,.02) 0%,rgba(8,8,18,.12) 42%,rgba(8,8,18,.62) 100%)}
 .game-card:nth-child(6)>*{position:relative;z-index:2}
 .game-card:nth-child(6) h3,.game-card:nth-child(6) p{color:#fff8ec!important;text-shadow:0 2px 7px rgba(0,0,0,.72)}
@@ -1073,15 +1076,34 @@ html[lang="en"] .white-lie-language-en,html[lang="ar"] .white-lie-language-ar{di
             <label class="v17-field"><span id="whiteLieAnswerLabel">Correct answer</span><input id="whiteLieAnswer" dir="auto" required maxlength="60"></label>
             <label class="v17-field" hidden><span data-white-lie-text="Correct answer (Arabic)">Correct answer (Arabic)</span><input id="whiteLieAnswerAr" lang="ar" dir="rtl" maxlength="60"></label>
             <label class="v17-field" hidden><span data-white-lie-text="Alternate spellings or synonyms">Alternate spellings or synonyms</span><input id="whiteLieAliases" dir="auto" maxlength="1250"><small data-white-lie-text="Separate with commas in either language.">Separate with commas in either language.</small></label>
+            <div class="v17-form-grid">
+              <label class="v17-field"><span data-white-lie-text="Topic">Topic</span><select id="whiteLieCategory"><option value="general" data-white-lie-text="General knowledge">General knowledge</option><option value="science" data-white-lie-text="Science">Science</option><option value="geography" data-white-lie-text="Geography">Geography</option><option value="history" data-white-lie-text="History">History</option></select></label>
+              <label class="v17-field"><span data-white-lie-text="Difficulty">Difficulty</span><select id="whiteLieDifficulty"><option value="medium" data-white-lie-text="Medium">Medium</option><option value="hard" data-white-lie-text="Hard">Hard</option></select></label>
+            </div>
+            <label class="v17-field"><span data-white-lie-text="Reveal note (English)">Reveal note (English)</span><textarea id="whiteLieExplanation" lang="en" dir="ltr" maxlength="400" rows="2"></textarea></label>
+            <label class="v17-field"><span data-white-lie-text="Reveal note (Arabic)">Reveal note (Arabic)</span><textarea id="whiteLieExplanationAr" lang="ar" dir="rtl" maxlength="400" rows="2"></textarea></label>
+            <label class="v17-field"><span data-white-lie-text="Source link">Source link</span><input id="whiteLieSource" type="url" dir="ltr" maxlength="500"></label>
+            <label><input id="whiteLieEnabled" type="checkbox" checked> <span data-white-lie-text="Include in new games">Include in new games</span></label>
             <div class="v17-action-row"><button class="primary" type="submit" data-white-lie-text="Save question">Save question</button><button class="v17-secondary" id="whiteLieClear" type="button" data-white-lie-text="Clear">Clear</button></div>
           </form>
+          <details id="whiteLieQuestionPreview">
+            <summary data-white-lie-text="Bilingual preview">Bilingual preview</summary>
+            <div id="whiteLiePreviewContent"></div>
+          </details>
         </section>
         <section class="v17-card">
           <h2 data-white-lie-text="Question bank">Question bank</h2>
           <input id="whiteLieSearch" class="v17-search" type="search" aria-label="Search questions and answers" placeholder="Search questions and answers">
+          <label class="v17-field"><span data-white-lie-text="Show questions">Show questions</span>
+            <select id="whiteLieFilter"><option value="all" data-white-lie-text="All questions">All questions</option><option value="enabled" data-white-lie-text="Enabled">Enabled</option><option value="disabled" data-white-lie-text="Disabled">Disabled</option><option value="reported" data-white-lie-text="Reported questions">Reported questions</option></select>
+          </label>
           <div id="whiteLieQuestionList" class="v17-mini-list"></div>
         </section>
       </div>
+      <section class="v17-card">
+        <h2 data-white-lie-text="Question reports">Question reports</h2>
+        <div id="whiteLieReports" class="v17-mini-list"></div>
+      </section>
     </section>
 
     <section class="v17-admin-tab" id="adminTabKharj" hidden>
