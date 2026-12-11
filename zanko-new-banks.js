@@ -9,7 +9,7 @@ const banks = [
   { key:"guess-map", aliases:new Set(["guessthemap","guessmap","guessthecountry","خمنالخريطه","خمنالخريطة","خمنالدولة","تخمينالخريطة"]),
     nameEn:"Guess the Map", nameAr:"خمّن الخريطة", groupEn:"Geography", groupAr:"الجغرافيا", icon:"🌍", questions:mapQuestions },
   { key:"fortnite", aliases:new Set(["fortnite","فورتنايت","فورتنيت"]),
-    nameEn:"Fortnite", nameAr:"فورتنايت", groupEn:"Games", groupAr:"ألعاب", icon:"🎮", questions:fortniteQuestions }
+    nameEn:"Fortnite", nameAr:"فورتنايت", groupEn:"Games", groupAr:"ألعاب", icon:"🎮", questions:fortniteQuestions, revision:2 }
 ];
 
 export async function installNewZankoContent(env) {
@@ -24,7 +24,7 @@ async function install(db) {
   const state = await db.prepare("SELECT id FROM jalsa_preview_updates WHERE id LIKE 'zanko-content-%'").all();
   const installed = new Set(state.results.map(item => item.id));
   for (const bank of banks) {
-    const marker = `zanko-content-${bank.key}-1`;
+    const marker = `zanko-content-${bank.key}-${bank.revision || 1}`;
     if (installed.has(marker)) continue;
     await installBank(db, bank, marker);
   }
@@ -46,6 +46,11 @@ async function installBank(db, bank, marker) {
       (id,name_en,name_ar,icon,group_en,group_ar,sort_order,created_at,updated_at)
       VALUES (?,?,?,?,?,?,(SELECT COALESCE(MAX(sort_order),-1)+1 FROM game_categories),?,?)
   `).bind(id,bank.nameEn,bank.nameAr,bank.icon,group?.group_en || bank.groupEn,group?.group_ar || bank.groupAr,now,now));
+  if (bank.key === "fortnite") statements.push(db.prepare(`
+    DELETE FROM game_questions
+    WHERE game_type='zanko' AND category_id=? AND id GLOB 'zanko-fortnite-[0-9]*'
+      AND NOT EXISTS (SELECT 1 FROM jalsa_preview_updates WHERE id=?)
+  `).bind(id,marker));
   statements.push(db.prepare(`
     INSERT OR IGNORE INTO game_questions
       (id,game_type,category_id,difficulty,question_en,question_ar,answer_en,answer_ar,media_type,media_url,answer_media_type,created_at,updated_at)
