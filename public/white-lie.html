@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#191627">
+<title>The White Lie · JALSA</title>
+<style>
+:root{color-scheme:dark;--bg:#191627;--panel:#29243b;--ink:#fff9ed;--muted:#d0c5df;--lime:#e4fa83;--line:#524968;--pink:#ffabcb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 0%,#41315c,transparent 54%),var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{width:min(100% - 2rem,56rem);margin:auto;padding:clamp(1.5rem,5vw,4.5rem) 0}
+header{display:flex;justify-content:space-between;gap:1rem;align-items:center;margin-bottom:2rem}
+a{color:var(--lime)}header a{font-weight:800;letter-spacing:.14em;text-decoration:none}#connection{color:var(--pink);font-size:.85rem}
+h1,h2,p{margin:0 0 .85rem}h1{font-size:clamp(3.2rem,10vw,7rem);line-height:.88;letter-spacing:-.085em}h2{font-size:clamp(1.55rem,5vw,2.7rem);line-height:1.09;letter-spacing:-.04em}
+.intro{color:var(--muted);max-width:37rem;margin-top:1.2rem}.panel{background:var(--panel);border:1px solid var(--line);border-radius:1.15rem;padding:clamp(1rem,4vw,2rem);margin-top:1rem}
+.lobby{display:grid;gap:1.7rem;grid-template-columns:auto 1fr;align-items:center}.qr{display:grid;place-items:center;background:white;border-radius:.7rem;padding:1rem;min-width:12rem;min-height:12rem}.room-code{font:800 clamp(1.4rem,5vw,2.25rem)/1.2 ui-monospace,monospace;letter-spacing:.08em}
+label{display:block;font-weight:700;margin-bottom:.45rem}input,button{font:inherit;border-radius:.65rem;min-height:3rem;padding:.67rem .95rem}input{background:#1d192d;color:var(--ink);border:1px solid var(--line);width:min(100%,23rem)}button{cursor:pointer;font-weight:750;background:var(--lime);color:#211828;border:1px solid transparent}button:disabled{cursor:default;opacity:.65}button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.controls{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.75rem,1fr));gap:.65rem;margin-top:1rem}.option{display:grid;align-content:center;gap:.15rem;min-height:5rem;padding:.7rem;text-align:center;background:#1e192d;border:1px solid var(--line);border-radius:.65rem;color:var(--ink);overflow-wrap:anywhere}.option strong{font-size:1.45rem}.option small{color:var(--muted)}.option.correct{border-color:var(--lime);color:var(--lime)}.option.selected{border-color:var(--pink)}.muted{color:var(--muted)}.status{font-weight:750;color:var(--lime)}#message{color:var(--pink);min-height:1.5em;margin-top:.75rem}ol{padding-left:1.6rem;margin-bottom:0}li{padding:.25rem 0;overflow-wrap:anywhere}
+@media(max-width:540px){.lobby{grid-template-columns:1fr}.qr{justify-self:start}}
+</style>
+<script src="/qrcode.min.js" defer></script>
+<script src="/white-lie-client.js" defer></script>
+</head>
+<body><main>
+<header><a href="/">JALSA</a><span id="connection" role="status"></span></header>
+<h1>The White Lie</h1>
+<p class="intro">Make up a believable number, sell your answer, and spot the truth. Score 3 points for each player you fool and 5 for finding the right answer.</p>
+<section class="panel" id="game" aria-label="Game"></section>
+<p id="message" role="status"></p>
+</main></body>
+</html>

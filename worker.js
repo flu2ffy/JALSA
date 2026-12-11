@@ -1,3 +1,5 @@
+import { whiteLieRequest } from "./white-lie.js";
+
 const COOKIE_NAME = "jalsa_session";
 const SESSION_DAYS = 30;
 const CODE_MINUTES = 10;
@@ -29,6 +31,8 @@ export default {
     }
 
     try {
+
+      if (url.pathname.startsWith("/api/white-lie/")) return await whiteLieRequest(request, env, url);
 
       if (url.pathname === "/api/paddle/webhook" && request.method === "POST") return await handlePaddleWebhook(request, env);
       if (url.pathname === "/api/paddle/config" && request.method === "GET") return await getPaddleCheckoutConfig(request, env);

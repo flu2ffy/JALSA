@@ -31,6 +31,7 @@
       { "binding": "MEDIA", "bucket_name": "jalsa-media-preview" }
     ],
     "vars": {
+      "WHITE_LIE_PREVIEW": "1",
       "MAIL_FROM": "JALSA <Accountservice@jalsa.me>",
       "REPLY_TO": "support@jalsa.me",
       "ADMIN_EMAIL": "1mr.cute3@gmail.com",
