@@ -4,7 +4,7 @@ import { extraWhiteLieQuestions } from "./white-lie-expansion.js";
 import { whiteLieQuestionDetails } from "./white-lie-details.js";
 
 const roundsPerGame = 10;
-const revealDuration = 5000;
+const revealDuration = 13000;
 const discussionDuration = 15000;
 const connectedWindow = 20000;
 const roomLifetime = 6 * 60 * 60 * 1000;
@@ -330,6 +330,16 @@ async function respond(db, code, room, token, lang, extras = {}) {
   }));
   const progress = roundProgress(room);
   const canPlay = Boolean(player && roundPlayers(room).some(entry => entry.id === token));
+  const voteBreakdown = host && scored ? Object.entries(round.votes).flatMap(([voter, optionId]) => {
+    const option = options?.find(entry => entry.id === optionId);
+    const name = room.players.find(entry => entry.id === voter)?.name;
+    if (!name || !option) return [];
+    return [{
+      voter: name, answer: option.value, correct: option.correct,
+      scorers: option.correct ? [name] : option.authors,
+      points: option.correct ? 5 : 3
+    }];
+  }) : undefined;
   const state = {
     phase: room.phase, language: room.language || "en", host, player: Boolean(player), canPlay,
     roundNumber: room.roundNumber, roundCount: roundsPerGame, roundId: round?.id,
@@ -353,7 +363,8 @@ async function respond(db, code, room, token, lang, extras = {}) {
     ...progress,
     answered: Boolean(player && round && Object.hasOwn(round.answers, token)),
     myVote: player && round ? round.votes[token] : null,
-    options: options || []
+    options: options || [],
+    voteBreakdown
   };
   return reply({ ...extras, state });
 }

@@ -345,6 +345,20 @@ function renderReveal() {
     summary.append(tools);
   }
   game.append(summary);
+  if (state.host && state.voteBreakdown?.length) {
+    const panel = element("section", null, "vote-breakdown");
+    panel.append(element("h2", t("Who voted for what")));
+    const rows = element("ul", null, "vote-breakdown-list");
+    for (const vote of state.voteBreakdown) {
+      const row = element("li");
+      row.append(element("span", t("{voter} chose {answer}", { voter: vote.voter, answer: vote.answer })));
+      row.append(element("small", vote.correct ? t("Correct answer · {name} +5", { name: vote.voter }) :
+        t("Bluff · {names}", { names: vote.scorers.map(name => name + " +" + vote.points).join(", ") })));
+      rows.append(row);
+    }
+    panel.append(rows);
+    game.append(panel);
+  }
   if (phase === "finished") {
     const best = Math.max(...players.map(entry => entry.score));
     const winners = players.filter(entry => entry.score === best).map(entry => entry.name);
@@ -359,7 +373,27 @@ function renderReveal() {
   }
   if (state.question) game.append(element("p", state.question, "muted question-recap"));
   renderOptions(true);
-  showPlayers([...players].sort((a, b) => b.score - a.score), true);
+  if (!state.host) showPlayers([...players].sort((a, b) => b.score - a.score), true);
+}
+
+function hostLeaderboard() {
+  const panel = element("aside", null, "host-leaderboard");
+  panel.setAttribute("aria-label", t("Leaderboard"));
+  panel.append(element("strong", t("Leaderboard")));
+  const sorted = [...state.players].sort((a, b) => b.score - a.score);
+  const list = element("ul", null, "host-ranking");
+  let rank = 0, previousScore;
+  for (const [index, player] of sorted.entries()) {
+    if (player.score !== previousScore) rank = index + 1;
+    previousScore = player.score;
+    const entry = element("li", null, rank === 1 ? "leader" : "");
+    entry.append(element("bdi", `#${rank} ${player.name}`),
+      element("strong", t("{score} pts", { score: player.score })));
+    if (player.points) entry.append(element("span", "+" + player.points, "round-gain"));
+    list.append(entry);
+  }
+  panel.append(list);
+  game.append(panel);
 }
 
 function render() {
@@ -397,6 +431,7 @@ function render() {
     return;
   }
   if (state.phase === "lobby") return renderLobby();
+  if (state.host) hostLeaderboard();
   if (state.phase === "paused") {
     game.append(element("h2", t("Game paused")), element("p", t(state.pauseReason === "questions" ?
       "No unused replacement question remains. Reopen the lobby to start again." :

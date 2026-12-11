@@ -51,6 +51,14 @@ ol{padding-inline-start:1.6rem;margin-bottom:0}li{padding:.25rem 0;overflow-wrap
 .reveal-summary strong{display:block;font-size:clamp(1.35rem,4vw,2rem);color:var(--wine);overflow-wrap:anywhere;margin-bottom:.35rem}
 .reveal-summary p{margin:0 0 .35rem}
 .question-recap{margin:.9rem 0 .45rem}
+.host-leaderboard{position:sticky;top:.35rem;z-index:2;background:#fff7e9;border:1px solid #d8b389;border-radius:.85rem;padding:.65rem;margin-bottom:1rem;box-shadow:0 4px 12px #3b171a25}
+.host-ranking,.vote-breakdown-list{list-style:none;margin:.35rem 0 0;padding:0;display:grid;gap:.35rem}
+.host-ranking{grid-template-columns:repeat(auto-fit,minmax(min(9.5rem,100%),1fr));max-height:24vh;overflow:auto}
+.host-ranking li,.vote-breakdown-list li{display:flex;gap:.4rem;align-items:center;justify-content:space-between;border-radius:.5rem;padding:.25rem .5rem;background:#f7ebd9}
+.host-ranking .leader{background:#f4dac0;color:var(--wine);outline:1px solid #d9a174;outline-offset:-1px}
+.host-ranking strong{white-space:nowrap}.round-gain{font-weight:800;color:#315c3c}
+.vote-breakdown{margin-block:1rem}.vote-breakdown-list{grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr))}
+.vote-breakdown-list li{display:grid;gap:.15rem}.vote-breakdown-list small{font-weight:700;color:var(--wine2)}
 dialog{width:min(30rem,calc(100% - 2rem));padding:1.25rem;border:1px solid var(--line);border-radius:1rem;background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
 dialog::backdrop{background:#38231f80}
 dialog input,dialog select{width:100%;margin-bottom:.8rem}
@@ -65,8 +73,8 @@ body:not([data-phase="entry"]):not([data-phase="lobby"]) .intro{display:none}
 }
 </style>
 <script src="/qrcode.min.js" defer></script>
-<script src="/white-lie-language.js" defer></script>
-<script src="/white-lie-client.js" defer></script>
+<script src="/white-lie-language.js?v=scoreboard" defer></script>
+<script src="/white-lie-client.js?v=scoreboard" defer></script>
 </head>
 <body>
 <header><a class="brand" href="/"><img src="/jalsa-logo.png" alt="JALSA"></a><span id="connection" role="status"></span><a id="language" href="?lang=ar" lang="ar">العربية</a></header>

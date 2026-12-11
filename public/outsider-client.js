@@ -231,7 +231,8 @@
         const form = el("form", undefined, "controls");
         const number = el("input");
         number.inputMode = "numeric";
-        number.maxLength = 3;
+        number.maxLength = String(max).length;
+        number.placeholder = `${num(min)}–${num(max)}`;
         number.required = true;
         number.setAttribute("aria-label", range);
         const submit = el("button", t("Lock in number", "ثبّت الرقم"), "primary");
@@ -272,7 +273,10 @@
         panel.append(progress);
       }
       if (phase !== "answering") {
-        if (state.question) panel.append(el("h2", state.question));
+        if (state.question) {
+          const [min, max] = state.range;
+          panel.append(el("h2", state.question), el("p", t(`Answer range ${num(min)}–${num(max)}`, `نطاق الإجابة ${num(min)}–${num(max)}`), "subtle"));
+        }
         if (phase === "discussion") {
           panel.append(el("p", t("Defend your number. Who sounds like they guessed?", "دافع عن رقمك. من يبدو أنه يخمّن؟")));
           const clock = el("p", undefined, "countdown");

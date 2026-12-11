@@ -22,14 +22,14 @@
     control.addEventListener("click", () => action(control));
     return control;
   }
-  play?.addEventListener("click", () => {
-    if (typeof v17IsGameEnabled === "function" && !v17IsGameEnabled("outsider")) return;
+  play?.addEventListener("click", async () => {
+    if (typeof v17IsGameEnabled === "function" && !(await v17IsGameEnabled("outsider"))) return;
     location.href = "/outsider?lang=" + t("en", "ar");
   });
   if (!tab) return;
   const status = el("p");
   status.setAttribute("role", "status");
-  const categoryLabel = key => t(...categories[key]);
+  const categoryLabel = key => t(...(categories[key] || categories.everyday));
   function select(values, value) {
     const input = el("select");
     for (const [key, label] of values) {
@@ -67,7 +67,7 @@
     for (const [input, value] of [[min, entry.min], [max, entry.max]]) {
       input.type = "number";
       input.min = "0";
-      input.max = "100";
+      input.max = "99999";
       input.required = true;
       input.value = value;
     }
@@ -100,7 +100,7 @@
     return box;
   }
   const errorText = {
-    "Enter both questions and a range from 0 to 100 with at least five choices.": "أدخل السؤال باللغتين وحدد نطاقًا من ٠ إلى ١٠٠ يضم خمسة أرقام على الأقل.",
+    "Enter both questions and a range from 0 to 99,999 with at least two choices.": "أدخل السؤال باللغتين وحدد نطاقًا من ٠ إلى ٩٩٬٩٩٩ يضم رقمين على الأقل.",
     "That question is already in the bank.": "هذا السؤال موجود بالفعل.",
     "Keep at least five questions enabled.": "أبقِ خمسة أسئلة مفعّلة على الأقل.",
     "Someone changed this question. Reload it and try again.": "عدّل شخص آخر هذا السؤال. أعد تحميله وحاول مجددًا."

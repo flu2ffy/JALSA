@@ -23,11 +23,17 @@ function prepare(db) {
 }
 
 async function questionBank(db) {
-  const questions = new Map(outsiderQuestions.map(question => [question.id, { ...question, enabled: true, revision: 0 }]));
+  const questions = new Map(outsiderQuestions.map(question => [question.id, {
+    ...question, category: question.category || question.id.split("-")[0], enabled: true, revision: 0
+  }]));
   const result = await db.prepare("SELECT id, revision, value, deleted FROM outsider_question_edits").all();
   for (const row of result.results) {
     if (row.deleted) questions.delete(row.id);
-    else questions.set(row.id, { ...JSON.parse(row.value), revision: row.revision });
+    else {
+      const saved = JSON.parse(row.value);
+      const category = categories.has(saved.category) ? saved.category : questions.get(row.id)?.category || "everyday";
+      questions.set(row.id, { ...saved, category, revision: row.revision });
+    }
   }
   return [...questions.values()];
 }
@@ -54,8 +60,8 @@ export async function outsiderAdmin(request, env) {
   if (method !== "DELETE") {
     const prompt = clean(body.prompt, 220), promptAr = clean(body.promptAr, 220);
     const { min, max, category } = body;
-    if (!prompt || !promptAr || !categories.has(category) || !Number.isInteger(min) || !Number.isInteger(max) || min < 0 || max > 100 || max - min < 4) {
-      return fail("Enter both questions and a range from 0 to 100 with at least five choices.");
+    if (!prompt || !promptAr || !categories.has(category) || !Number.isInteger(min) || !Number.isInteger(max) || min < 0 || max > 99999 || max - min < 1) {
+      return fail("Enter both questions and a range from 0 to 99,999 with at least two choices.");
     }
     question = { id, prompt, promptAr, min, max, category, enabled: body.enabled !== false };
   }
@@ -98,7 +104,10 @@ function chooseQuestions(questions, previous) {
     if (next) { used.add(next.id); result.push(next); }
   }
   const remaining = shuffled.filter(question => !used.has(question.id));
-  return shuffle([...result, ...remaining.filter(question => !recent.has(question.id)),
+  const fresh = remaining.filter(question => !recent.has(question.id));
+  const extra = fresh.find(question => !result.some(entry => entry.max === question.max));
+  if (extra) result.push(extra);
+  return shuffle([...result, ...fresh.filter(question => question !== extra),
     ...remaining.filter(question => recent.has(question.id))].slice(0, totalRounds));
 }
 
