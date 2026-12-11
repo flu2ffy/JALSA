@@ -1,5 +1,6 @@
 (() => {
   const arabic = {
+  "This game is temporarily unavailable. Please check back later.": "هذه اللعبة غير متاحة مؤقتًا. يرجى العودة لاحقًا.",
   "The White Lie": "الكذبة البيضاء",
   "Make up a believable word or number, sell your answer, and spot the truth. Score 3 points for each player you fool and 5 for finding the right answer.": "اختلق كلمة أو رقمًا يبدو مقنعًا، ودافع عن إجابتك واكتشف الحقيقة. تكسب ٣ نقاط عن كل لاعب يختار إجابتك و٥ نقاط إذا اخترت الإجابة الصحيحة.",
   "Play with 2–10": "العبوا من لاعبين إلى ١٠ لاعبين",

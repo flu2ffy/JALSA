@@ -450,13 +450,23 @@ html[dir="rtl"] .game-card:nth-child(6)::before{background-image:url('/kharj-car
 </style>
   <link rel="stylesheet" href="/cookie-consent.css">
   <script src="/cookie-consent.js" defer></script>
-</head>
+<style>
+.game-card.white-lie-card{--white-lie-art:url('/white-lie-card-en.webp');background:#29243b;background-image:linear-gradient(180deg,rgba(25,20,32,.60),rgba(25,20,32,.43) 45%,rgba(25,20,32,.80)),var(--white-lie-art);background-size:cover;background-position:center;color:#fff9ed}
+html[lang="ar"] .game-card.white-lie-card{--white-lie-art:url('/white-lie-card-ar.webp')}
+.game-card.white-lie-card h3,.game-card.white-lie-card p{color:inherit;text-shadow:0 1px 4px #231928}
+.game-card.white-lie-card .primary{justify-self:start}
+.white-lie-language-en,.white-lie-language-ar{display:none}
+html[lang="en"] .white-lie-language-en,html[lang="ar"] .white-lie-language-ar{display:inline}
+#whiteLieQuestionForm label[hidden]{display:none}
+#whiteLieQuestionPreview section{margin-block:.6rem;padding:.7rem;border:1px solid var(--line);border-radius:12px}
+#whiteLieQuestionPreview p{margin:.25rem 0;overflow-wrap:anywhere}
+</style><link rel="stylesheet" href="/price-duel-editor.css"></head>
 <body class="session-pending">
 <header class="site-header" id="siteHeader"><a class="brand" href="/ar/#top" aria-label="JALSA home" onclick="showHome()"><img src="/jalsa-logo.png" alt="JALSA logo"><span class="version-pill">v1.9</span></a><div class="header-actions"><button class="lang-button" id="homeLang" type="button" onclick="toggleLanguage();history.replaceState(null,'',isArabic?'/ar/':'/')">العربية / English</button><button class="auth-button" id="loginButton" type="button" onclick="showAuth('login')">Log in</button><button class="auth-button auth-register" id="registerButton" type="button" onclick="showAuth('register')">Register</button><button class="account-label" id="accountLabel" type="button" hidden onclick="toggleAccountDrawer()" aria-expanded="false"></button></div></header>
 <main id="homePage">
 <section class="home-hero" id="top"><div class="hero-glow"></div><div class="hero-copy"><h1 id="heroTitle">Every game deserves a JALSA.</h1><p id="heroSubtitle">Gather your friends. Pick a game. Make memories.</p><button class="primary-light" id="exploreButton" onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})">Explore games →</button></div>
 <div class="hero-art" aria-hidden="true"><img id="heroFamily" src="hero-family.png" data-en="hero-family.png" data-ar="hero-family-ar.png" alt="" loading="eager"></div></div></section>
-<section class="games-section" id="games"><div class="section-intro"><h2 id="gamesTitle">Choose your game</h2><p id="gamesIntro">Made for friends, family, and unforgettable game nights.</p></div><div class="game-cards"><article class="game-card"><h3 id="zankoCardTitle">Zanko</h3><p id="zankoCardDescription">Quick thinking, clever questions, and friendly competition.</p><button class="primary" id="zankoPlay" onclick="startZankoSetup()">Play together</button></article><article class="game-card"><h3 id="priceCardTitle">Price Guessing</h3><p id="priceCardDescription">Guess the price before everyone else.</p><button class="primary" id="pricePlay" onclick="openPriceSetup()">Play together</button></article><article class="game-card"><h3 id="imposterCardTitle">Imposter</h3><p id="imposterCardDescription">Find the player who does not know the secret word.</p><button class="primary" id="imposterPlay" onclick="startImposterGame()">Play together</button></article><article class="game-card"><h3 id="insightCardTitle">INSIGHT</h3><p id="insightCardDescription">Secret questions, suspense, and a coin flip that can reveal everything.</p><button class="primary" id="insightPlay" onclick="startInsightGame()">Play together</button></article><article class="game-card"><h3 id="mafiaCardTitle">مافيا</h3><p id="mafiaCardDescription">لعبة أدوار سرية وتحقيق وخداع. لا تثق بأحد.</p><button class="primary" id="mafiaPlay" onclick="startMafiaGame()">العبوا معاً</button></article><article class="game-card"><h3 id="kharjCardTitle">خارج الجلسة</h3><p id="kharjCardDescription">هاتف واحد وكلمة سرية وشخص خارج الجلسة. اكتشفوه معاً.</p><button class="primary" id="kharjPlay" onclick="startKharjGame()">العبوا معاً</button></article><article class="game-card soon-card"><div class="game-icon">🎲</div><h3 id="moreCardTitle">More games coming soon</h3><p id="moreCardDescription">The JALSA game table is just getting started.</p></article></div></section>
+<section class="games-section" id="games"><div class="section-intro"><h2 id="gamesTitle">Choose your game</h2><p id="gamesIntro">Made for friends, family, and unforgettable game nights.</p></div><a class="game-code-entry" id="mainJoinCode" href="/join-game?lang=ar" onclick="this.href='/join-game?lang='+document.documentElement.lang"><span class="game-code-en">Join a game by code</span><span class="game-code-ar">انضم إلى لعبة بالرمز</span></a><div class="game-cards"><article class="game-card"><h3 id="zankoCardTitle">Zanko</h3><p id="zankoCardDescription">Quick thinking, clever questions, and friendly competition.</p><button class="primary" id="zankoPlay" onclick="startZankoSetup()">Play together</button></article><article class="game-card"><h3 id="priceCardTitle">Price Guessing</h3><p id="priceCardDescription">Guess the price before everyone else.</p><button class="primary" id="pricePlay" onclick="openPriceDuel()">Play together</button></article><article class="game-card"><h3 id="imposterCardTitle">Imposter</h3><p id="imposterCardDescription">Find the player who does not know the secret word.</p><button class="primary" id="imposterPlay" onclick="startImposterGame()">Play together</button></article><article class="game-card"><h3 id="insightCardTitle">INSIGHT</h3><p id="insightCardDescription">Secret questions, suspense, and a coin flip that can reveal everything.</p><button class="primary" id="insightPlay" onclick="startInsightGame()">Play together</button></article><article class="game-card"><h3 id="mafiaCardTitle">مافيا</h3><p id="mafiaCardDescription">لعبة أدوار سرية وتحقيق وخداع. لا تثق بأحد.</p><button class="primary" id="mafiaPlay" onclick="startMafiaGame()">العبوا معاً</button></article><article class="game-card"><h3 id="kharjCardTitle">خارج الجلسة</h3><p id="kharjCardDescription">هاتف واحد وكلمة سرية وشخص خارج الجلسة. اكتشفوه معاً.</p><button class="primary" id="kharjPlay" onclick="startKharjGame()">العبوا معاً</button></article><article class="game-card white-lie-card"><h3><span class="white-lie-language-en">The White Lie</span><span class="white-lie-language-ar">الكذبة البيضاء</span></h3><p><span class="white-lie-language-en">Bluff with a word or number and spot the truth. Scan a QR code to play with 2–10.</span><span class="white-lie-language-ar">اختلق كلمة أو رقمًا واكتشف الحقيقة. امسح الرمز للعب من لاعبين إلى ١٠ لاعبين.</span></p><button class="primary" type="button" id="whiteLiePlay" onclick="openWhiteLiePreview()"><span class="white-lie-language-en">Play together</span><span class="white-lie-language-ar">العبوا معًا</span></button></article><article class="game-card soon-card"><div class="game-icon">🎲</div><h3 id="moreCardTitle">More games coming soon</h3><p id="moreCardDescription">The JALSA game table is just getting started.</p></article></div></section>
 </main>
 <footer class="site-footer"><span class="powered">Powered by Noah Jason</span><a class="support" href="mailto:support@jalsa.me">support@jalsa.me</a><span class="version">v1.9</span><nav class="legal-links" aria-label="روابط الأسعار والمعلومات القانونية"><a href="/ar/pricing/">الأسعار</a><a href="/ar/terms/">شروط الاستخدام</a><a href="/ar/privacy/">سياسة الخصوصية</a><a href="/ar/refund/">سياسة الاسترداد</a><a href="/ar/cookies/">ملفات تعريف الارتباط</a></nav></footer>
 
@@ -607,6 +617,7 @@ html[dir="rtl"] .game-card:nth-child(6)::before{background-image:url('/kharj-car
       <button type="button" data-admin-tab="zanko" onclick="switchAdminTab('zanko')" data-v17="zankoEditor">Zanko editor</button>
       <button type="button" data-admin-tab="price" onclick="switchAdminTab('price')" data-v17="priceEditor">Price Guessing editor</button>
       <button type="button" data-admin-tab="imposter" onclick="switchAdminTab('imposter')" data-v17="imposterEditor">Imposter editor</button>
+      <button type="button" data-admin-tab="whiteLie" onclick="switchAdminTab('whiteLie')" data-white-lie-text="The White Lie editor">The White Lie editor</button>
       <button type="button" data-admin-tab="games" onclick="switchAdminTab('games')" data-v17="gamesAvailability">Game availability</button>
     </nav>
     <p class="v17-form-message" id="adminPageStatus" hidden></p>
@@ -664,21 +675,73 @@ html[dir="rtl"] .game-card:nth-child(6)::before{background-image:url('/kharj-car
       <div class="v17-card v17-question-bank"><div class="v17-section-heading"><div><h2 data-v17="allZankoQuestions">All Zanko questions</h2><p data-v17="questionBankIntro">Search, edit, or delete questions.</p></div><input id="zankoQuestionSearch" class="v17-search" oninput="renderZankoQuestions()" placeholder="Search questions..."></div><div class="v17-table-wrap" id="zankoQuestionList"></div></div>
     </section>
     <section class="v17-admin-tab" id="adminTabPrice" hidden>
-      <div class="v17-section-heading"><div><p class="v17-eyebrow">GAME CONTENT</p><h1 data-v17="priceEditor">Price Guessing editor</h1><p data-v17="priceAdminIntro">Build a fresh product bank with real photos and USD prices.</p></div></div>
+      <div class="v17-section-heading"><div><h1 data-price-admin="Price Guessing catalog">Price Guessing catalog</h1><p data-price-admin="Manage real photos and published USD values.">Manage real photos and published USD values.</p></div><span class="v17-count" id="priceDuelCount"></span></div>
+      <p class="v17-form-message" id="priceDuelStatus" role="status" hidden></p>
       <div class="v17-admin-grid">
-        <section class="v17-card"><h2 data-v17="addPriceQuestion">Add price question</h2>
-          <form id="priceQuestionForm" onsubmit="savePriceQuestion(event)">
-            <input id="priceQuestionId" type="hidden">
-            <label class="v17-field"><span data-v17="productEnglish">Product name (English)</span><input id="priceNameEn" required maxlength="160"></label>
-            <label class="v17-field"><span data-v17="productArabic">Product name (Arabic)</span><input id="priceNameAr" maxlength="160" dir="rtl"></label>
-            <label class="v17-field"><span data-v17="priceUsd">Price (USD)</span><input id="priceValue" type="number" min="0.01" step="0.01" required></label>
-            <div class="v17-form-grid"><label class="v17-field"><span data-v17="difficulty">Difficulty</span><select id="priceDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label><label class="v17-field"><span data-v17="mediaType">Media type</span><select id="priceMediaType" onchange="v17SetMediaAccept('price')"><option value="image" selected>Image</option><option value="video">Video</option><option value="audio">Audio</option></select></label></div>
-            <label class="v17-field"><span data-v17="uploadMedia">Choose file from your device</span><input id="priceMediaFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime,audio/*"><input id="priceMediaUrl" type="hidden"><small class="v17-upload-hint" data-v17="priceFileHint">A real product photo is recommended. Choose a file from your computer.</small><div class="v17-upload-preview" id="priceMediaPreview"></div></label>
-            <div class="v17-action-row"><button class="primary" type="submit" data-v17="savePriceQuestion">Save product</button><button class="v17-secondary" type="button" onclick="resetPriceQuestionForm()" data-v17="clearForm">Clear</button></div>
+        <section class="v17-card"><h2 id="priceDuelFormTitle">Add item</h2>
+          <form id="priceDuelForm">
+          <label class="v17-field"><span data-price-admin="Name (English)">Name (English)</span><input id="priceDuelTitle" maxlength="220" required dir="ltr"></label>
+          <label class="v17-field"><span data-price-admin="Name (Arabic)">Name (Arabic)</span><input id="priceDuelTitleAr" maxlength="220" dir="rtl"></label>
+          <label class="v17-field"><span data-price-admin="Price (USD)">Price (USD)</span><input id="priceDuelAmount" type="number" min=".01" step=".01" required></label>
+          <label class="v17-field"><span data-price-admin="Category">Category</span><select id="priceDuelCategory"><option value="watch" data-price-admin="Watches">Watches</option><option value="instrument" data-price-admin="Instruments">Instruments</option><option value="camera" data-price-admin="Cameras">Cameras</option><option value="audio" data-price-admin="Audio">Audio</option><option value="yacht" data-price-admin="Yachts">Yachts</option><option value="building" data-price-admin="Buildings">Buildings</option><option value="vehicle" data-price-admin="Vehicles">Vehicles</option><option value="other" data-price-admin="Other">Other</option></select></label>
+          <label class="v17-field"><span data-price-admin="Price type">Price type</span><select id="priceDuelKind"><option value="asking" data-price-admin="Listed price">Listed price</option><option value="sold" data-price-admin="Recorded sale price">Recorded sale price</option><option value="construction" data-price-admin="Estimated construction cost">Estimated construction cost</option></select></label>
+          <label class="v17-field"><span data-price-admin="Real photo URL">Real photo URL</span><input id="priceDuelImage" maxlength="800" dir="ltr"></label>
+          <label class="v17-field"><span data-price-admin="Or upload a real photo">Or upload a real photo</span><input id="priceDuelFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+          <div id="priceDuelPhotoPreview" class="v17-upload-preview"></div>
+          <label class="v17-field"><span data-price-admin="Price source">Price source</span><input type="url" id="priceDuelSource" maxlength="800" dir="ltr"></label>
+          <label class="v17-field"><span data-price-admin="Photo credit">Photo credit</span><input type="url" id="priceDuelCredit" maxlength="800" dir="ltr"></label>
+          <div class="v17-action-row"><button type="submit" class="primary" data-price-admin="Save item">Save item</button><button type="button" id="priceDuelClear" class="v17-secondary" data-price-admin="Clear">Clear</button></div>
           </form>
         </section>
-        <section class="v17-card"><h2 data-v17="priceGameNotes">Price Guessing products</h2><p class="v17-muted" data-v17="priceMediaNote">Every product uses an uploaded photo, video, or audio file. Prices are in US dollars.</p><div id="priceQuestionList" class="v17-mini-list"></div></section>
+        <section class="v17-card">
+          <input id="priceDuelSearch" class="v17-search" type="search" placeholder="Search items" aria-label="Search items">
+          <label class="v17-field"><span data-price-admin="Category">Category</span><select id="priceDuelFilter"><option value="" data-price-admin="All categories">All categories</option><option value="watch" data-price-admin="Watches">Watches</option><option value="instrument" data-price-admin="Instruments">Instruments</option><option value="camera" data-price-admin="Cameras">Cameras</option><option value="audio" data-price-admin="Audio">Audio</option><option value="yacht" data-price-admin="Yachts">Yachts</option><option value="building" data-price-admin="Buildings">Buildings</option><option value="vehicle" data-price-admin="Vehicles">Vehicles</option><option value="other" data-price-admin="Other">Other</option></select></label>
+          <div id="priceDuelList" class="v17-mini-list"></div><div id="priceDuelPages" class="v17-action-row"></div>
+        </section>
       </div>
+    </section>
+
+    <section class="v17-admin-tab" id="adminTabWhiteLie" hidden>
+      <div class="v17-section-heading"><div><h1 data-white-lie-text="The White Lie editor">The White Lie editor</h1><p data-white-lie-text="Manage bilingual questions and their correct answers for new games.">Manage bilingual questions and their correct answers for new games.</p></div><span class="v17-count" id="whiteLieQuestionCount">0</span></div>
+      <p class="v17-form-message" id="whiteLieEditorStatus" role="status" hidden></p>
+      <div class="v17-admin-grid">
+        <section class="v17-card">
+          <h2 id="whiteLieFormTitle">Add a question</h2>
+          <form id="whiteLieQuestionForm">
+            <label class="v17-field"><span data-white-lie-text="Question (English)">Question (English)</span><input id="whiteLiePrompt" lang="en" dir="ltr" required maxlength="240"></label>
+            <label class="v17-field"><span data-white-lie-text="Question (Arabic)">Question (Arabic)</span><input id="whiteLiePromptAr" lang="ar" dir="rtl" required maxlength="240"></label>
+            <label class="v17-field"><span data-white-lie-text="Answer type">Answer type</span><select id="whiteLieAnswerType"><option value="number" data-white-lie-text="Whole number">Whole number</option><option value="word" data-white-lie-text="Word or phrase">Word or phrase</option></select></label>
+            <label class="v17-field"><span id="whiteLieAnswerLabel">Correct answer</span><input id="whiteLieAnswer" dir="auto" required maxlength="60"></label>
+            <label class="v17-field" hidden><span data-white-lie-text="Correct answer (Arabic)">Correct answer (Arabic)</span><input id="whiteLieAnswerAr" lang="ar" dir="rtl" maxlength="60"></label>
+            <label class="v17-field" hidden><span data-white-lie-text="Alternate spellings or synonyms">Alternate spellings or synonyms</span><input id="whiteLieAliases" dir="auto" maxlength="1250"><small data-white-lie-text="Separate with commas in either language.">Separate with commas in either language.</small></label>
+            <div class="v17-form-grid">
+              <label class="v17-field"><span data-white-lie-text="Topic">Topic</span><select id="whiteLieCategory"><option value="general" data-white-lie-text="General knowledge">General knowledge</option><option value="science" data-white-lie-text="Science">Science</option><option value="geography" data-white-lie-text="Geography">Geography</option><option value="history" data-white-lie-text="History">History</option></select></label>
+              <label class="v17-field"><span data-white-lie-text="Difficulty">Difficulty</span><select id="whiteLieDifficulty"><option value="medium" data-white-lie-text="Medium">Medium</option><option value="hard" data-white-lie-text="Hard">Hard</option></select></label>
+            </div>
+            <label class="v17-field"><span data-white-lie-text="Reveal note (English)">Reveal note (English)</span><textarea id="whiteLieExplanation" lang="en" dir="ltr" maxlength="400" rows="2"></textarea></label>
+            <label class="v17-field"><span data-white-lie-text="Reveal note (Arabic)">Reveal note (Arabic)</span><textarea id="whiteLieExplanationAr" lang="ar" dir="rtl" maxlength="400" rows="2"></textarea></label>
+            <label class="v17-field"><span data-white-lie-text="Source link">Source link</span><input id="whiteLieSource" type="url" dir="ltr" maxlength="500"></label>
+            <label><input id="whiteLieEnabled" type="checkbox" checked> <span data-white-lie-text="Include in new games">Include in new games</span></label>
+            <div class="v17-action-row"><button class="primary" type="submit" data-white-lie-text="Save question">Save question</button><button class="v17-secondary" id="whiteLieClear" type="button" data-white-lie-text="Clear">Clear</button></div>
+          </form>
+          <details id="whiteLieQuestionPreview">
+            <summary data-white-lie-text="Bilingual preview">Bilingual preview</summary>
+            <div id="whiteLiePreviewContent"></div>
+          </details>
+        </section>
+        <section class="v17-card">
+          <h2 data-white-lie-text="Question bank">Question bank</h2>
+          <input id="whiteLieSearch" class="v17-search" type="search" aria-label="Search questions and answers" placeholder="Search questions and answers">
+          <label class="v17-field"><span data-white-lie-text="Show questions">Show questions</span>
+            <select id="whiteLieFilter"><option value="all" data-white-lie-text="All questions">All questions</option><option value="enabled" data-white-lie-text="Enabled">Enabled</option><option value="disabled" data-white-lie-text="Disabled">Disabled</option><option value="reported" data-white-lie-text="Reported questions">Reported questions</option></select>
+          </label>
+          <div id="whiteLieQuestionList" class="v17-mini-list"></div>
+        </section>
+      </div>
+      <section class="v17-card">
+        <h2 data-white-lie-text="Question reports">Question reports</h2>
+        <div id="whiteLieReports" class="v17-mini-list"></div>
+      </section>
     </section>
     <section class="v17-admin-tab" id="adminTabGames" hidden>
       <div class="v17-section-heading"><div><p class="v17-eyebrow" data-v17="liveGameControl">LIVE GAME CONTROL</p><h1 data-v17="gamesAvailability">Game availability</h1><p data-v17="gameAvailabilityIntro">Stop a game for everyone while you update it. Players will see a notice and cannot start or continue a stopped game.</p></div></div>
@@ -909,7 +972,7 @@ async function v17PollGameLocks(){
   if(!response.ok)throw new Error("Availability check failed");
   const data=await response.json(),enabled={};
   (data.games||[]).forEach(game=>enabled[game.id]=game.enabled!==false);
-  const gameButtons={zanko:"zankoPlay",price:"pricePlay",imposter:"imposterPlay",insight:"insightPlay",mafia:"mafiaPlay",kharj:"kharjPlay"};
+  const gameButtons={zanko:"zankoPlay",price:"pricePlay",imposter:"imposterPlay",insight:"insightPlay",mafia:"mafiaPlay",kharj:"kharjPlay","white-lie":"whiteLiePlay"};
   Object.entries(gameButtons).forEach(([gameId,buttonId])=>{
    const button=document.getElementById(buttonId);if(!button)return;
    const available=enabled[gameId]!==false;
@@ -1429,7 +1492,7 @@ function v17SetAdminStatus(message,error){v17ShowStatus("adminPageStatus",messag
 async function openAdmin(){if(!currentUser||!currentUser.isAdmin)return;document.getElementById("adminPage").hidden=false;document.getElementById("adminSignedInAs").textContent=currentUser.email||"";v17SyncLanguage();switchAdminTab("users");try{const data=await v17EnsureSeeded();v17Content.categories=data.categories||[];v17Content.questions=data.questions||[];v17Content.priceItems=v17Content.questions.filter(q=>q.game_type==="price"&&q.media_url&&q.media_type!=="none").map(q=>[q.product_name_en,"",Number(q.price_value||0),q.media_type,q.media_url,q.product_name_ar]);if(v17Content.categories.length)CATEGORIES=v17Content.categories.map(c=>({id:c.id,name:c.name_en,ar:c.name_ar,image:c.image_url||"category-music.svg",icon:c.icon||"🎯"}));v17ContentLoaded=true;await renderAdminUsers()}catch(error){v17SetAdminStatus(error.message,true)}}
 function closeAdmin(){document.getElementById("adminPage").hidden=true;const old=document.getElementById("adminOverlay");if(old)old.classList.remove("open")}
 function toggleGameEditorGroup(forceOpen){const panel=document.getElementById("gameEditorTabs"),content=document.getElementById("gameEditorContent"),button=document.getElementById("gameEditorToggle");if(!panel||!content||!button)return;const open=typeof forceOpen==="boolean"?forceOpen:panel.hidden;panel.hidden=!open;content.hidden=!open;button.setAttribute("aria-expanded",String(open));button.classList.toggle("expanded",open)}
-function switchAdminTab(name){document.querySelectorAll(".v17-admin-tab").forEach(el=>el.hidden=el.id!=="adminTab"+name.charAt(0).toUpperCase()+name.slice(1));const gameEditorTab=["zanko","price","imposter","games"].includes(name);toggleGameEditorGroup(gameEditorTab);document.querySelectorAll(".v17-admin-tabs button[data-admin-tab],.v17-admin-game-tabs button[data-admin-tab]").forEach(el=>el.classList.toggle("active",el.getAttribute("data-admin-tab")===name));document.getElementById("gameEditorToggle")?.classList.toggle("active",gameEditorTab);if(name==="users")renderAdminUsers();if(name==="feedback")renderAdminFeedback();if(name==="faqQuestions")renderAdminFaqQuestions();if(name==="zanko"){v17LoadAdminContent().then(renderZankoAdmin).catch(e=>v17SetAdminStatus(e.message,true))}if(name==="price"){v17LoadAdminContent().then(renderPriceAdmin).catch(e=>v17SetAdminStatus(e.message,true))}if(name==="imposter")loadImposterWords().catch(e=>v17SetAdminStatus(e.message,true));if(name==="games")loadAdminGameAvailability().catch(e=>v17SetAdminStatus(e.message,true));if(name==="subscriptions")loadAdminSubscriptionSettings().catch(e=>v17SetAdminStatus(e.message,true))}
+function switchAdminTab(name){document.querySelectorAll(".v17-admin-tab").forEach(el=>el.hidden=el.id!=="adminTab"+name.charAt(0).toUpperCase()+name.slice(1));const gameEditorTab=["zanko","price","imposter","whiteLie","games"].includes(name);toggleGameEditorGroup(gameEditorTab);document.querySelectorAll(".v17-admin-tabs button[data-admin-tab],.v17-admin-game-tabs button[data-admin-tab]").forEach(el=>el.classList.toggle("active",el.getAttribute("data-admin-tab")===name));document.getElementById("gameEditorToggle")?.classList.toggle("active",gameEditorTab);if(name==="users")renderAdminUsers();if(name==="feedback")renderAdminFeedback();if(name==="faqQuestions")renderAdminFaqQuestions();if(name==="zanko"){v17LoadAdminContent().then(renderZankoAdmin).catch(e=>v17SetAdminStatus(e.message,true))}if(name==="imposter")loadImposterWords().catch(e=>v17SetAdminStatus(e.message,true));if(name==="games")loadAdminGameAvailability().catch(e=>v17SetAdminStatus(e.message,true));if(name==="subscriptions")loadAdminSubscriptionSettings().catch(e=>v17SetAdminStatus(e.message,true))}
 async function v17LoadAdminContent(){const data=await v17Request("/admin/content","GET");v17Content.categories=data.categories||[];v17Content.questions=data.questions||[];v17Content.priceItems=v17Content.questions.filter(q=>q.game_type==="price"&&q.media_url&&q.media_type!=="none").map(q=>[q.product_name_en,"",Number(q.price_value||0),q.media_type,q.media_url,q.product_name_ar]);v17ContentLoaded=true;if(v17Content.categories.length)CATEGORIES=v17Content.categories.map(c=>({id:c.id,name:c.name_en,ar:c.name_ar,image:c.image_url||"category-music.svg",icon:c.icon||"🎯"}));return data}
 let v17UsersCache=[],v17EditingUser=null;
 function v17SetAdminUserAvatar(src){
@@ -1555,7 +1618,7 @@ async function loadAdminGameAvailability(){
  const data=await v17Request("/admin/game-availability","GET");
  const labels={zanko:"gameZanko",price:"gamePrice",imposter:"gameImposter",insight:"gameInsight",mafia:"gameMafia"};
  holder.innerHTML=(data.games||[]).map(game=>{
-  const name=labels[game.id]?v17T(labels[game.id]):(game.name||game.id);
+  const name=game.id==="white-lie"?(isArabic?"الكذبة البيضاء":"The White Lie"):labels[game.id]?v17T(labels[game.id]):(game.name||game.id);
   const state=game.enabled?v17T("availableAllPlayers"):v17T("stoppedEveryone");
   const badge=game.enabled?v17T("available"):v17T("stopped");
   const action=game.enabled?v17T("stopGame"):v17T("resumeGame");
@@ -1793,4 +1856,7 @@ v17SyncLanguage();
 v17BindFilePreviews();
 </script>
 
+<script src="/white-lie-language.js" defer></script>
+<script src="/white-lie-editor.js" defer></script>
+<script src="/price-duel-editor.js" defer></script>
 </body></html>

@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#55151c"><title>Price Guessing · JALSA</title><link rel="stylesheet" href="/price-duel.css"><script type="module" src="/price-duel-client.js"></script></head><body>
+<header class="site-head"><a href="/" aria-label="JALSA"><img src="/jalsa-logo.png" width="108" height="48" alt="JALSA"></a><button type="button" class="button secondary" id="language">العربية</button></header>
+<div class="hero"><h1 data-key="title">Which costs more?</h1><p data-key="intro">Pick the pricier item. Your pick stays to face a new challenger.</p></div>
+<main><section class="welcome" id="welcome"><h2 data-key="begin">Price Guessing</h2><p data-key="sources">Compare real items using published prices in USD. Building cards show estimated construction costs.</p><button id="start" type="button" class="button" data-key="start">Start game</button></section>
+<section id="play" hidden aria-label="Price Guessing"><div class="stat-row"><span id="round"></span><span id="score"></span><span id="streak"></span></div><div class="pair" id="pair"></div><div class="result" id="result" aria-live="polite" hidden><strong id="outcome"></strong><div class="actions"><button id="next" type="button" class="button" data-key="next">Next comparison</button><button id="restart" type="button" class="button secondary" data-key="restart">Start over</button></div></div></section>
+<p id="error" role="status" hidden></p><p id="catalog-date" class="item-category" hidden></p><a href="/#games" data-key="back">Back to JALSA games</a></main>
+</body></html>

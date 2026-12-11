@@ -1,5 +1,6 @@
 import { additionalQuestions, originalPromptsAr } from "./white-lie-questions.js";
 import { curatedQuestions, retainedQuestionIds } from "./white-lie-curated.js";
+import { extraWhiteLieQuestions } from "./white-lie-expansion.js";
 import { whiteLieQuestionDetails } from "./white-lie-details.js";
 
 const roundsPerGame = 10;
@@ -40,21 +41,26 @@ const originalQuestions = questions.map(([prompt, answer], index) => ({
 }));
 
 const previousDefaults = new Map([...originalQuestions, ...additionalQuestions].map(question => [question.id, question]));
-const bankVersion = 3;
+const bankVersion = 4;
 const bankJson = questions => JSON.stringify({ version: bankVersion, questions });
 
 function withDetails(question) {
   return { ...whiteLieQuestionDetails(question), ...question };
 }
 
+function addExpansion(questions) {
+  const used = new Set(questions.flatMap(question => [question.id, folded(question.prompt)]));
+  return [...questions, ...extraWhiteLieQuestions.filter(question => !used.has(question.id) && !used.has(folded(question.prompt))).map(withDetails)];
+}
+
 function updateQuestionBank(saved) {
   const legacy = Array.isArray(saved);
   const entries = legacy ? saved : saved.questions;
-  if (saved.version === 2) return entries.map(question => {
+  if (!legacy && saved.version >= 2) return addExpansion(entries.map(question => {
     const fixDryIce = question.id === "curated-num-58" && question.answer === -79 &&
       question.prompt === curatedQuestions.find(candidate => candidate.id === question.id)?.prompt;
     return withDetails(fixDryIce ? { ...question, answer: -78 } : question);
-  });
+  }));
   const translated = entries.map(question => {
     if (!legacy) return question;
     const original = previousDefaults.get(question.id);
@@ -70,7 +76,7 @@ function updateQuestionBank(saved) {
   });
   const existing = new Set(kept.flatMap(question => [question.id, folded(question.prompt)]));
   const additions = legacy ? [...additionalQuestions.filter(question => retainedQuestionIds.has(question.id)), ...curatedQuestions] : curatedQuestions;
-  return [...kept, ...additions.filter(question => !existing.has(question.id) && !existing.has(folded(question.prompt)))].map(withDetails);
+  return addExpansion([...kept, ...additions.filter(question => !existing.has(question.id) && !existing.has(folded(question.prompt)))].map(withDetails));
 }
 
 function folded(value, arabic = false) {
@@ -149,7 +155,7 @@ async function loadQuestionBank(db) {
     if (!row) {
       const retained = [...previousDefaults.values()].filter(question => retainedQuestionIds.has(question.id));
       await db.prepare("INSERT OR IGNORE INTO white_lie_question_bank VALUES (1, 0, ?)")
-        .bind(bankJson([...retained, ...curatedQuestions].map(withDetails))).run();
+        .bind(bankJson(addExpansion([...retained, ...curatedQuestions].map(withDetails)))).run();
       continue;
     }
     const saved = JSON.parse(row.questions);

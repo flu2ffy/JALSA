@@ -1,4 +1,6 @@
 import { whiteLieAdminRequest, whiteLieRequest } from "./white-lie.js";
+import { createPartyCode, isPartyCodeGame, lookupPartyCode } from "./party-codes.js";
+import { priceDuelAdmin, priceDuelCatalog } from "./price-duel.js";
 
 const COOKIE_NAME = "jalsa_session";
 const SESSION_DAYS = 30;
@@ -32,7 +34,30 @@ export default {
 
     try {
 
-      if (url.pathname.startsWith("/api/white-lie/")) return await whiteLieRequest(request, env, url);
+      if (env.WHITE_LIE_PREVIEW === "1" && url.pathname === "/api/price-duel/catalog" && request.method === "GET") {
+        if (!(await readGameAvailability(env, "price")).enabled) return json({ error: "This game is temporarily unavailable. Please check back later." }, 423);
+        const denied = await requireSubscriptionAccess(request, env, "price");
+        return denied || await priceDuelCatalog(env);
+      }
+      if (env.WHITE_LIE_PREVIEW === "1" && url.pathname === "/api/admin/price-duel/catalog") {
+        if (!await requireAdmin(request, env)) return json({ error: "Administrator access required." }, 403);
+        return await priceDuelAdmin(request, env);
+      }
+
+      if (url.pathname === "/api/party-code" && request.method === "GET" && env.WHITE_LIE_PREVIEW === "1") {
+        const game = url.searchParams.get("game");
+        if (!isPartyCodeGame(game)) return json({ error: "Room not found or expired. Check the game and code." }, 404);
+        if (!(await readGameAvailability(env, game)).enabled) return json({ error: "This game is temporarily unavailable. Please check back later." }, 423);
+        const invite = await lookupPartyCode(env.DB, game, url.searchParams.get("code"));
+        return invite ? json(invite, 200, { "Cache-Control": "no-store" }) :
+          json({ error: "Room not found or expired. Check the game and code." }, 404);
+      }
+      if (url.pathname.startsWith("/api/white-lie/")) {
+        if (env.WHITE_LIE_PREVIEW === "1" && !(await readGameAvailability(env, "white-lie")).enabled) {
+          return json({ error: "This game is temporarily unavailable. Please check back later." }, 423);
+        }
+        return await whiteLieRequest(request, env, url);
+      }
       if (url.pathname === "/api/admin/white-lie/questions" && env.WHITE_LIE_PREVIEW === "1") {
         if (!await requireAdmin(request, env)) return json({ error: "Administrator access required." }, 403);
         return await whiteLieAdminRequest(request, env);
@@ -175,8 +200,11 @@ const GAME_AVAILABILITY = [
   { id: "imposter", name: "Imposter" },
   { id: "insight", name: "INSIGHT" },
   { id: "mafia", name: "Mafia" },
-  { id: "kharj", name: "Kharj Al Jalsa" }
+  { id: "kharj", name: "Kharj Al Jalsa" },
+  { id: "white-lie", name: "The White Lie", previewOnly: true }
 ];
+const availableGames = env => GAME_AVAILABILITY.filter(game => !game.previewOnly || env.WHITE_LIE_PREVIEW === "1");
+const gameAvailabilityPromises = new WeakMap();
 const subscriptionSchemaPromises = new WeakMap();
 const zankoExtendedSchemaPromises = new WeakMap();
 async function ensureZankoExtendedSchema(env) {
@@ -829,9 +857,19 @@ async function handleStripeWebhook(request, env) {
 }
 
 async function ensureGameAvailabilitySchema(env) {
-  await env.DB.prepare("CREATE TABLE IF NOT EXISTS game_availability (game_id TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL, updated_by TEXT)").run();
-  const now = new Date().toISOString();
-  for (const game of GAME_AVAILABILITY) await env.DB.prepare("INSERT OR IGNORE INTO game_availability (game_id, enabled, updated_at) VALUES (?, 1, ?)").bind(game.id, now).run();
+  if (!gameAvailabilityPromises.has(env.DB)) {
+    const ready = env.DB.prepare("CREATE TABLE IF NOT EXISTS game_availability (game_id TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL, updated_by TEXT)").run().then(async () => {
+      if (env.WHITE_LIE_PREVIEW !== "1") return;
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS jalsa_preview_updates (id TEXT PRIMARY KEY)").run();
+      await env.DB.batch([
+        env.DB.prepare(`UPDATE game_availability SET enabled=1, updated_at=? WHERE game_id='price'
+          AND NOT EXISTS (SELECT 1 FROM jalsa_preview_updates WHERE id='price-duel-enabled')`).bind(new Date().toISOString()),
+        env.DB.prepare("INSERT OR IGNORE INTO jalsa_preview_updates VALUES ('price-duel-enabled')")
+      ]);
+    }).catch(error => { gameAvailabilityPromises.delete(env.DB); throw error; });
+    gameAvailabilityPromises.set(env.DB, ready);
+  }
+  return gameAvailabilityPromises.get(env.DB);
 }
 async function readGameAvailability(env, gameId) {
   await ensureGameAvailabilitySchema(env);
@@ -842,7 +880,7 @@ async function getGameAvailability(env) {
   await ensureGameAvailabilitySchema(env);
   const rows = await env.DB.prepare("SELECT game_id, enabled FROM game_availability").all();
   const values = new Map((rows.results || []).map(row => [row.game_id, Number(row.enabled) === 1]));
-  return json({ games: GAME_AVAILABILITY.map(game => ({ ...game, enabled: values.has(game.id) ? values.get(game.id) : true })) });
+  return json({ games: availableGames(env).map(({ id, name }) => ({ id, name, enabled: values.has(id) ? values.get(id) : true })) });
 }
 async function getAdminGameAvailability(request, env) {
   if (!await requireAdmin(request, env)) return json({ error: "Administrator access required." }, 403);
@@ -851,12 +889,13 @@ async function getAdminGameAvailability(request, env) {
 async function updateGameAvailability(request, env, gameId) {
   const admin = await requireAdmin(request, env);
   if (!admin) return json({ error: "Administrator access required." }, 403);
-  if (!GAME_AVAILABILITY.some(game => game.id === gameId)) return json({ error: "Unknown game." }, 404);
+  if (!availableGames(env).some(game => game.id === gameId)) return json({ error: "Unknown game." }, 404);
   const body = await readBody(request);
   if (typeof body.enabled !== "boolean") return json({ error: "Choose whether the game is enabled." }, 400);
   await ensureGameAvailabilitySchema(env);
-  await env.DB.prepare("UPDATE game_availability SET enabled=?, updated_at=?, updated_by=? WHERE game_id=?")
-    .bind(body.enabled ? 1 : 0, new Date().toISOString(), admin.id, gameId).run();
+  await env.DB.prepare(`INSERT INTO game_availability (game_id, enabled, updated_at, updated_by) VALUES (?, ?, ?, ?)
+    ON CONFLICT(game_id) DO UPDATE SET enabled=excluded.enabled, updated_at=excluded.updated_at, updated_by=excluded.updated_by`)
+    .bind(gameId, body.enabled ? 1 : 0, new Date().toISOString(), admin.id).run();
   return json({ ok: true, id: gameId, enabled: body.enabled });
 }
 
@@ -885,7 +924,8 @@ async function createInsightRoom(request,env) {
   const roomId=toBase64Url(randomBytes(18)),key=toBase64Url(randomBytes(32)),now=new Date(),expires=new Date(now.getTime()+3*60*60*1000).toISOString();
   const state={stage:"lobby",players:[],round:0,heartbreakerId:null,question:"",targetId:null,answerId:null,coinChoice:null,coinResult:null,revealed:false,deliverAt:null};
   await env.DB.prepare("INSERT INTO insight_rooms (room_id,token_hash,host_user_id,state_json,created_at,expires_at) VALUES (?,?,?,?,?,?)").bind(roomId,await sha256Hex(key),user.id,JSON.stringify(state),now.toISOString(),expires).run();
-  return json({roomId,key,expiresAt:expires});
+  const joinCode = env.WHITE_LIE_PREVIEW === "1" ? await createPartyCode(env.DB, "insight", roomId, key, expires) : undefined;
+  return json({roomId,key,joinCode,expiresAt:expires});
 }
 async function joinInsightRoom(request,env) {
   await ensureInsightSchema(env);
@@ -1872,7 +1912,8 @@ async function createImposterRoom(request,env){
  const roomId=toBase64Url(randomBytes(18)),key=toBase64Url(randomBytes(32)),now=new Date(),expires=new Date(now.getTime()+3*60*60*1000).toISOString();
  const state={stage:"lobby",players:[],turnIndex:0,turnsCompleted:0,currentSpeakerId:null,speakerQueue:[],ready:[],votes:{},roles:{},secret:null,scores:{},roundPoints:{},guesserId:null,wordOptions:[],result:null};
  await env.DB.prepare("INSERT INTO imposter_rooms (room_id,token_hash,host_user_id,state_json,created_at,expires_at) VALUES (?,?,?,?,?,?)").bind(roomId,await sha256Hex(key),user.id,JSON.stringify(state),now.toISOString(),expires).run();
- return json({roomId,key,expiresAt:expires});
+ const joinCode = env.WHITE_LIE_PREVIEW === "1" ? await createPartyCode(env.DB, "imposter", roomId, key, expires) : undefined;
+  return json({roomId,key,joinCode,expiresAt:expires});
 }
 async function joinImposterRoom(request,env){
  await ensureImposterSchema(env);
@@ -3671,7 +3712,8 @@ async function createMafiaRoom(request,env) {
   const state={stage:"lobby",stageSeq:0,round:1,language,gameStarted:false,narrationEvents:[],players:[],roles:{},ready:[],votes:{},night:{killId:null,savedId:null,investigation:null},nightOutcome:null,voteOutcome:null,winner:null};
   await env.DB.prepare("INSERT INTO mafia_rooms (room_id,token_hash,host_user_id,state_json,created_at,expires_at) VALUES (?,?,?,?,?,?)")
     .bind(roomId,await sha256Hex(key),user.id,JSON.stringify(state),now.toISOString(),expires).run();
-  return json({roomId,key,expiresAt:expires});
+  const joinCode = env.WHITE_LIE_PREVIEW === "1" ? await createPartyCode(env.DB, "mafia", roomId, key, expires) : undefined;
+  return json({roomId,key,joinCode,expiresAt:expires});
 }
 async function joinMafiaRoom(request,env) {
   const body=await readBody(request),room=await mafiaRoomByKey(body,env);

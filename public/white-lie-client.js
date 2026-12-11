@@ -494,6 +494,9 @@ async function send(action, body = {}) {
       ended = true;
       recoveryArea.replaceChildren();
       game.replaceChildren(element("h2", t(error.message)), button("Back to The White Lie", () => { location.search = "?lang=" + language; }));
+    } else if (polling && error.status === 423) {
+      previous = "";
+      game.replaceChildren(element("h2", t(error.message)));
     } else if (polling) connection.textContent = t("Connection interrupted. Retrying…");
     else message.textContent = t(error.status ? error.message : "Could not connect. Try again.");
   } finally {
