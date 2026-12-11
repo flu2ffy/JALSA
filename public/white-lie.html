@@ -3,29 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#191627">
+<meta name="theme-color" content="#55151c">
 <title>The White Lie · JALSA</title>
 <style>
-:root{color-scheme:dark;--bg:#191627;--panel:#29243b;--ink:#fff9ed;--muted:#d0c5df;--lime:#e4fa83;--line:#524968;--pink:#ffabcb}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 0%,#41315c,transparent 54%),var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
-main{width:min(100% - 2rem,56rem);margin:auto;padding:clamp(1.5rem,5vw,4.5rem) 0}
-header{display:flex;justify-content:space-between;gap:1rem;align-items:center;margin-bottom:2rem}
-a{color:var(--lime)}header a{font-weight:800;letter-spacing:.14em;text-decoration:none}#connection{color:var(--pink);font-size:.85rem}
-h1,h2,p{margin:0 0 .85rem}h1{font-size:clamp(3.2rem,10vw,7rem);line-height:.88;letter-spacing:-.085em}h2{font-size:clamp(1.55rem,5vw,2.7rem);line-height:1.09;letter-spacing:-.04em}
-.intro{color:var(--muted);max-width:37rem;margin-top:1.2rem}.panel{background:var(--panel);border:1px solid var(--line);border-radius:1.15rem;padding:clamp(1rem,4vw,2rem);margin-top:1rem}
-.lobby{display:grid;gap:1.7rem;grid-template-columns:auto 1fr;align-items:center}.qr{display:grid;place-items:center;background:white;border-radius:.7rem;padding:1rem;min-width:12rem;min-height:12rem}.room-code{font:800 clamp(1.4rem,5vw,2.25rem)/1.2 ui-monospace,monospace;letter-spacing:.08em}
-label{display:block;font-weight:700;margin-bottom:.45rem}input,button{font:inherit;border-radius:.65rem;min-height:3rem;padding:.67rem .95rem}input{background:#1d192d;color:var(--ink);border:1px solid var(--line);width:min(100%,23rem)}button{cursor:pointer;font-weight:750;background:var(--lime);color:#211828;border:1px solid transparent}button:disabled{cursor:default;opacity:.65}button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
-.controls{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.75rem,1fr));gap:.65rem;margin-top:1rem}.option{display:grid;align-content:center;gap:.15rem;min-height:5rem;padding:.7rem;text-align:center;background:#1e192d;border:1px solid var(--line);border-radius:.65rem;color:var(--ink);overflow-wrap:anywhere}.option strong{font-size:1.45rem}.option small{color:var(--muted)}.option.correct{border-color:var(--lime);color:var(--lime)}.option.selected{border-color:var(--pink)}.muted{color:var(--muted)}.status{font-weight:750;color:var(--lime)}#message{color:var(--pink);min-height:1.5em;margin-top:.75rem}ol{padding-left:1.6rem;margin-bottom:0}li{padding:.25rem 0;overflow-wrap:anywhere}
-@media(max-width:540px){.lobby{grid-template-columns:1fr}.qr{justify-self:start}}
+:root{color-scheme:light;--wine:#55151c;--wine2:#7c2028;--red:#a83232;--cream:#fff3df;--cream2:#f7e4c8;--panel:#fffaf2;--ink:#38231f;--muted:#72584e;--line:#e8cda9;--shadow:0 18px 42px #21090c25}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--cream);color:var(--ink);font:1rem/1.5 Arial,system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:76px;padding:8px clamp(1rem,5vw,4rem);background:#fff5e5;border-bottom:1px solid var(--line)}
+header a{flex-shrink:0;font-weight:800;text-decoration:none}
+.brand{display:flex;align-items:center}.brand img{width:122px;height:54px;object-fit:contain}
+a{color:var(--wine2)}
+#connection{margin-inline-start:auto;color:var(--red);font-size:.85rem}
+.game-hero{background:radial-gradient(ellipse at 78% 20%,#a54c32,transparent 62%),linear-gradient(135deg,#4b121a,#7d2028);color:var(--cream);text-align:center;padding:clamp(1.8rem,5vw,4rem) 1rem clamp(2.6rem,6vw,4.8rem)}
+.game-hero h1{font:700 clamp(2.4rem,7vw,5.2rem)/1.02 Georgia,serif;margin:0;text-wrap:balance}
+.intro{color:#fff0da;max-width:42rem;margin:.85rem auto 0}
+main{width:min(100% - 2rem,56rem);margin:-1.35rem auto 0;padding-bottom:2rem;position:relative}
+h2,p{margin:0 0 .85rem}h2{font:700 clamp(1.5rem,4.4vw,2.5rem)/1.14 Georgia,serif;color:var(--wine);overflow-wrap:anywhere;text-wrap:pretty}
+html[lang="ar"] .game-hero h1,html[lang="ar"] h2{font-family:Arial,system-ui,sans-serif}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(1rem,4vw,2rem);margin-top:1rem}
+main>.panel{margin-top:0;box-shadow:var(--shadow)}
+.panel .panel{background:#fff5e5}.panel button:last-child{margin-top:.4rem}.controls button:last-child,.options button:last-child{margin-top:0}
+.lobby{display:grid;gap:1.7rem;grid-template-columns:auto 1fr;align-items:center}
+.qr{display:grid;place-items:center;background:white;border:1px solid var(--line);border-radius:14px;padding:1rem;min-width:12rem;min-height:12rem}
+.room-code{direction:ltr;text-align:start;font:800 clamp(1.4rem,5vw,2.25rem)/1.2 ui-monospace,monospace;letter-spacing:.08em;color:var(--wine)}
+html[dir="rtl"] .room-code{text-align:right}
+label{display:block;font-weight:700;margin-bottom:.45rem}
+input,button{font:inherit;min-height:3rem;padding:.65rem 1.05rem}
+input{background:#fffdf8;color:var(--ink);border:1px solid #c09975;border-radius:.65rem;width:min(100%,23rem)}
+button{cursor:pointer;font-weight:750;background:linear-gradient(135deg,#a83232,#8d222b);color:#fffaf2;border:1px solid transparent;border-radius:999px;box-shadow:0 4px 0 #68171f}
+button:disabled{cursor:default;opacity:.65;box-shadow:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--wine2);outline-offset:3px}
+.controls{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.75rem,1fr));gap:.7rem;margin-top:1rem}
+.option{display:grid;align-content:center;gap:.15rem;min-height:5rem;padding:.7rem;text-align:center;background:#fff1db;border:1px solid #d8b389;border-radius:.85rem;color:var(--ink);overflow-wrap:anywhere;box-shadow:none}
+.option strong{font-size:1.32rem}.option small{color:var(--muted)}button.option:not(:disabled):hover{background:var(--cream2);border-color:var(--red)}
+.option.correct{border:2px solid var(--wine2);background:#f6e2c6;color:var(--wine)}
+.option.selected{border:2px solid var(--red);color:var(--wine)}
+.muted{color:var(--muted)}.status{font-weight:750;color:var(--wine2)}
+#message{color:var(--wine2);min-height:1.5em;margin-top:.75rem}
+ol{padding-inline-start:1.6rem;margin-bottom:0}li{padding:.25rem 0;overflow-wrap:anywhere}
+@media(max-width:540px){.lobby{grid-template-columns:1fr}.qr{justify-self:start}.brand img{width:96px;height:44px}}
 </style>
 <script src="/qrcode.min.js" defer></script>
 <script src="/white-lie-language.js" defer></script>
 <script src="/white-lie-client.js" defer></script>
 </head>
-<body><main>
-<header><a href="/">JALSA</a><span id="connection" role="status"></span><a id="language" href="?lang=ar" lang="ar">العربية</a></header>
-<h1 id="game-title">The White Lie</h1>
-<p class="intro" id="game-intro">Make up a believable word or number, sell your answer, and spot the truth. Score 3 points for each player you fool and 5 for finding the right answer.</p>
+<body>
+<header><a class="brand" href="/"><img src="/jalsa-logo.png" alt="JALSA"></a><span id="connection" role="status"></span><a id="language" href="?lang=ar" lang="ar">العربية</a></header>
+<div class="game-hero">
+  <h1 id="game-title">The White Lie</h1>
+  <p class="intro" id="game-intro">Make up a believable word or number, sell your answer, and spot the truth. Score 3 points for each player you fool and 5 for finding the right answer.</p>
+</div>
+<main>
 <section class="panel" id="game" aria-label="Game"></section>
 <p id="message" role="status"></p>
 </main></body>
