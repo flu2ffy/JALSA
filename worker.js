@@ -2,6 +2,8 @@ import { whiteLieAdminRequest, whiteLieRequest } from "./white-lie.js";
 import { createPartyCode, isPartyCodeGame, lookupPartyCode } from "./party-codes.js";
 import { outsiderAdmin, outsiderRequest } from "./outsider.js";
 import { installIslamQuestions } from "./zanko-islam.js";
+import { installNewZankoContent } from "./zanko-new-banks.js";
+import { countryMap } from "./zanko-country-map.js";
 import { priceDuelAdmin, priceDuelCatalog } from "./price-duel.js";
 
 const COOKIE_NAME = "jalsa_session";
@@ -17,6 +19,7 @@ const DUMMY_PASSWORD_HASH = "pbkdf2-sha256$100000$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAA
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (env.WHITE_LIE_PREVIEW === "1" && request.method === "GET" && url.pathname.startsWith("/api/zanko-map/")) return countryMap(url.pathname);
 
     if (!url.pathname.startsWith("/api/")) {
       const assetResponse = await env.ASSETS.fetch(request);
@@ -2796,6 +2799,7 @@ function validMedia(type, url) {
   const allowed = ["none", "image", "video", "audio"];
   if (!allowed.includes(type || "none")) return false;
   if (!url) return type === "none";
+  if (type === "image" && /^\/api\/zanko-map\/[a-z]{3}\.svg$/.test(url)) return true;
   if (isStoredMediaUrl(url)) return true;
   try { return new URL(url).protocol === "https:"; } catch { return false; }
 }
@@ -3074,6 +3078,7 @@ async function getGameContent(request, env) {
   if (!await getSessionUser(request, env)) return json({ error: "Please sign in to play." }, 401);
   await ensureZankoExtendedSchema(env);
   await installIslamQuestions(env);
+  await installNewZankoContent(env);
   const [cats, questions] = await Promise.all([
     env.DB.prepare("SELECT c.id, c.name_en, c.name_ar, c.image_url, c.icon, c.group_en, c.group_ar, c.sort_order FROM game_categories c LEFT JOIN game_category_groups g ON lower(trim(g.name_en))=lower(trim(c.group_en)) ORDER BY COALESCE(g.sort_order,9999), c.sort_order, c.name_en").all(),
     env.DB.prepare("SELECT * FROM game_questions ORDER BY created_at, id").all()
@@ -3084,6 +3089,7 @@ async function getAdminContent(request, env) {
   if (!await requireAdmin(request, env)) return json({ error: "Administrator access required." }, 403);
   await ensureZankoExtendedSchema(env);
   await installIslamQuestions(env);
+  await installNewZankoContent(env);
   const categoryGroups=await env.DB.prepare("SELECT group_en,group_ar FROM game_categories WHERE TRIM(COALESCE(group_en,''))<>'' GROUP BY lower(trim(group_en))").all();
   for(const group of categoryGroups.results||[]) await ensureCategoryGroupRecord(env,group.group_en,group.group_ar||group.group_en);
   const [cats, questions, groups] = await Promise.all([

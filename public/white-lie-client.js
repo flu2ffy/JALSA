@@ -364,6 +364,7 @@ function renderReveal() {
     const winners = players.filter(entry => entry.score === best).map(entry => entry.name);
     if (winners.length) game.append(element("h2", t(winners.length === 1 ? "{name} wins!" : "Tie: {names}",
       { name: winners[0], names: winners.join(", ") }), "panel"));
+    renderMatchRecap(players);
     if (state.host) {
       const controls = element("div", null, "controls host-controls");
       controls.append(button("Play again · same room", () => send("start")),
@@ -374,6 +375,36 @@ function renderReveal() {
   if (state.question) game.append(element("p", state.question, "muted question-recap"));
   renderOptions(true);
   if (!state.host) showPlayers([...players].sort((a, b) => b.score - a.score), true);
+}
+
+function renderMatchRecap(players) {
+  const ranked = players.filter(player => player.matchStats).sort((a, b) => b.score - a.score);
+  if (!ranked.length) return;
+  const section = element("section", null, "match-recap");
+  section.append(element("h2", t("Match recap")));
+  const grid = element("div", null, "match-grid");
+  const counters = [
+    ["correct", "Correct guesses", "◆"], ["peopleFooled", "Players you fooled", "✦"],
+    ["fooled", "Votes your bluffs earned", "●"], ["bluffsPicked", "Other players’ bluffs you picked", "↗"]
+  ];
+  for (const player of ranked) {
+    const card = element("article", null, "match-card" + (player.me ? " match-you" : ""));
+    const heading = element("div", null, "match-heading");
+    heading.append(element("h3", player.name + (player.me ? t(" (you)") : "")), element("strong", t("{score} pts", { score: player.score })));
+    card.append(heading);
+    const stats = element("dl", null, "match-stats");
+    for (const [key, label, mark] of counters) {
+      const entry = element("div", null, "match-stat");
+      const symbol = element("span", mark); symbol.setAttribute("aria-hidden", "true");
+      const number = new Intl.NumberFormat(language).format(player.matchStats[key]);
+      entry.append(element("dt", t(label)), element("dd", number), symbol);
+      stats.append(entry);
+    }
+    card.append(stats);
+    grid.append(card);
+  }
+  section.append(grid);
+  game.append(section);
 }
 
 function hostLeaderboard() {

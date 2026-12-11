@@ -59,6 +59,16 @@ ol{padding-inline-start:1.6rem;margin-bottom:0}li{padding:.25rem 0;overflow-wrap
 .host-ranking strong{white-space:nowrap}.round-gain{font-weight:800;color:#315c3c}
 .vote-breakdown{margin-block:1rem}.vote-breakdown-list{grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr))}
 .vote-breakdown-list li{display:grid;gap:.15rem}.vote-breakdown-list small{font-weight:700;color:var(--wine2)}
+.match-recap{margin:1.1rem 0;padding:clamp(.8rem,3vw,1.35rem);border-radius:1.1rem;color:#fff5df;background:linear-gradient(135deg,#52151e,#8e3430)}
+.match-recap h2{color:inherit;margin:0 0 .8rem}
+.match-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(19rem,100%),1fr));gap:.65rem}
+.match-card{padding:.7rem;border:1px solid #e2ba8b;border-radius:.85rem;background:#fff6e6;color:#541721}
+.match-card.match-you{outline:2px solid #f5bd75;outline-offset:-2px}
+.match-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;overflow-wrap:anywhere}
+.match-heading h3{margin:0;font-size:1.08rem}.match-heading strong{flex:none}
+.match-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.2rem,1fr));gap:.3rem;margin:.65rem 0 0;text-align:center}
+.match-stat{position:relative;display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:.18rem;background:#f4e2cb;padding:.32rem;border-radius:.5rem}
+.match-stat span{font-size:.72rem;color:#985337}.match-stat dt{font-size:.73rem;line-height:1.2}.match-stat dd{font-weight:800;font-size:1.28rem;margin:0}
 dialog{width:min(30rem,calc(100% - 2rem));padding:1.25rem;border:1px solid var(--line);border-radius:1rem;background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
 dialog::backdrop{background:#38231f80}
 dialog input,dialog select{width:100%;margin-bottom:.8rem}
@@ -73,8 +83,8 @@ body:not([data-phase="entry"]):not([data-phase="lobby"]) .intro{display:none}
 }
 </style>
 <script src="/qrcode.min.js" defer></script>
-<script src="/white-lie-language.js?v=scoreboard" defer></script>
-<script src="/white-lie-client.js?v=scoreboard" defer></script>
+<script src="/white-lie-language.js?v=recap" defer></script>
+<script src="/white-lie-client.js?v=recap" defer></script>
 </head>
 <body>
 <header><a class="brand" href="/"><img src="/jalsa-logo.png" alt="JALSA"></a><span id="connection" role="status"></span><a id="language" href="?lang=ar" lang="ar">العربية</a></header>

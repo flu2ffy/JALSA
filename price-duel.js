@@ -2,7 +2,25 @@ import { catalogDate, priceCatalog } from "./price-duel-seed.js";
 import { priceExpansion } from "./price-duel-expansion.js";
 
 const initialized = new WeakMap();
-const seeded = new Map([...priceCatalog, ...priceExpansion].map(item => [item.id, item]));
+const gameCards = priceExpansion.filter(item => item.category === "game").sort((left, right) => left.price - right.price || left.id.localeCompare(right.id));
+const retired = new Set(gameCards.slice(0, Math.floor(gameCards.length / 2)).map(item => item.id));
+const modelKey = title => title.normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+const usedModels = new Set();
+const usedPhotos = new Set();
+const seeded = new Map();
+for (const item of [...priceCatalog, ...priceExpansion]) {
+  if (retired.has(item.id)) continue;
+  const model = modelKey(item.title);
+  const photo = new URL(item.image);
+  const imageKey = photo.origin + photo.pathname;
+  if (usedModels.has(model) || usedPhotos.has(imageKey)) {
+    retired.add(item.id);
+    continue;
+  }
+  usedModels.add(model);
+  usedPhotos.add(imageKey);
+  seeded.set(item.id, item);
+}
 const categories = new Set(["watch","instrument","audio","camera","yacht","building","vehicle","tech","game","island","home","travel","tools","other"]);
 const kinds = new Set(["asking","construction","sold"]);
 
@@ -25,6 +43,7 @@ async function getCatalog(db) {
   const items=new Map([...seeded].map(([id,item])=>[id,{...item,revision:0}]));
   const rows=await db.prepare("SELECT id,revision,item_json,deleted FROM price_duel_overrides").all();
   for(const row of rows.results){
+    if(retired.has(row.id))continue;
     if(row.deleted)items.delete(row.id);
     else items.set(row.id,{...JSON.parse(row.item_json),revision:row.revision});
   }

@@ -2,6 +2,7 @@ import { additionalQuestions, originalPromptsAr } from "./white-lie-questions.js
 import { curatedQuestions, retainedQuestionIds } from "./white-lie-curated.js";
 import { extraWhiteLieQuestions } from "./white-lie-expansion.js";
 import { whiteLieQuestionDetails } from "./white-lie-details.js";
+import { refreshedWhiteLie } from "./white-lie-refresh.js";
 
 const roundsPerGame = 10;
 const revealDuration = 13000;
@@ -41,8 +42,18 @@ const originalQuestions = questions.map(([prompt, answer], index) => ({
 }));
 
 const previousDefaults = new Map([...originalQuestions, ...additionalQuestions].map(question => [question.id, question]));
-const bankVersion = 4;
+const stockBeforeRefresh = new Map([...previousDefaults, ...curatedQuestions.map(q => [q.id, q]), ...extraWhiteLieQuestions.map(q => [q.id, q])]);
+const bankVersion = 5;
 const bankJson = questions => JSON.stringify({ version: bankVersion, questions });
+
+function refreshStock(questions) {
+  return questions.map(question => {
+    const stock = stockBeforeRefresh.get(question.id);
+    const newer = refreshedWhiteLie[question.id];
+    if (!stock || !newer || ["prompt", "promptAr", "answer", "answerAr"].some(key => (stock[key] ?? "") !== (question[key] ?? ""))) return question;
+    return { id: question.id, ...newer, enabled: question.enabled !== false };
+  });
+}
 
 function withDetails(question) {
   return { ...whiteLieQuestionDetails(question), ...question };
@@ -155,12 +166,12 @@ async function loadQuestionBank(db) {
     if (!row) {
       const retained = [...previousDefaults.values()].filter(question => retainedQuestionIds.has(question.id));
       await db.prepare("INSERT OR IGNORE INTO white_lie_question_bank VALUES (1, 0, ?)")
-        .bind(bankJson(addExpansion([...retained, ...curatedQuestions].map(withDetails)))).run();
+        .bind(bankJson(refreshStock(addExpansion([...retained, ...curatedQuestions].map(withDetails))))).run();
       continue;
     }
     const saved = JSON.parse(row.questions);
     if (saved.version >= bankVersion) return { revision: row.revision, questions: saved.questions };
-    const migrated = updateQuestionBank(saved);
+    const migrated = refreshStock(saved.version === 4 ? saved.questions : updateQuestionBank(saved));
     const changed = await db.prepare("UPDATE white_lie_question_bank SET revision = revision + 1, questions = ? WHERE id = 1 AND revision = ?")
       .bind(bankJson(migrated), row.revision).run();
     if (changed.meta.changes) return { revision: row.revision + 1, questions: migrated };
@@ -354,6 +365,10 @@ async function respond(db, code, room, token, lang, extras = {}) {
     players: roomPlayers(room).map(entry => ({
       name: entry.name, score: entry.score, me: entry.id === token, away: Boolean(entry.away),
       points: scored ? (round.points[entry.id] || 0) : 0,
+      ...(room.phase === "finished" && room.matchStatsVersion === 1 && entry.matchStats && { matchStats: {
+        correct: entry.matchStats.correct, fooled: entry.matchStats.fooled, bluffsPicked: entry.matchStats.bluffsPicked,
+        peopleFooled: entry.fooledBy?.length || 0
+      } }),
       ...(host && {
         connected: present.has(entry.id) || Date.now() - (entry.joinedAt || 0) <= connectedWindow,
         waiting: roundPlayers(room).includes(entry) && (room.phase === "answering" ? !Object.hasOwn(round.answers, entry.id) :
@@ -452,8 +467,22 @@ function advanceIfReady(room) {
     const points = {};
     for (const { id } of roster) {
       const selected = round.options.find(option => option.id === round.votes[id]);
-      if (selected.id === round.correctId) points[id] = (points[id] || 0) + 5;
-      else for (const author of selected.authors) points[author] = (points[author] || 0) + 3;
+      const voter = roster.find(player => player.id === id);
+      if (selected.id === round.correctId) {
+        points[id] = (points[id] || 0) + 5;
+        if (voter.matchStats) voter.matchStats.correct++;
+      } else {
+        if (voter.matchStats) voter.matchStats.bluffsPicked++;
+        for (const author of selected.authors) {
+          points[author] = (points[author] || 0) + 3;
+          const player = roster.find(entry => entry.id === author);
+          if (player?.matchStats) {
+            player.matchStats.fooled++;
+            player.fooledBy ||= [];
+            if (!player.fooledBy.includes(id)) player.fooledBy.push(id);
+          }
+        }
+      }
     }
     round.points = points;
     roomPlayers(room).forEach(player => { player.score += points[player.id] || 0; });
@@ -510,7 +539,13 @@ function applyHostAction(room, action, body, questionBank) {
     room.deck = chosen.deck;
     room.reserve = chosen.reserve;
     room.roundNumber = 0;
-    roomPlayers(room).forEach(player => { player.score = 0; player.away = false; });
+    room.matchStatsVersion = 1;
+    roomPlayers(room).forEach(player => {
+      player.score = 0;
+      player.away = false;
+      player.matchStats = { correct: 0, fooled: 0, bluffsPicked: 0 };
+      player.fooledBy = [];
+    });
     startRound(room);
   } else if (action === "reopen") {
     room.players = roomPlayers(room);
