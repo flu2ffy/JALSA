@@ -38,12 +38,19 @@ async function install(db) {
     const matches = categories.results.filter(category =>
       (normalize(category.group_en) === "islam" || ["اسلام", "الاسلام"].includes((category.group_ar || "").replace(/[إأآ]/g, "ا").replace(/[\p{M}\s]/gu, ""))) &&
       [category.id, category.name_en, category.name_ar].some(name => bank.aliases.has(normalize(name))));
-    if (matches.length !== 1) continue;
-    const categoryId = matches[0].id;
+    if (matches.length > 1) continue;
+    const categoryId = matches[0]?.id || bank.key;
     const now = new Date().toISOString();
     // Each statement stays below D1's 100 bind parameters. The marker and all
     // inserts commit together so a reload cannot restore editor deletions.
     const insert = [];
+    if (!matches.length) {
+      const [nameEn,nameAr] = bank.key === "deen" ? ["Dein","الدين"] : ["Juz’ ‘Amma","جزء عمّ"];
+      insert.push(db.prepare(`
+        INSERT OR IGNORE INTO game_categories (id,name_en,name_ar,icon,group_en,group_ar,sort_order,created_at,updated_at)
+        VALUES (?,?,?,'📖','Islam','الإسلام',(SELECT COALESCE(MAX(sort_order),-1)+1 FROM game_categories),?,?)
+      `).bind(categoryId,nameEn,nameAr,now,now));
+    }
     for (let offset = 0; offset < bank.questions.length; offset += 12) {
       const slice = bank.questions.slice(offset, offset + 12);
       const tuples = slice.map(() => "(?,?,?,?,?,?,?)").join(",");
