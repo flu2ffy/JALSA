@@ -3225,9 +3225,15 @@ async function createCategory(request, env) {
 async function updateCategory(request, env, id) {
   if (!await requireAdmin(request, env)) return json({ error: "Administrator access required." }, 403);
   await ensureZankoExtendedSchema(env);
-  const body = await readBody(request), c = cleanCategory(body,id);
+  const previous = await env.DB.prepare("SELECT image_url,group_en,group_ar FROM game_categories WHERE id=? LIMIT 1").bind(id).first();
+  if (!previous) return json({ error: "Category not found." }, 404);
+  const body = await readBody(request);
+  const c = cleanCategory({
+    ...body,
+    group_en: body.group_en || previous.group_en,
+    group_ar: body.group_ar || previous.group_ar
+  },id);
   if (c.error) return json({ error: c.error },400);
-  const previous = await env.DB.prepare("SELECT image_url FROM game_categories WHERE id=? LIMIT 1").bind(id).first();
   await env.DB.prepare("UPDATE game_categories SET name_en=?,name_ar=?,image_url=?,icon=?,group_en=?,group_ar=?,updated_at=? WHERE id=?")
     .bind(c.name_en,c.name_ar,c.image_url || null,c.icon,c.group_en,c.group_ar,new Date().toISOString(),id).run();
   await ensureCategoryGroupRecord(env,c.group_en,c.group_ar);
