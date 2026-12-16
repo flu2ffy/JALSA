@@ -12,22 +12,60 @@ const banks = [
   { key:"guess-map", aliases:new Set(["guessthemap","guessmap","guessthecountry","خمنالخريطه","خمنالخريطة","خمنالدولة","تخمينالخريطة"]),
     nameEn:"Guess the Map", nameAr:"خمّن الخريطة", groupEn:"Geography", groupAr:"الجغرافيا", icon:"🌍", questions:mapQuestions },
   { key:"fortnite", aliases:new Set(["fortnite","فورتنايت","فورتنيت"]),
-    nameEn:"Fortnite", nameAr:"فورتنايت", groupEn:"Games", groupAr:"ألعاب", icon:"🎮", questions:fortniteQuestions, revision:3, replaceSeeded:true },
+    nameEn:"Fortnite", nameAr:"فورتنايت", groupEn:"Games", groupAr:"ألعاب", icon:"🎮", questions:fortniteQuestions, revision:4, replaceSeeded:true },
   { key:"prophet-stories", aliases:new Set(["storiesoftheprophets","قصصالانبياء"]),
-    nameEn:"Stories of the Prophets", nameAr:"قصص الأنبياء", groupEn:"Islam", groupAr:"الإسلام", icon:"📖", image:"/category-stories-of-the-prophets.jpg", questions:prophetStories },
+    nameEn:"Stories of the Prophets", nameAr:"قصص الأنبياء", groupEn:"Islam", groupAr:"الإسلام", icon:"📖", image:"/category-stories-of-the-prophets.jpg", questions:prophetStories, revision:2, replaceSeeded:true },
   { key:"guess-the-flag", aliases:new Set(["guesstheflag","guessflag","خمنالعلم"]),
-    nameEn:"Guess the Flag", nameAr:"خمّن العلم", groupEn:"World", groupAr:"العالم", icon:"🏳️", image:"/category-guess-the-flag.jpg", questions:guessFlags },
+    nameEn:"Guess the Flag", nameAr:"خمّن العلم", groupEn:"World", groupAr:"العالم", icon:"🏳️", image:"/category-guess-the-flag.jpg", questions:guessFlags, revision:2, replaceSeeded:true },
   { key:"fix-the-wrong", aliases:new Set(["fixthewrong","fixtheerror","صححالخطا"]),
-    nameEn:"Fix the Wrong", nameAr:"صحّح الخطأ", groupEn:"Other", groupAr:"أخرى", icon:"✏️", image:"/category-fix-the-wrong.jpg", questions:fixWrong },
+    nameEn:"Fix the Wrong", nameAr:"صحّح الخطأ", groupEn:"Other", groupAr:"أخرى", icon:"✏️", image:"/category-fix-the-wrong.jpg", questions:fixWrong, revision:2, replaceSeeded:true },
   { key:"emojis", aliases:new Set(["emojis","emoji","الرموزالتعبيرية"]),
-    nameEn:"Emojis", nameAr:"الرموز التعبيرية", groupEn:"Other", groupAr:"أخرى", icon:"🧩", questions:emojiQuestions },
+    nameEn:"Emojis", nameAr:"الرموز التعبيرية", groupEn:"Other", groupAr:"أخرى", icon:"🧩", questions:emojiQuestions, revision:2, replaceSeeded:true },
   { key:"who-am-i", aliases:new Set(["whoami","منانا"]),
-    nameEn:"Who Am I?", nameAr:"من أنا؟", groupEn:"Other", groupAr:"أخرى", icon:"👁️", questions:eyeQuestions, revision:2, replaceSeeded:true },
+    nameEn:"Who Am I?", nameAr:"من أنا؟", groupEn:"Other", groupAr:"أخرى", icon:"👁️", questions:eyeQuestions, revision:3, replaceSeeded:true },
   { key:"familiar-sound", aliases:new Set(["familiarsound","صوتمالوف"]),
-    nameEn:"Familiar Sound", nameAr:"صوت مألوف", groupEn:"Other", groupAr:"أخرى", icon:"🎧", questions:soundQuestions, revision:3, replaceSeeded:true },
+    nameEn:"Familiar Sound", nameAr:"صوت مألوف", groupEn:"Other", groupAr:"أخرى", icon:"🎧", questions:soundQuestions, revision:4, replaceSeeded:true },
   { key:"disney-expansion", categoryId:"disney", aliases:new Set(["disney","ديزني"]),
-    nameEn:"Disney", nameAr:"ديزني", groupEn:"Movies", groupAr:"أفلام", icon:"🏰", questions:disneyQuestions }
+    nameEn:"Disney", nameAr:"ديزني", groupEn:"Movies", groupAr:"أفلام", icon:"🏰", questions:disneyQuestions, revision:2, replaceSeeded:true }
 
+];
+
+const weakLegacyDisney = [
+  "What is the name of Mickey Mouse’s dog?",
+  "Which princess has a glass slipper?",
+  "What is the name of the snowman in Frozen?",
+  "In The Lion King, what is Simba’s father called?",
+  "Which Disney film features the song “A Whole New World”?",
+  "What is the name of Elsa's sister?",
+  "Which Disney movie features a talking snowman?",
+  "What kind of animal is Simba?",
+  "Which Disney character has very long magical hair?",
+  "What is the name of Woody's space-ranger friend?",
+  "Which movie features the song Let It Go?",
+  "What type of animal is Dumbo?",
+  "Who is Mickey Mouse's girlfriend?",
+  "What is the name of the princess who kisses a frog?",
+  "Which Disney movie features a magical family in Colombia?",
+  "What is the name of the cowboy in Toy Story?",
+  "Who is the villain in The Little Mermaid?",
+  "Which princess has a pet tiger named Rajah?",
+  "What is the name of the snow queen in Frozen?",
+  "Which Disney movie features a wooden puppet?",
+  "What is the name of the fish who forgets things in Finding Nemo?",
+  "What is the name of Peter Pan's fairy friend?",
+  "Which Disney princess lives with seven dwarfs?",
+  "What is the name of the monster in Monsters, Inc. who is blue?",
+  "Which movie features a family of superheroes?",
+  "What does Stitch call himself?",
+  "Which Disney movie features a character named Baymax?",
+  "Which Disney movie features a young boy named Hiro?",
+  "Which Disney princess was raised by a family of bears?",
+  "What is the name of the Sultan's daughter in Aladdin?",
+  "What kind of animal is Scar in The Lion King?",
+  "What is the name of the spider in Toy Story?",
+  "What is the name of Mother Gothel's magical flower?",
+  "What is the name of the main character in Brave?",
+  "What is the name of the main character in Turning Red?"
 ];
 
 export async function installNewZankoContent(env) {
@@ -112,6 +150,11 @@ async function installBank(db, bank, marker) {
     WHERE game_type='zanko' AND category_id=? AND id GLOB ?
       AND NOT EXISTS (SELECT 1 FROM jalsa_preview_updates WHERE id=?)
   `).bind(id,"zanko-"+bank.key+"-[0-9]*",marker));
+  if (bank.key === "disney-expansion") statements.push(db.prepare(`
+    DELETE FROM game_questions
+    WHERE game_type='zanko' AND category_id=? AND question_en IN (${weakLegacyDisney.map(() => "?").join(",")})
+      AND NOT EXISTS (SELECT 1 FROM jalsa_preview_updates WHERE id=?)
+  `).bind(id,...weakLegacyDisney,marker));
   const questionsPerStatement = 10;
   for (let offset = 0; offset < bank.questions.length; offset += questionsPerStatement) {
     const questions = bank.questions.slice(offset, offset + questionsPerStatement);
