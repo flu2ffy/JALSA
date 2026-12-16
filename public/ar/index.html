@@ -1546,10 +1546,15 @@ function v17RenderMedia(container,type,url){
  else return;
  el.addEventListener("error",()=>{if(attempt<2){attempt++;setTimeout(()=>{const retryUrl=new URL(source);retryUrl.searchParams.set("jalsa_retry",String(Date.now())+"_"+attempt);el.src=retryUrl.href},350*attempt)}else showError()});
  if(type==="audio"){
-  const limit=Number(new URL(source).hash.match(/^#t=0,([0-9.]+)$/)?.[1]);
-  if(limit>0)el.addEventListener("timeupdate",()=>{
-   if(el.currentTime>=limit){el.pause();el.currentTime=0}
-  });
+  const range=new URL(source).hash.match(/^#t=([0-9.]+),([0-9.]+)$/);
+  if(range){
+   const [,start,end]=range.map(Number);
+   el.addEventListener("loadedmetadata",()=>{if(el.currentTime<start)el.currentTime=start});
+   el.addEventListener("timeupdate",()=>{
+    if(el.currentTime>=end){el.pause();el.currentTime=start}
+    else if(el.currentTime<start)el.currentTime=start;
+   });
+  }
  }
  el.src=source;container.appendChild(el);container.hidden=false;
 }

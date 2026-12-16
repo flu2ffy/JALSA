@@ -20,11 +20,11 @@ const banks = [
   { key:"fix-the-wrong", aliases:new Set(["fixthewrong","fixtheerror","صححالخطا"]),
     nameEn:"Fix the Wrong", nameAr:"صحّح الخطأ", groupEn:"Other", groupAr:"أخرى", icon:"✏️", image:"/category-fix-the-wrong.jpg", questions:fixWrong, revision:2, replaceSeeded:true },
   { key:"emojis", aliases:new Set(["emojis","emoji","الرموزالتعبيرية"]),
-    nameEn:"Emojis", nameAr:"الرموز التعبيرية", groupEn:"Other", groupAr:"أخرى", icon:"🧩", questions:emojiQuestions, revision:2, replaceSeeded:true },
+    nameEn:"Emojis", nameAr:"الرموز التعبيرية", groupEn:"Other", groupAr:"أخرى", icon:"🧩", image:"/category-emojis.jpg", questions:emojiQuestions, revision:2, replaceSeeded:true },
   { key:"who-am-i", aliases:new Set(["whoami","منانا"]),
-    nameEn:"Who Am I?", nameAr:"من أنا؟", groupEn:"Other", groupAr:"أخرى", icon:"👁️", questions:eyeQuestions, revision:3, replaceSeeded:true },
+    nameEn:"Who Am I?", nameAr:"من أنا؟", groupEn:"Other", groupAr:"أخرى", icon:"👁️", image:"/category-who-am-i.jpg", questions:eyeQuestions, revision:4, replaceSeeded:true },
   { key:"familiar-sound", aliases:new Set(["familiarsound","صوتمالوف"]),
-    nameEn:"Familiar Sound", nameAr:"صوت مألوف", groupEn:"Other", groupAr:"أخرى", icon:"🎧", questions:soundQuestions, revision:4, replaceSeeded:true },
+    nameEn:"Familiar Sound", nameAr:"صوت مألوف", groupEn:"Other", groupAr:"أخرى", icon:"🎧", image:"/category-familiar-sound.jpg", questions:soundQuestions, revision:5, replaceSeeded:true },
   { key:"disney-expansion", categoryId:"disney", aliases:new Set(["disney","ديزني"]),
     nameEn:"Disney", nameAr:"ديزني", groupEn:"Movies", groupAr:"أفلام", icon:"🏰", questions:disneyQuestions, revision:2, replaceSeeded:true }
 
@@ -86,17 +86,21 @@ async function install(db) {
     await installBank(db, bank, marker);
   }
   const imageMarker = "zanko-content-category-art-1";
-  if (!installed.has(imageMarker)) await installCategoryArt(db, imageMarker);
+  const partyArt = new Set(["emojis","who-am-i","familiar-sound"]);
+  const partyImageMarker = "zanko-content-party-category-art-1";
+  if (!installed.has(imageMarker)) await installCategoryArt(db, imageMarker, banks.filter(bank => bank.image && !partyArt.has(bank.key)));
+  if (!installed.has(partyImageMarker)) await installCategoryArt(db, partyImageMarker, banks.filter(bank => bank.image && partyArt.has(bank.key)));
+
   const marker = "zanko-content-deen-review-1";
   if (!installed.has(marker)) await installDeenReview(db, marker);
   const verseMarker = "zanko-content-deen-verses-1";
   if (!installed.has(verseMarker)) await installDeenVerses(db, verseMarker);
 }
 
-async function installCategoryArt(db, marker) {
+async function installCategoryArt(db, marker, artBanks) {
   const { results: categories } = await db.prepare("SELECT id,name_en,name_ar FROM game_categories").all();
   const updates = [];
-  for (const bank of banks.filter(bank => bank.image)) {
+  for (const bank of artBanks) {
     const category = categories.find(category => category.id === bank.key)
       || categories.find(category => [category.id, category.name_en, category.name_ar]
         .some(value => bank.aliases.has(normalize(value))));
