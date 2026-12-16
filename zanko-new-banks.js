@@ -80,14 +80,22 @@ async function installBank(db, bank, marker) {
     WHERE game_type='zanko' AND category_id=? AND id GLOB 'zanko-fortnite-[0-9]*'
       AND NOT EXISTS (SELECT 1 FROM jalsa_preview_updates WHERE id=?)
   `).bind(id,marker));
-  statements.push(db.prepare(`
-    INSERT OR IGNORE INTO game_questions
-      (id,game_type,category_id,difficulty,question_en,question_ar,answer_en,answer_ar,media_type,media_url,answer_media_type,created_at,updated_at)
-    SELECT ? || (item.key + 1),'zanko',?,item.value ->> 0,item.value ->> 1,item.value ->> 2,item.value ->> 3,item.value ->> 4,
-           CASE WHEN item.value ->> 5 IS NULL THEN 'none' ELSE 'image' END,item.value ->> 5,'none',?,?
-      FROM json_each(?) AS item
-     WHERE NOT EXISTS (SELECT 1 FROM jalsa_preview_updates WHERE id=?)
-  `).bind(`zanko-${bank.key}-`,id,now,now,JSON.stringify(bank.questions),marker));
+  const questionsPerStatement = 12;
+  for (let offset = 0; offset < bank.questions.length; offset += questionsPerStatement) {
+    const questions = bank.questions.slice(offset, offset + questionsPerStatement);
+    const rows = questions.map(() => "(?,?,?,?,?,?,?)").join(",");
+    const values = questions.flatMap(([difficulty, questionEn, questionAr, answerEn, answerAr, mediaUrl], index) =>
+      [`zanko-${bank.key}-${offset + index + 1}`, difficulty, questionEn, questionAr, answerEn, answerAr, mediaUrl || null]);
+    statements.push(db.prepare(`
+      WITH incoming(id,difficulty,question_en,question_ar,answer_en,answer_ar,media_url) AS (VALUES ${rows})
+      INSERT OR IGNORE INTO game_questions
+        (id,game_type,category_id,difficulty,question_en,question_ar,answer_en,answer_ar,media_type,media_url,answer_media_type,created_at,updated_at)
+      SELECT id,'zanko',?,difficulty,question_en,question_ar,answer_en,answer_ar,
+             CASE WHEN media_url IS NULL THEN 'none' ELSE 'image' END,media_url,'none',?,?
+      FROM incoming
+      WHERE NOT EXISTS (SELECT 1 FROM jalsa_preview_updates WHERE id=?)
+    `).bind(...values,id,now,now,marker));
+  }
   statements.push(db.prepare("INSERT OR IGNORE INTO jalsa_preview_updates VALUES (?)").bind(marker));
   await db.batch(statements);
 }
@@ -100,11 +108,10 @@ async function installDeenReview(db, marker) {
     return ["islam-v2-deen-"+number,oldEn,oldAr,en,ar];
   });
   await db.batch([
-    db.prepare(`
-      UPDATE game_questions AS q SET question_en=edit.value ->> 3,question_ar=edit.value ->> 4,updated_at=?
-      FROM json_each(?) AS edit
-      WHERE q.id=edit.value ->> 0 AND q.question_en=edit.value ->> 1 AND q.question_ar=edit.value ->> 2
-    `).bind(new Date().toISOString(),JSON.stringify(edits)),
+    ...edits.map(([id, oldEn, oldAr, en, ar]) => db.prepare(`
+      UPDATE game_questions SET question_en=?,question_ar=?,updated_at=?
+      WHERE id=? AND question_en=? AND question_ar=?
+    `).bind(en,ar,new Date().toISOString(),id,oldEn,oldAr)),
     db.prepare("INSERT OR IGNORE INTO jalsa_preview_updates VALUES (?)").bind(marker)
   ]);
 }
