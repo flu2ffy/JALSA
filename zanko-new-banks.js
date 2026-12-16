@@ -12,7 +12,7 @@ const banks = [
   { key:"guess-map", aliases:new Set(["guessthemap","guessmap","guessthecountry","خمنالخريطه","خمنالخريطة","خمنالدولة","تخمينالخريطة"]),
     nameEn:"Guess the Map", nameAr:"خمّن الخريطة", groupEn:"Geography", groupAr:"الجغرافيا", icon:"🌍", questions:mapQuestions },
   { key:"fortnite", aliases:new Set(["fortnite","فورتنايت","فورتنيت"]),
-    nameEn:"Fortnite", nameAr:"فورتنايت", groupEn:"Games", groupAr:"ألعاب", icon:"🎮", questions:fortniteQuestions, revision:3 },
+    nameEn:"Fortnite", nameAr:"فورتنايت", groupEn:"Games", groupAr:"ألعاب", icon:"🎮", questions:fortniteQuestions, revision:3, replaceSeeded:true },
   { key:"prophet-stories", aliases:new Set(["storiesoftheprophets","قصصالانبياء"]),
     nameEn:"Stories of the Prophets", nameAr:"قصص الأنبياء", groupEn:"Islam", groupAr:"الإسلام", icon:"📖", image:"/category-stories-of-the-prophets.jpg", questions:prophetStories },
   { key:"guess-the-flag", aliases:new Set(["guesstheflag","guessflag","خمنالعلم"]),
@@ -24,8 +24,8 @@ const banks = [
   { key:"who-am-i", aliases:new Set(["whoami","منانا"]),
     nameEn:"Who Am I?", nameAr:"من أنا؟", groupEn:"Other", groupAr:"أخرى", icon:"👁️", questions:eyeQuestions },
   { key:"familiar-sound", aliases:new Set(["familiarsound","صوتمالوف"]),
-    nameEn:"Familiar Sound", nameAr:"صوت مألوف", groupEn:"Other", groupAr:"أخرى", icon:"🎧", questions:soundQuestions },
-  { key:"disney-expansion", aliases:new Set(["disney","ديزني"]),
+    nameEn:"Familiar Sound", nameAr:"صوت مألوف", groupEn:"Other", groupAr:"أخرى", icon:"🎧", questions:soundQuestions, revision:2, replaceSeeded:true },
+  { key:"disney-expansion", categoryId:"disney", aliases:new Set(["disney","ديزني"]),
     nameEn:"Disney", nameAr:"ديزني", groupEn:"Movies", groupAr:"أفلام", icon:"🏰", questions:disneyQuestions }
 
 ];
@@ -99,7 +99,7 @@ async function installBank(db, bank, marker) {
     [category.id,category.name_en,category.name_ar].some(value => bank.aliases.has(normalize(value))));
   const existing = matches.find(category => normalize(category.name_en) === normalize(bank.nameEn)) || matches[0];
   const group = await findGroup(db,bank.groupEn,bank.groupAr);
-  const id = existing?.id || bank.key;
+  const id = existing?.id || bank.categoryId || bank.key;
   const now = new Date().toISOString();
   const statements = [];
   if (!existing) statements.push(db.prepare(`
@@ -107,11 +107,11 @@ async function installBank(db, bank, marker) {
       (id,name_en,name_ar,icon,group_en,group_ar,sort_order,created_at,updated_at)
       VALUES (?,?,?,?,?,?,(SELECT COALESCE(MAX(sort_order),-1)+1 FROM game_categories),?,?)
   `).bind(id,bank.nameEn,bank.nameAr,bank.icon,group.name_en,group.name_ar || bank.groupAr,now,now));
-  if (bank.key === "fortnite") statements.push(db.prepare(`
+  if (bank.replaceSeeded) statements.push(db.prepare(`
     DELETE FROM game_questions
-    WHERE game_type='zanko' AND category_id=? AND id GLOB 'zanko-fortnite-[0-9]*'
+    WHERE game_type='zanko' AND category_id=? AND id GLOB ?
       AND NOT EXISTS (SELECT 1 FROM jalsa_preview_updates WHERE id=?)
-  `).bind(id,marker));
+  `).bind(id,"zanko-"+bank.key+"-[0-9]*",marker));
   const questionsPerStatement = 12;
   for (let offset = 0; offset < bank.questions.length; offset += questionsPerStatement) {
     const questions = bank.questions.slice(offset, offset + questionsPerStatement);
