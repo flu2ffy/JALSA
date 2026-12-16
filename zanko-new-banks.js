@@ -13,11 +13,11 @@ const banks = [
   { key:"fortnite", aliases:new Set(["fortnite","فورتنايت","فورتنيت"]),
     nameEn:"Fortnite", nameAr:"فورتنايت", groupEn:"Games", groupAr:"ألعاب", icon:"🎮", questions:fortniteQuestions, revision:2 },
   { key:"prophet-stories", aliases:new Set(["storiesoftheprophets","قصصالانبياء"]),
-    nameEn:"Stories of the Prophets", nameAr:"قصص الأنبياء", groupEn:"Islam", groupAr:"الإسلام", icon:"📖", questions:prophetStories },
+    nameEn:"Stories of the Prophets", nameAr:"قصص الأنبياء", groupEn:"Islam", groupAr:"الإسلام", icon:"📖", image:"/category-stories-of-the-prophets.jpg", questions:prophetStories },
   { key:"guess-the-flag", aliases:new Set(["guesstheflag","guessflag","خمنالعلم"]),
-    nameEn:"Guess the Flag", nameAr:"خمّن العلم", groupEn:"World", groupAr:"العالم", icon:"🏳️", questions:guessFlags },
+    nameEn:"Guess the Flag", nameAr:"خمّن العلم", groupEn:"World", groupAr:"العالم", icon:"🏳️", image:"/category-guess-the-flag.jpg", questions:guessFlags },
   { key:"fix-the-wrong", aliases:new Set(["fixthewrong","fixtheerror","صححالخطا"]),
-    nameEn:"Fix the Wrong", nameAr:"صحّح الخطأ", groupEn:"Other", groupAr:"أخرى", icon:"✏️", questions:fixWrong }
+    nameEn:"Fix the Wrong", nameAr:"صحّح الخطأ", groupEn:"Other", groupAr:"أخرى", icon:"✏️", image:"/category-fix-the-wrong.jpg", questions:fixWrong }
 ];
 
 export async function installNewZankoContent(env) {
@@ -37,10 +37,29 @@ async function install(db) {
     if (installed.has(marker)) continue;
     await installBank(db, bank, marker);
   }
+  const imageMarker = "zanko-content-category-art-1";
+  if (!installed.has(imageMarker)) await installCategoryArt(db, imageMarker);
   const marker = "zanko-content-deen-review-1";
   if (!installed.has(marker)) await installDeenReview(db, marker);
   const verseMarker = "zanko-content-deen-verses-1";
   if (!installed.has(verseMarker)) await installDeenVerses(db, verseMarker);
+}
+
+async function installCategoryArt(db, marker) {
+  const { results: categories } = await db.prepare("SELECT id,name_en,name_ar FROM game_categories").all();
+  const updates = [];
+  for (const bank of banks.filter(bank => bank.image)) {
+    const category = categories.find(category => category.id === bank.key)
+      || categories.find(category => [category.id, category.name_en, category.name_ar]
+        .some(value => bank.aliases.has(normalize(value))));
+    if (!category) continue;
+    updates.push(db.prepare(`
+      UPDATE game_categories SET image_url=?,updated_at=?
+      WHERE id=? AND trim(COALESCE(image_url,''))=''
+        AND NOT EXISTS (SELECT 1 FROM jalsa_preview_updates WHERE id=?)
+    `).bind(bank.image,new Date().toISOString(),category.id,marker));
+  }
+  await db.batch([...updates, db.prepare("INSERT OR IGNORE INTO jalsa_preview_updates VALUES (?)").bind(marker)]);
 }
 
 async function findGroup(db, nameEn, nameAr) {
