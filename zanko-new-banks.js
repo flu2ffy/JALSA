@@ -22,9 +22,9 @@ const banks = [
   { key:"emojis", aliases:new Set(["emojis","emoji","الرموزالتعبيرية"]),
     nameEn:"Emojis", nameAr:"الرموز التعبيرية", groupEn:"Other", groupAr:"أخرى", icon:"🧩", questions:emojiQuestions },
   { key:"who-am-i", aliases:new Set(["whoami","منانا"]),
-    nameEn:"Who Am I?", nameAr:"من أنا؟", groupEn:"Other", groupAr:"أخرى", icon:"👁️", questions:eyeQuestions },
+    nameEn:"Who Am I?", nameAr:"من أنا؟", groupEn:"Other", groupAr:"أخرى", icon:"👁️", questions:eyeQuestions, revision:2, replaceSeeded:true },
   { key:"familiar-sound", aliases:new Set(["familiarsound","صوتمالوف"]),
-    nameEn:"Familiar Sound", nameAr:"صوت مألوف", groupEn:"Other", groupAr:"أخرى", icon:"🎧", questions:soundQuestions, revision:2, replaceSeeded:true },
+    nameEn:"Familiar Sound", nameAr:"صوت مألوف", groupEn:"Other", groupAr:"أخرى", icon:"🎧", questions:soundQuestions, revision:3, replaceSeeded:true },
   { key:"disney-expansion", categoryId:"disney", aliases:new Set(["disney","ديزني"]),
     nameEn:"Disney", nameAr:"ديزني", groupEn:"Movies", groupAr:"أفلام", icon:"🏰", questions:disneyQuestions }
 
@@ -112,18 +112,18 @@ async function installBank(db, bank, marker) {
     WHERE game_type='zanko' AND category_id=? AND id GLOB ?
       AND NOT EXISTS (SELECT 1 FROM jalsa_preview_updates WHERE id=?)
   `).bind(id,"zanko-"+bank.key+"-[0-9]*",marker));
-  const questionsPerStatement = 12;
+  const questionsPerStatement = 10;
   for (let offset = 0; offset < bank.questions.length; offset += questionsPerStatement) {
     const questions = bank.questions.slice(offset, offset + questionsPerStatement);
-    const rows = questions.map(() => "(?,?,?,?,?,?,?,?)").join(",");
-    const values = questions.flatMap(([difficulty, questionEn, questionAr, answerEn, answerAr, mediaUrl, mediaType], index) =>
-      [`zanko-${bank.key}-${offset + index + 1}`, difficulty, questionEn, questionAr, answerEn, answerAr, mediaUrl || null, mediaType || (mediaUrl ? "image" : "none")]);
+    const rows = questions.map(() => "(?,?,?,?,?,?,?,?,?)").join(",");
+    const values = questions.flatMap(([difficulty, questionEn, questionAr, answerEn, answerAr, mediaUrl, mediaType, answerMediaUrl], index) =>
+      [`zanko-${bank.key}-${offset + index + 1}`, difficulty, questionEn, questionAr, answerEn, answerAr, mediaUrl || null, mediaType || (mediaUrl ? "image" : "none"), answerMediaUrl || null]);
     statements.push(db.prepare(`
-      WITH incoming(id,difficulty,question_en,question_ar,answer_en,answer_ar,media_url,media_type) AS (VALUES ${rows})
+      WITH incoming(id,difficulty,question_en,question_ar,answer_en,answer_ar,media_url,media_type,answer_media_url) AS (VALUES ${rows})
       INSERT OR IGNORE INTO game_questions
-        (id,game_type,category_id,difficulty,question_en,question_ar,answer_en,answer_ar,media_type,media_url,answer_media_type,created_at,updated_at)
+        (id,game_type,category_id,difficulty,question_en,question_ar,answer_en,answer_ar,media_type,media_url,answer_media_type,answer_media_url,created_at,updated_at)
       SELECT id,'zanko',?,difficulty,question_en,question_ar,answer_en,answer_ar,
-             media_type,media_url,'none',?,?
+             media_type,media_url,CASE WHEN answer_media_url IS NULL THEN 'none' ELSE 'image' END,answer_media_url,?,?
       FROM incoming
       WHERE NOT EXISTS (SELECT 1 FROM jalsa_preview_updates WHERE id=?)
     `).bind(...values,id,now,now,marker));
