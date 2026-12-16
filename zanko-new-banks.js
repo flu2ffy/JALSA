@@ -1,3 +1,4 @@
+import { deenVerseEdits } from "./zanko-deen-verses.js";
 import { deenQuestions } from "./zanko-islam-questions.js";
 import { revisedEasyDeen } from "./zanko-deen-review.js";
 import { fortniteQuestions } from "./zanko-fortnite-questions.js";
@@ -38,6 +39,8 @@ async function install(db) {
   }
   const marker = "zanko-content-deen-review-1";
   if (!installed.has(marker)) await installDeenReview(db, marker);
+  const verseMarker = "zanko-content-deen-verses-1";
+  if (!installed.has(verseMarker)) await installDeenVerses(db, verseMarker);
 }
 
 async function findGroup(db, nameEn, nameAr) {
@@ -114,4 +117,28 @@ async function installDeenReview(db, marker) {
     `).bind(en,ar,new Date().toISOString(),id,oldEn,oldAr)),
     db.prepare("INSERT OR IGNORE INTO jalsa_preview_updates VALUES (?)").bind(marker)
   ]);
+}
+
+async function installDeenVerses(db, marker) {
+  const seeded = await db.prepare("SELECT id FROM jalsa_preview_updates WHERE id='islam-questions-v2-deen'").first();
+  if (!seeded) return;
+  const statements = [];
+  const now = new Date().toISOString();
+  for (let offset = 0; offset < deenVerseEdits.length; offset += 12) {
+    const edits = deenVerseEdits.slice(offset, offset + 12);
+    const tuples = edits.map(() => "(?,?,?,?,?,?,?)").join(",");
+    const values = edits.flatMap(([number, original, revised, en, ar, answerEn, answerAr]) =>
+      ["islam-v2-deen-" + number, original, revised, en, ar, answerEn, answerAr]);
+    statements.push(db.prepare(`
+      WITH edits(id,original,revised,question_en,question_ar,answer_en,answer_ar) AS (VALUES ${tuples})
+      UPDATE game_questions AS q SET question_en=edits.question_en, question_ar=edits.question_ar,
+        answer_en=CASE WHEN q.id='islam-v2-deen-175' THEN edits.answer_en ELSE q.answer_en END,
+        answer_ar=CASE WHEN q.id='islam-v2-deen-175' THEN edits.answer_ar ELSE q.answer_ar END,
+        updated_at=?
+      FROM edits
+      WHERE q.id=edits.id AND q.question_ar IN (edits.original,edits.revised)
+    `).bind(...values,now));
+  }
+  statements.push(db.prepare("INSERT OR IGNORE INTO jalsa_preview_updates VALUES (?)").bind(marker));
+  await db.batch(statements);
 }

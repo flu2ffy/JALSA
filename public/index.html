@@ -788,6 +788,7 @@ html[lang="en"] .white-lie-language-en,html[lang="ar"] .white-lie-language-ar{di
 .game-card:nth-child(6) h3,.game-card:nth-child(6) p{color:#fff8ec!important;text-shadow:0 2px 7px rgba(0,0,0,.72)}
 .game-cards .game-icon{display:none!important}
 .game-cards .soon-card .game-icon{display:grid!important}
+#questionPrompt{white-space:pre-line;overflow-wrap:anywhere}
 </style>
   <link rel="stylesheet" href="/cookie-consent.css">
   <script src="/cookie-consent.js" defer></script>
@@ -1710,7 +1711,14 @@ function v17SyncLanguage(){
 function v17ShowStatus(id,message,error){const el=document.getElementById(id);if(!el)return;el.textContent=message;el.hidden=false;el.classList.toggle("error",!!error)}
 let v17ActiveGameId="";
 function v17GetSavedFreeGame(gameId){try{const saved=JSON.parse(localStorage.getItem("jalsa_free_game_session_v1")||"null");return saved&&saved.gameId===gameId&&saved.userId===currentUser?.id&&saved.sessionId? saved:null}catch{return null}}
-async function v17Request(path,method,body){const options={method:method||"GET",credentials:"same-origin",headers:{"Accept":"application/json"}};if(body!==undefined){options.headers["Content-Type"]="application/json";options.body=JSON.stringify(body)}const saved=v17ActiveGameId?v17GetSavedFreeGame(v17ActiveGameId):null;if(saved)options.headers["X-JALSA-Free-Game-Session"]=saved.sessionId;const response=await fetch("/api"+path,options);let data={};try{data=await response.json()}catch{}if(!response.ok){const error=new Error(data.error||v17T("failed"));error.code=data.code||"";error.status=response.status;throw error}return data}
+async function v17Request(path,method,body){const options={method:method||"GET",credentials:"same-origin",headers:{"Accept":"application/json"}};if(body!==undefined){options.headers["Content-Type"]="application/json";options.body=JSON.stringify(body)}const saved=v17ActiveGameId?v17GetSavedFreeGame(v17ActiveGameId):null;if(saved)options.headers["X-JALSA-Free-Game-Session"]=saved.sessionId;let response;
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   response=await fetch("/api"+path,options);
+   if(options.method!=="GET"||![502,503,504].includes(response.status)||attempt===1)break;
+  }catch(error){if(options.method!=="GET"||attempt===1)throw error}
+ }
+ let data={};try{data=await response.json()}catch{}if(!response.ok){const error=new Error(data.error||v17T("failed"));error.code=data.code||"";error.status=response.status;throw error}return data}
 async function openSubscriptionModal(prefetchedStatus){
  closeAccountDrawer();
  const modal=document.getElementById("subscriptionModal");
@@ -1903,7 +1911,37 @@ function v17SetAdminStatus(message,error){v17ShowStatus("adminPageStatus",messag
 async function openAdmin(){if(!currentUser||!currentUser.isAdmin)return;document.getElementById("adminPage").hidden=false;document.getElementById("adminSignedInAs").textContent=currentUser.email||"";v17SyncLanguage();switchAdminTab("users");try{const data=await v17EnsureSeeded();v17Content.categories=data.categories||[];v17Content.questions=data.questions||[];v17Content.priceItems=v17Content.questions.filter(q=>q.game_type==="price"&&q.media_url&&q.media_type!=="none").map(q=>[q.product_name_en,"",Number(q.price_value||0),q.media_type,q.media_url,q.product_name_ar]);if(v17Content.categories.length)CATEGORIES=v17Content.categories.map(c=>({id:c.id,name:c.name_en,ar:c.name_ar,image:c.image_url||"",group_en:c.group_en||"Other",group_ar:c.group_ar||"أخرى"}));v17ContentLoaded=true;await renderAdminUsers()}catch(error){v17SetAdminStatus(error.message,true)}}
 function closeAdmin(){document.getElementById("adminPage").hidden=true;const old=document.getElementById("adminOverlay");if(old)old.classList.remove("open")}
 function toggleGameEditorGroup(forceOpen){const panel=document.getElementById("gameEditorTabs"),content=document.getElementById("gameEditorContent"),button=document.getElementById("gameEditorToggle");if(!panel||!content||!button)return;const open=typeof forceOpen==="boolean"?forceOpen:panel.hidden;panel.hidden=!open;content.hidden=!open;button.setAttribute("aria-expanded",String(open));button.classList.toggle("expanded",open)}
-function switchAdminTab(name){document.querySelectorAll(".v17-admin-tab").forEach(el=>el.hidden=el.id!=="adminTab"+name.charAt(0).toUpperCase()+name.slice(1));const gameEditorTab=["zanko","price","imposter","kharj","whiteLie","outsider","games"].includes(name);toggleGameEditorGroup(gameEditorTab);document.querySelectorAll(".v17-admin-tabs button[data-admin-tab],.v17-admin-game-tabs button[data-admin-tab]").forEach(el=>el.classList.toggle("active",el.getAttribute("data-admin-tab")===name));document.getElementById("gameEditorToggle")?.classList.toggle("active",gameEditorTab);if(name==="users")renderAdminUsers();if(name==="feedback")renderAdminFeedback();if(name==="faqQuestions")renderAdminFaqQuestions();if(name==="zanko"){v17LoadAdminContent().then(renderZankoAdmin).catch(e=>v17SetAdminStatus(e.message,true))}if(name==="imposter")loadImposterWords().catch(e=>v17SetAdminStatus(e.message,true));if(name==="kharj")loadKharjWords().catch(e=>v17SetAdminStatus(e.message,true));if(name==="games")loadAdminGameAvailability().catch(e=>v17SetAdminStatus(e.message,true));if(name==="subscriptions")loadAdminSubscriptionSettings().catch(e=>v17SetAdminStatus(e.message,true))}
+function switchAdminTab(name){document.querySelectorAll(".v17-admin-tab").forEach(el=>el.hidden=el.id!=="adminTab"+name.charAt(0).toUpperCase()+name.slice(1));const gameEditorTab=["zanko","price","imposter","kharj","whiteLie","outsider","games"].includes(name);toggleGameEditorGroup(gameEditorTab);document.querySelectorAll(".v17-admin-tabs button[data-admin-tab],.v17-admin-game-tabs button[data-admin-tab]").forEach(el=>el.classList.toggle("active",el.getAttribute("data-admin-tab")===name));document.getElementById("gameEditorToggle")?.classList.toggle("active",gameEditorTab);if(name==="users")renderAdminUsers();if(name==="feedback")renderAdminFeedback();if(name==="faqQuestions")renderAdminFaqQuestions();if(name==="zanko"){void openZankoAdminContent()}if(name==="imposter")loadImposterWords().catch(e=>v17SetAdminStatus(e.message,true));if(name==="kharj")loadKharjWords().catch(e=>v17SetAdminStatus(e.message,true));if(name==="games")loadAdminGameAvailability().catch(e=>v17SetAdminStatus(e.message,true));if(name==="subscriptions")loadAdminSubscriptionSettings().catch(e=>v17SetAdminStatus(e.message,true))}
+let zankoAdminOpening=null;
+async function v17LoadCategoryAdmin(){
+ const data=await v17Request("/admin/content?view=categories","GET");
+ v17Content.categories=data.categories||[];
+ v17Content.groups=data.groups||[];
+}
+async function v17LoadZankoQuestionAdmin(){
+ const data=await v17Request("/admin/content?view=zanko-questions","GET");
+ v17Content.questions=[...v17Content.questions.filter(q=>q.game_type!=="zanko"),...(data.questions||[])];
+}
+function showZankoAdminLoadError(){
+ const status=document.getElementById("adminPageStatus");
+ v17SetAdminStatus(isArabic?"تعذّر تحميل بعض بيانات زانكو.":"Some Zanko data could not load.",true);
+ const retry=document.createElement("button");
+ retry.type="button";retry.className="v17-small-button";
+ retry.textContent=isArabic?"إعادة المحاولة":"Try again";
+ retry.addEventListener("click",()=>void openZankoAdminContent());
+ status.append(" ",retry);
+}
+function openZankoAdminContent(){
+ if(zankoAdminOpening)return zankoAdminOpening;
+ v17SetAdminStatus("",false);
+ const categories=v17LoadCategoryAdmin().then(()=>renderZankoAdmin(false));
+ const questions=v17LoadZankoQuestionAdmin();
+ zankoAdminOpening=Promise.allSettled([categories,questions]).then(results=>{
+  if(results[1].status==="fulfilled")renderZankoQuestions();
+  if(results.some(result=>result.status==="rejected")&&!document.getElementById("adminTabZanko").hidden)showZankoAdminLoadError();
+ }).finally(()=>{zankoAdminOpening=null});
+ return zankoAdminOpening;
+}
 async function v17LoadAdminContent(){const data=await v17Request("/admin/content","GET");v17Content.categories=data.categories||[];v17Content.questions=data.questions||[];v17Content.groups=data.groups||[];v17Content.priceItems=v17Content.questions.filter(q=>q.game_type==="price"&&q.media_url&&q.media_type!=="none").map(q=>[q.product_name_en,"",Number(q.price_value||0),q.media_type,q.media_url,q.product_name_ar]);v17ContentLoaded=true;if(v17Content.categories.length)CATEGORIES=v17Content.categories.map(c=>({id:c.id,name:c.name_en,ar:c.name_ar,image:c.image_url||"",group_en:c.group_en||"Other",group_ar:c.group_ar||"أخرى"}));return data}
 let v17UsersCache=[],v17EditingUser=null;
 function v17SetAdminUserAvatar(src){
@@ -2207,7 +2245,7 @@ async function v17EditCategoryGroup(id){
  if(!nameEn.trim()||!nameAr.trim()){alert(isArabic?"أدخل اسم المجموعة باللغتين.":"Enter the group name in both languages.");return}
  try{
   await v17Request("/admin/category-groups/"+encodeURIComponent(id),"PATCH",{name_en:nameEn.trim(),name_ar:nameAr.trim()});
-  await v17LoadAdminContent();await renderZankoAdmin();
+  await v17LoadCategoryAdmin();await renderZankoAdmin(false);
   v17SetAdminStatus(isArabic?"تم تعديل المجموعة وتحديث الفئات المرتبطة بها.":"Group updated. Assigned categories were updated too.",false);
  }catch(error){v17SetAdminStatus(error.message,true)}
 }
@@ -2221,11 +2259,11 @@ async function v17DeleteCategoryGroup(id){
  if(!confirm((isArabic?"حذف المجموعة؟ ":"Delete this group? ")+group.name_en+" / "+group.name_ar))return;
  try{
   await v17Request("/admin/category-groups/"+encodeURIComponent(id),"DELETE");
-  await v17LoadAdminContent();await renderZankoAdmin();
+  await v17LoadCategoryAdmin();await renderZankoAdmin(false);
   v17SetAdminStatus(isArabic?"تم حذف المجموعة.":"Group deleted.",false);
  }catch(error){v17SetAdminStatus(error.message,true)}
 }
-async function renderZankoAdmin(){
+async function renderZankoAdmin(renderQuestions=true){
  v17RenderCategories();
  const select=document.getElementById("zankoQuestionCategory"),categoryGroups=new Map();
  v17Content.categories.forEach(c=>{const en=c.group_en||"Other",ar=c.group_ar||"أخرى",key=en.toLowerCase();if(!categoryGroups.has(key))categoryGroups.set(key,{en,ar,categories:[]});categoryGroups.get(key).categories.push(c)});
@@ -2268,7 +2306,7 @@ async function v17MoveCategory(id,direction){
  const categoryIds=siblings.map(item=>item.id);[categoryIds[from],categoryIds[to]]=[categoryIds[to],categoryIds[from]];
  try{
   await v17Request("/admin/category-order","PATCH",{group_en:groupEn,category_ids:categoryIds});
-  await v17LoadAdminContent();await renderZankoAdmin();
+  await v17LoadCategoryAdmin();await renderZankoAdmin(false);
   v17SetAdminStatus(isArabic?"تم تحديث ترتيب الفئات.":"Category order updated.",false);
  }catch(error){v17SetAdminStatus(error.message,true)}
 }
@@ -2278,7 +2316,7 @@ async function v17MoveCategoryGroup(id,direction){
  const groupIds=groups.map(item=>item.id);[groupIds[from],groupIds[to]]=[groupIds[to],groupIds[from]];
  try{
   await v17Request("/admin/category-group-order","PATCH",{group_ids:groupIds});
-  await v17LoadAdminContent();await renderZankoAdmin();
+  await v17LoadCategoryAdmin();await renderZankoAdmin(false);
   v17SetAdminStatus(isArabic?"تم تحديث ترتيب المجموعات.":"Group order updated.",false);
  }catch(error){v17SetAdminStatus(error.message,true)}
 }
@@ -2293,9 +2331,11 @@ function v17RenderCategories(){
   return "<div class='v17-mini-row'><div><strong>"+escapeHtml(c.name_en)+" / "+escapeHtml(c.name_ar)+"</strong><div class='v17-muted'>"+escapeHtml(groupEn)+" / "+escapeHtml(c.group_ar||"أخرى")+"</div></div><span class='v17-table-actions'>"+
    "<button type='button' class='v17-small-button v17-order-button' data-move-category='-1' data-category-id='"+escapeHtml(c.id)+"' "+(index===0?"disabled ":"")+"title='"+upLabel+"' aria-label='"+upLabel+"'>↑</button>"+
    "<button type='button' class='v17-small-button v17-order-button' data-move-category='1' data-category-id='"+escapeHtml(c.id)+"' "+(index===siblings.length-1?"disabled ":"")+"title='"+downLabel+"' aria-label='"+downLabel+"'>↓</button>"+
-   "<button type='button' class='v17-small-button' onclick=\\\"v17EditCategory('"+c.id+"')\\\">"+v17T("edit")+"</button><button type='button' class='v17-small-button danger' onclick=\\\"v17DeleteCategory('"+c.id+"')\\\">"+v17T("delete")+"</button></span></div>";
+   "<button type='button' class='v17-small-button' data-edit-category='"+escapeHtml(c.id)+"'>"+v17T("edit")+"</button><button type='button' class='v17-small-button danger' data-delete-category='"+escapeHtml(c.id)+"'>"+v17T("delete")+"</button></span></div>";
  }).join("");
  holder.querySelectorAll("[data-move-category]").forEach(button=>button.addEventListener("click",()=>v17MoveCategory(button.dataset.categoryId,Number(button.dataset.moveCategory))));
+ holder.querySelectorAll("[data-edit-category]").forEach(button=>button.addEventListener("click",()=>v17EditCategory(button.dataset.editCategory)));
+ holder.querySelectorAll("[data-delete-category]").forEach(button=>button.addEventListener("click",()=>v17DeleteCategory(button.dataset.deleteCategory)));
 }
 async function saveCategoryGroup(event){
  event.preventDefault();
@@ -2305,8 +2345,7 @@ async function saveCategoryGroup(event){
  if(button)button.disabled=true;
  try{
   const result=await v17Request("/admin/category-groups","POST",{name_en:nameEn,name_ar:nameAr});
-  await v17LoadAdminContent();
-  await renderZankoAdmin();
+  await v17LoadCategoryAdmin();await renderZankoAdmin(false);
   document.getElementById("categoryGroupEn").value=result.group.name_en;
   document.getElementById("categoryGroupAr").value=result.group.name_ar;
   document.getElementById("categoryGroupForm").reset();
@@ -2325,7 +2364,7 @@ async function saveCategory(event){
    image_url:imageUrl,icon:document.getElementById("categoryIcon").value
   });
   resetCategoryForm();
-  await v17LoadAdminContent();await renderZankoAdmin();v17SetAdminStatus(v17T("categorySaved"),false);
+  await v17LoadCategoryAdmin();await renderZankoAdmin();v17SetAdminStatus(v17T("categorySaved"),false);
  }catch(error){v17SetAdminStatus(error.message,true)}
 }
 
@@ -2353,17 +2392,18 @@ async function v17EditCategory(id){
  document.getElementById("categoryNameEn").focus();
 }
 
-async function v17DeleteCategory(id){if(!confirm(v17T("confirmDelete")))return;try{await v17Request("/admin/categories/"+encodeURIComponent(id),"DELETE");await v17LoadAdminContent();renderZankoAdmin()}catch(error){v17SetAdminStatus(error.message,true)}}
+async function v17DeleteCategory(id){if(!confirm(v17T("confirmDelete")))return;try{await v17Request("/admin/categories/"+encodeURIComponent(id),"DELETE");await v17LoadCategoryAdmin();await renderZankoAdmin(false)}catch(error){v17SetAdminStatus(error.message,true)}}
 function renderZankoQuestions(){
  const holder=document.getElementById("zankoQuestionList"),term=(document.getElementById("zankoQuestionSearch").value||"").toLowerCase();
+ const categoryById=new Map(v17Content.categories.map(category=>[category.id,category]));
  const rows=v17Content.questions.filter(q=>{
   if(q.game_type!=="zanko")return false;
-  const cat=v17Content.categories.find(c=>c.id===q.category_id);
+  const cat=categoryById.get(q.category_id);
   return [q.question_en,q.question_ar,q.answer_en,q.answer_ar,cat?.name_en,cat?.name_ar,cat?.group_en,cat?.group_ar].join(" ").toLowerCase().includes(term);
  });
  if(!rows.length){holder.textContent=v17T("noQuestions");return}
- let html="<table class='v17-table'><thead><tr><th>"+v17T("category")+"</th><th>"+v17T("difficulty")+"</th><th>"+v17T("questionEnglish")+"</th><th>"+v17T("mediaType")+"</th><th>"+v17T("actions")+"</th></tr></thead><tbody>";
- rows.forEach(q=>{const cat=v17Content.categories.find(c=>c.id===q.category_id),media=[q.media_type||"none",q.answer_media_type&&q.answer_media_type!=="none"?"answer: "+q.answer_media_type:""].filter(Boolean).join(" / ");html+="<tr><td>"+escapeHtml(cat?cat.name_en:q.category_id)+"</td><td>"+escapeHtml(q.difficulty)+"</td><td>"+escapeHtml(q.question_en)+"</td><td>"+escapeHtml(media)+"</td><td><div class='v17-table-actions'><button class='v17-small-button' onclick=\"v17EditQuestion('"+q.id+"')\">"+v17T("edit")+"</button><button class='v17-small-button danger' onclick=\"v17DeleteQuestion('"+q.id+"')\">"+v17T("delete")+"</button></div></td></tr>"});
+ let html="<table class='v17-table'><thead><tr><th>"+v17T("category")+"</th><th>"+v17T("difficulty")+"</th><th>"+v17T(isArabic?"questionArabic":"questionEnglish")+"</th><th>"+v17T("mediaType")+"</th><th>"+v17T("actions")+"</th></tr></thead><tbody>";
+ rows.forEach(q=>{const cat=categoryById.get(q.category_id),media=[q.media_type||"none",q.answer_media_type&&q.answer_media_type!=="none"?"answer: "+q.answer_media_type:""].filter(Boolean).join(" / ");html+="<tr><td>"+escapeHtml(cat?(isArabic?cat.name_ar:cat.name_en):q.category_id)+"</td><td>"+escapeHtml(q.difficulty)+"</td><td>"+escapeHtml(isArabic?(q.question_ar||q.question_en):q.question_en)+"</td><td>"+escapeHtml(media)+"</td><td><div class='v17-table-actions'><button class='v17-small-button' onclick=\"v17EditQuestion('"+q.id+"')\">"+v17T("edit")+"</button><button class='v17-small-button danger' onclick=\"v17DeleteQuestion('"+q.id+"')\">"+v17T("delete")+"</button></div></td></tr>"});
  html+="</tbody></table>";holder.innerHTML=html;
 }
 async function saveZankoQuestion(event){
@@ -2380,7 +2420,7 @@ async function saveZankoQuestion(event){
   if(answerMediaType==="none")answerMediaUrl="";if(answerMediaType!=="none"&&!answerMediaUrl)throw new Error("Choose an answer image or video from your device.");
   const body={game_type:"zanko",category_id:document.getElementById("zankoQuestionCategory").value,difficulty:document.getElementById("zankoQuestionDifficulty").value,question_en:document.getElementById("zankoQuestionEn").value,question_ar:document.getElementById("zankoQuestionAr").value,answer_en:document.getElementById("zankoAnswerEn").value,answer_ar:document.getElementById("zankoAnswerAr").value,media_type:mediaType,media_url:mediaUrl,answer_media_type:answerMediaType,answer_media_url:answerMediaUrl};
   await v17Request(id?"/admin/questions/"+encodeURIComponent(id):"/admin/questions",id?"PATCH":"POST",body);
-  resetZankoQuestionForm();await v17LoadAdminContent();renderZankoQuestions();v17SetAdminStatus(v17T("questionSaved"),false);
+  resetZankoQuestionForm();await v17LoadZankoQuestionAdmin();renderZankoQuestions();v17SetAdminStatus(v17T("questionSaved"),false);
  }catch(error){v17SetAdminStatus(error.message,true)}
 }
 function resetZankoQuestionForm(){
@@ -2399,7 +2439,7 @@ function v17EditQuestion(id){
  document.getElementById("zankoAnswerMediaType").value=q.answer_media_type||"none";document.getElementById("zankoAnswerMediaUrl").value=q.answer_media_url||"";document.getElementById("zankoAnswerMediaFile").value="";
  v17PreviewMedia("zanko",q.media_type,q.media_url);v17PreviewAnswerMedia(q.answer_media_type,q.answer_media_url);document.getElementById("zankoQuestionEn").focus();
 }
-async function v17DeleteQuestion(id){if(!confirm(v17T("confirmDelete")))return;try{await v17Request("/admin/questions/"+encodeURIComponent(id),"DELETE");await v17LoadAdminContent();renderZankoQuestions()}catch(error){v17SetAdminStatus(error.message,true)}}
+async function v17DeleteQuestion(id){if(!confirm(v17T("confirmDelete")))return;try{await v17Request("/admin/questions/"+encodeURIComponent(id),"DELETE");await v17LoadZankoQuestionAdmin();renderZankoQuestions()}catch(error){v17SetAdminStatus(error.message,true)}}
 async function renderPriceAdmin(){
  const holder=document.getElementById("priceQuestionList"),rows=v17Content.questions.filter(q=>q.game_type==="price");
  if(!rows.length){holder.textContent=v17T("noProducts");return}

@@ -3081,7 +3081,7 @@ async function getGameContent(request, env) {
   await installNewZankoContent(env);
   const [cats, questions] = await Promise.all([
     env.DB.prepare("SELECT c.id, c.name_en, c.name_ar, c.image_url, c.icon, c.group_en, c.group_ar, c.sort_order FROM game_categories c LEFT JOIN game_category_groups g ON lower(trim(g.name_en))=lower(trim(c.group_en)) ORDER BY COALESCE(g.sort_order,9999), c.sort_order, c.name_en").all(),
-    env.DB.prepare("SELECT * FROM game_questions ORDER BY created_at, id").all()
+    env.DB.prepare("SELECT * FROM game_questions WHERE game_type=? ORDER BY created_at, id").bind(new URL(request.url).searchParams.get("gameId")==="price"?"price":"zanko").all()
   ]);
   return json({ categories: cats.results || [], questions: questions.results || [] });
 }
@@ -3090,15 +3090,29 @@ async function getAdminContent(request, env) {
   await ensureZankoExtendedSchema(env);
   await installIslamQuestions(env);
   await installNewZankoContent(env);
-  const categoryGroups=await env.DB.prepare("SELECT group_en,group_ar FROM game_categories WHERE TRIM(COALESCE(group_en,''))<>'' GROUP BY lower(trim(group_en))").all();
-  for(const group of categoryGroups.results||[]) await ensureCategoryGroupRecord(env,group.group_en,group.group_ar||group.group_en);
-  const [cats, questions, groups] = await Promise.all([
-    env.DB.prepare("SELECT c.id, c.name_en, c.name_ar, c.image_url, c.icon, c.group_en, c.group_ar, c.sort_order FROM game_categories c LEFT JOIN game_category_groups g ON lower(trim(g.name_en))=lower(trim(c.group_en)) ORDER BY COALESCE(g.sort_order,9999), c.sort_order, c.name_en").all(),
-    env.DB.prepare("SELECT * FROM game_questions ORDER BY game_type, category_id, difficulty, created_at DESC").all(),
+  const view = new URL(request.url).searchParams.get("view");
+  if (view === "zanko-questions") {
+    const questions = await env.DB.prepare("SELECT * FROM game_questions WHERE game_type='zanko' ORDER BY category_id, difficulty, created_at DESC").all();
+    return json({ questions: questions.results || [] });
+  }
+  await env.DB.prepare(`
+    INSERT OR IGNORE INTO game_category_groups (id,name_en,name_ar,sort_order,created_at,updated_at)
+    SELECT 'group-' || lower(trim(group_en)), trim(group_en), COALESCE(NULLIF(trim(group_ar),''),trim(group_en)),
+           (SELECT COALESCE(MAX(sort_order),-1)+1 FROM game_category_groups), datetime('now'),datetime('now')
+    FROM game_categories
+    WHERE trim(COALESCE(group_en,''))<>''
+    GROUP BY lower(trim(group_en))
+  `).run();
+  const [cats, groups] = await Promise.all([
+    env.DB.prepare("SELECT c.id,c.name_en,c.name_ar,c.image_url,c.icon,c.group_en,c.group_ar,c.sort_order FROM game_categories c LEFT JOIN game_category_groups g ON lower(trim(g.name_en))=lower(trim(c.group_en)) ORDER BY COALESCE(g.sort_order,9999),c.sort_order,c.name_en").all(),
     env.DB.prepare("SELECT id,name_en,name_ar,sort_order FROM game_category_groups ORDER BY sort_order,name_en").all()
   ]);
-  return json({ categories: cats.results || [], questions: questions.results || [], groups: groups.results || [] });
+  const data = { categories: cats.results || [], groups: groups.results || [] };
+  if (view === "categories") return json(data);
+  const questions = await env.DB.prepare("SELECT * FROM game_questions ORDER BY game_type, category_id, difficulty, created_at DESC").all();
+  return json({ ...data, questions: questions.results || [] });
 }
+
 async function seedGameContent(request, env) {
   if (!await requireAdmin(request, env)) return json({ error: "Administrator access required." }, 403);
   await ensureZankoExtendedSchema(env);
@@ -3253,11 +3267,11 @@ function cleanQuestion(body, id) {
   const mediaType = body.media_type || "none", mediaUrl = cleanText(body.media_url,1000);
   if (!validMedia(mediaType,mediaUrl)) return {error:"Choose a valid media type and an HTTPS media URL."};
   if (game === "zanko") {
-    const q=cleanText(body.question_en,1000), a=cleanText(body.answer_en,1000);
+    const q=cleanText(body.question_en,2500), a=cleanText(body.answer_en,1000);
     const answerMediaType=body.answer_media_type||"none",answerMediaUrl=cleanText(body.answer_media_url,1000);
     if (!body.category_id || q.length<3 || !a.length) return {error:"Choose a category and enter the English question and answer."};
     if (!["none","image","video"].includes(answerMediaType) || (answerMediaType!=="none" && !validMedia(answerMediaType,answerMediaUrl))) return {error:"Choose a valid image or video for the answer."};
-    return {id:id || crypto.randomUUID(),game_type:game,category_id:cleanText(body.category_id,48),difficulty,question_en:q,question_ar:cleanText(body.question_ar,1000),answer_en:a,answer_ar:cleanText(body.answer_ar,1000),media_type:mediaType,media_url:mediaUrl || null,answer_media_type:answerMediaType,answer_media_url:answerMediaType==="none"?null:answerMediaUrl,product_name_en:null,product_name_ar:null,product_emoji:null,price_value:null};
+    return {id:id || crypto.randomUUID(),game_type:game,category_id:cleanText(body.category_id,48),difficulty,question_en:q,question_ar:cleanText(body.question_ar,2500),answer_en:a,answer_ar:cleanText(body.answer_ar,1000),media_type:mediaType,media_url:mediaUrl || null,answer_media_type:answerMediaType,answer_media_url:answerMediaType==="none"?null:answerMediaUrl,product_name_en:null,product_name_ar:null,product_emoji:null,price_value:null};
   }
   const name=cleanText(body.product_name_en,160), price=Number(body.price_value);
   if (name.length<2 || !Number.isFinite(price) || price<=0) return {error:"Enter a product name and a valid price above zero in USD."};
