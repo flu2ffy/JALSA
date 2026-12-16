@@ -1,3 +1,4 @@
+import { emojiQuestions, eyeQuestions, soundQuestions, disneyQuestions } from "./zanko-party-question-data.js";
 import { deenVerseEdits } from "./zanko-deen-verses.js";
 import { deenQuestions } from "./zanko-islam-questions.js";
 import { revisedEasyDeen } from "./zanko-deen-review.js";
@@ -11,13 +12,22 @@ const banks = [
   { key:"guess-map", aliases:new Set(["guessthemap","guessmap","guessthecountry","خمنالخريطه","خمنالخريطة","خمنالدولة","تخمينالخريطة"]),
     nameEn:"Guess the Map", nameAr:"خمّن الخريطة", groupEn:"Geography", groupAr:"الجغرافيا", icon:"🌍", questions:mapQuestions },
   { key:"fortnite", aliases:new Set(["fortnite","فورتنايت","فورتنيت"]),
-    nameEn:"Fortnite", nameAr:"فورتنايت", groupEn:"Games", groupAr:"ألعاب", icon:"🎮", questions:fortniteQuestions, revision:2 },
+    nameEn:"Fortnite", nameAr:"فورتنايت", groupEn:"Games", groupAr:"ألعاب", icon:"🎮", questions:fortniteQuestions, revision:3 },
   { key:"prophet-stories", aliases:new Set(["storiesoftheprophets","قصصالانبياء"]),
     nameEn:"Stories of the Prophets", nameAr:"قصص الأنبياء", groupEn:"Islam", groupAr:"الإسلام", icon:"📖", image:"/category-stories-of-the-prophets.jpg", questions:prophetStories },
   { key:"guess-the-flag", aliases:new Set(["guesstheflag","guessflag","خمنالعلم"]),
     nameEn:"Guess the Flag", nameAr:"خمّن العلم", groupEn:"World", groupAr:"العالم", icon:"🏳️", image:"/category-guess-the-flag.jpg", questions:guessFlags },
   { key:"fix-the-wrong", aliases:new Set(["fixthewrong","fixtheerror","صححالخطا"]),
-    nameEn:"Fix the Wrong", nameAr:"صحّح الخطأ", groupEn:"Other", groupAr:"أخرى", icon:"✏️", image:"/category-fix-the-wrong.jpg", questions:fixWrong }
+    nameEn:"Fix the Wrong", nameAr:"صحّح الخطأ", groupEn:"Other", groupAr:"أخرى", icon:"✏️", image:"/category-fix-the-wrong.jpg", questions:fixWrong },
+  { key:"emojis", aliases:new Set(["emojis","emoji","الرموزالتعبيرية"]),
+    nameEn:"Emojis", nameAr:"الرموز التعبيرية", groupEn:"Other", groupAr:"أخرى", icon:"🧩", questions:emojiQuestions },
+  { key:"who-am-i", aliases:new Set(["whoami","منانا"]),
+    nameEn:"Who Am I?", nameAr:"من أنا؟", groupEn:"Other", groupAr:"أخرى", icon:"👁️", questions:eyeQuestions },
+  { key:"familiar-sound", aliases:new Set(["familiarsound","صوتمالوف"]),
+    nameEn:"Familiar Sound", nameAr:"صوت مألوف", groupEn:"Other", groupAr:"أخرى", icon:"🎧", questions:soundQuestions },
+  { key:"disney-expansion", aliases:new Set(["disney","ديزني"]),
+    nameEn:"Disney", nameAr:"ديزني", groupEn:"Movies", groupAr:"أفلام", icon:"🏰", questions:disneyQuestions }
+
 ];
 
 export async function installNewZankoContent(env) {
@@ -105,15 +115,15 @@ async function installBank(db, bank, marker) {
   const questionsPerStatement = 12;
   for (let offset = 0; offset < bank.questions.length; offset += questionsPerStatement) {
     const questions = bank.questions.slice(offset, offset + questionsPerStatement);
-    const rows = questions.map(() => "(?,?,?,?,?,?,?)").join(",");
-    const values = questions.flatMap(([difficulty, questionEn, questionAr, answerEn, answerAr, mediaUrl], index) =>
-      [`zanko-${bank.key}-${offset + index + 1}`, difficulty, questionEn, questionAr, answerEn, answerAr, mediaUrl || null]);
+    const rows = questions.map(() => "(?,?,?,?,?,?,?,?)").join(",");
+    const values = questions.flatMap(([difficulty, questionEn, questionAr, answerEn, answerAr, mediaUrl, mediaType], index) =>
+      [`zanko-${bank.key}-${offset + index + 1}`, difficulty, questionEn, questionAr, answerEn, answerAr, mediaUrl || null, mediaType || (mediaUrl ? "image" : "none")]);
     statements.push(db.prepare(`
-      WITH incoming(id,difficulty,question_en,question_ar,answer_en,answer_ar,media_url) AS (VALUES ${rows})
+      WITH incoming(id,difficulty,question_en,question_ar,answer_en,answer_ar,media_url,media_type) AS (VALUES ${rows})
       INSERT OR IGNORE INTO game_questions
         (id,game_type,category_id,difficulty,question_en,question_ar,answer_en,answer_ar,media_type,media_url,answer_media_type,created_at,updated_at)
       SELECT id,'zanko',?,difficulty,question_en,question_ar,answer_en,answer_ar,
-             CASE WHEN media_url IS NULL THEN 'none' ELSE 'image' END,media_url,'none',?,?
+             media_type,media_url,'none',?,?
       FROM incoming
       WHERE NOT EXISTS (SELECT 1 FROM jalsa_preview_updates WHERE id=?)
     `).bind(...values,id,now,now,marker));
