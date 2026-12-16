@@ -940,7 +940,21 @@ function toggleLanguage(){isArabic=!isArabic;document.documentElement.lang=isAra
 function enterZanko(){document.getElementById('homePage').hidden=true;document.getElementById('siteHeader').hidden=true;document.querySelector('.site-footer').hidden=true;document.getElementById('zankoStage').classList.add('active')}
 function showStageScreen(name){['teamScreen','categoryScreen','boardScreen','questionScreen','gameoverScreen'].forEach(id=>document.getElementById(id).hidden=id!==name);gameState.screen=name.replace('Screen','');saveZankoSession();publishRemoteState()}
 async function startZankoSetup(){if(!(await v17IsGameEnabled("zanko"))){showToast(V17_GAME_WAIT_TEXT);return;}if(!authReady){await refreshSession()}if(!requireLogin())return;if(!(await v17CheckSubscriptionAccess("zanko")))return;try{await v17LoadGameContent("zanko")}catch(error){showToast(error.message);return}resetGameState();enterZanko();showStageScreen('teamScreen')}
-function continueToCategories(){gameState.teamNames=[document.getElementById('teamNameOne').value.trim()||'Team 1',document.getElementById('teamNameTwo').value.trim()||'Team 2'];saveZankoSession();showStageScreen('categoryScreen');renderCategoryCards()}
+async function continueToCategories(){
+ const next=document.getElementById('teamsNext');
+ if(next.disabled)return;
+ next.disabled=true;
+ try{
+  if(!v17ContentLoaded){v17ActiveGameId="zanko";await v17LoadGameContent("zanko")}
+  if(gameState.screen!=='team')return;
+  gameState.teamNames=[document.getElementById('teamNameOne').value.trim()||'Team 1',document.getElementById('teamNameTwo').value.trim()||'Team 2'];
+  const categoryIds=new Set(CATEGORIES.map(category=>category.id));
+  gameState.selected=gameState.selected.filter(id=>categoryIds.has(id));
+  showStageScreen('categoryScreen');
+  renderCategoryCards();
+ }catch(error){showToast(error.message)}
+ finally{next.disabled=false}
+}
 function backToTeams(){showStageScreen('teamScreen')}
 function renderCategoryCards(){
  const grid=document.getElementById('categoryGrid');if(!grid)return;
@@ -1042,7 +1056,7 @@ function restoreZankoSession(){
   if(s.screen==='question'&&!gameState.currentTile){gameState.screen='board';s.screen='board'}
   document.getElementById('teamNameOne').value=gameState.teamNames[0]||'Team 1';document.getElementById('teamNameTwo').value=gameState.teamNames[1]||'Team 2';
   enterZanko();
-  if(s.screen==='category'){renderCategoryCards();showStageScreen('categoryScreen')}
+  if(s.screen==='category'){showStageScreen('teamScreen');void continueToCategories()}
   else if(s.screen==='team'){showStageScreen('teamScreen')}
   else if(s.screen==='board'||s.screen==='question'){renderGameHudAndBoard();if(s.screen==='question')renderQuestionScreen();showStageScreen(s.screen==='question'?'questionScreen':'boardScreen')}
   else if(s.screen==='gameover'){showGameOver()}
