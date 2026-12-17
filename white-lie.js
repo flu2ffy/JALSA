@@ -336,7 +336,11 @@ async function respond(db, code, room, token, lang, extras = {}) {
     ...(scored && {
       correct: option.id === round.correctId,
       authors: option.authors.map(id => room.players.find(entry => entry.id === id)?.name).filter(Boolean),
-      votes: Object.values(round.votes).filter(id => id === option.id).length
+      votes: Object.values(round.votes).filter(id => id === option.id).length,
+      voters: Object.entries(round.votes)
+        .filter(([, id]) => id === option.id)
+        .map(([id]) => room.players.find(entry => entry.id === id)?.name)
+        .filter(Boolean)
     })
   }));
   const progress = roundProgress(room);

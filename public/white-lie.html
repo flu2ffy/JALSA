@@ -81,10 +81,17 @@ body:not([data-phase="entry"]):not([data-phase="lobby"]) .intro{display:none}
   #game form .controls input{flex:1;min-width:0}.number-sign{padding-inline:.7rem}
   #round-countdown{font-size:1rem}
 }
+
+.result-option{gap:.45rem;align-content:start}
+.result-option p{margin:0;overflow-wrap:anywhere}
+.result-option .result-kind{font-weight:800;color:var(--wine2)}
+.result-picks{border-block-start:1px solid #dcc2a0;padding-block-start:.45rem}
+.result-voters{display:flex;flex-wrap:wrap;gap:.35rem;margin-block-start:.3rem}
+.result-voters span{background:#fff8ec;border:1px solid #dfc29d;border-radius:999px;padding:.15rem .55rem;font-size:.875rem;overflow-wrap:anywhere}
 </style>
 <script src="/qrcode.min.js" defer></script>
-<script src="/white-lie-language.js?v=recap" defer></script>
-<script src="/white-lie-client.js?v=recap" defer></script>
+<script src="/white-lie-language.js?v=vote-cards" defer></script>
+<script src="/white-lie-client.js?v=vote-cards" defer></script>
 </head>
 <body>
 <header><a class="brand" href="/"><img src="/jalsa-logo.png" alt="JALSA"></a><span id="connection" role="status"></span><a id="language" href="?lang=ar" lang="ar">العربية</a></header>

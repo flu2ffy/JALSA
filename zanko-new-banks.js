@@ -1,4 +1,4 @@
-import { emojiQuestions, eyeQuestions, soundQuestions, disneyQuestions } from "./zanko-party-question-data.js";
+import { emojiQuestions, eyeQuestions, retiredEyeQuestionNumbers, soundQuestions, disneyQuestions } from "./zanko-party-question-data.js";
 import { deenVerseEdits } from "./zanko-deen-verses.js";
 import { deenQuestions } from "./zanko-islam-questions.js";
 import { revisedEasyDeen } from "./zanko-deen-review.js";
@@ -22,7 +22,7 @@ const banks = [
   { key:"emojis", aliases:new Set(["emojis","emoji","الرموزالتعبيرية"]),
     nameEn:"Emojis", nameAr:"الرموز التعبيرية", groupEn:"Other", groupAr:"أخرى", icon:"🧩", image:"/category-emojis.jpg", questions:emojiQuestions, revision:3, replaceSeeded:true },
   { key:"who-am-i", aliases:new Set(["whoami","منانا"]),
-    nameEn:"Who Am I?", nameAr:"من أنا؟", groupEn:"Other", groupAr:"أخرى", icon:"👁️", image:"/category-who-am-i.jpg", questions:eyeQuestions, revision:5, replaceSeeded:true },
+    nameEn:"Who Am I?", nameAr:"من أنا؟", groupEn:"Other", groupAr:"أخرى", icon:"👁️", image:"/category-who-am-i.jpg", questions:eyeQuestions, revision:6, retiredNumbers:retiredEyeQuestionNumbers },
   { key:"familiar-sound", aliases:new Set(["familiarsound","صوتمالوف"]),
     nameEn:"Familiar Sound", nameAr:"صوت مألوف", groupEn:"Other", groupAr:"أخرى", icon:"🎧", image:"/category-familiar-sound.jpg", questions:soundQuestions, revision:6, replaceSeeded:true },
   { key:"disney-expansion", categoryId:"disney", aliases:new Set(["disney","ديزني"]),
@@ -149,6 +149,14 @@ async function installBank(db, bank, marker) {
       (id,name_en,name_ar,icon,group_en,group_ar,sort_order,created_at,updated_at)
       VALUES (?,?,?,?,?,?,(SELECT COALESCE(MAX(sort_order),-1)+1 FROM game_categories),?,?)
   `).bind(id,bank.nameEn,bank.nameAr,bank.icon,group.name_en,group.name_ar || bank.groupAr,now,now));
+  if (bank.retiredNumbers?.length) {
+    const retiredIds = bank.retiredNumbers.map(number => "zanko-" + bank.key + "-" + number);
+    statements.push(db.prepare(`
+      DELETE FROM game_questions
+      WHERE game_type='zanko' AND category_id=? AND id IN (${retiredIds.map(() => "?").join(",")})
+        AND NOT EXISTS (SELECT 1 FROM jalsa_preview_updates WHERE id=?)
+    `).bind(id,...retiredIds,marker));
+  }
   if (bank.replaceSeeded) statements.push(db.prepare(`
     DELETE FROM game_questions
     WHERE game_type='zanko' AND category_id=? AND id GLOB ?
@@ -163,8 +171,8 @@ async function installBank(db, bank, marker) {
   for (let offset = 0; offset < bank.questions.length; offset += questionsPerStatement) {
     const questions = bank.questions.slice(offset, offset + questionsPerStatement);
     const rows = questions.map(() => "(?,?,?,?,?,?,?,?,?)").join(",");
-    const values = questions.flatMap(([difficulty, questionEn, questionAr, answerEn, answerAr, mediaUrl, mediaType, answerMediaUrl], index) =>
-      [`zanko-${bank.key}-${offset + index + 1}`, difficulty, questionEn, questionAr, answerEn, answerAr, mediaUrl || null, mediaType || (mediaUrl ? "image" : "none"), answerMediaUrl || null]);
+    const values = questions.flatMap(([difficulty, questionEn, questionAr, answerEn, answerAr, mediaUrl, mediaType, answerMediaUrl, originalNumber], index) =>
+      [`zanko-${bank.key}-${originalNumber ?? offset + index + 1}`, difficulty, questionEn, questionAr, answerEn, answerAr, mediaUrl || null, mediaType || (mediaUrl ? "image" : "none"), answerMediaUrl || null]);
     statements.push(db.prepare(`
       WITH incoming(id,difficulty,question_en,question_ar,answer_en,answer_ar,media_url,media_type,answer_media_url) AS (VALUES ${rows})
       INSERT OR IGNORE INTO game_questions

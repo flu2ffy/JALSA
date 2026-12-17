@@ -1,0 +1,10 @@
+.mafia-results{display:grid;gap:.8rem;text-align:start}
+.mafia-results header{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1rem;border-radius:1rem;padding:1rem;background:#223c32;color:#fff6e2;border:1px solid #d9b878}
+.mafia-results.mafia header{background:#591522}
+.mafia-results header img{inline-size:clamp(78px,22vw,126px);aspect-ratio:1;object-fit:cover;object-position:50% 28%;border:2px solid #d9b878;border-radius:50%}
+.mafia-results h2,.mafia-results h3{margin:0;color:inherit}
+.mafia-results-team{background:#fff6e7;color:#541824;padding:1rem;border-radius:1rem;border:1px solid #dcc2a0}
+.mafia-results-team ul{list-style:none;padding:0;margin:.45rem 0 0}
+.mafia-results-team li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem 1rem;padding:.55rem 0;border-block-start:1px solid #e7d2b5;overflow-wrap:anywhere}
+.mafia-results-team li span{font-size:.9rem;color:#694739}
+.mafia-remove{border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;padding:.2rem .6rem;cursor:pointer}

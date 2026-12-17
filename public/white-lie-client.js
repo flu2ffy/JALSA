@@ -300,7 +300,8 @@ function renderLobby() {
 
 function renderOptions(reveal) {
   const options = element("div", null, "options");
-  for (const option of state.options) {
+  const ordered = reveal ? [...state.options].sort((a, b) => Number(b.correct) - Number(a.correct)) : state.options;
+  for (const option of ordered) {
     const classes = "option" + (option.correct ? " correct" : "") + (option.id === state.myVote ? " selected" : "");
     const canVote = state.canPlay && state.phase === "voting";
     const card = canVote ? button("", () => sendRound("vote", { option: option.id }), classes) : element("div", null, classes);
@@ -309,8 +310,24 @@ function renderOptions(reveal) {
     value.dir = "auto";
     card.append(value);
     if (reveal) {
-      const votes = t(option.votes === 1 ? "{count} vote" : "{count} votes", { count: option.votes });
-      card.append(element("small", (option.correct ? t("Correct answer") : option.authors.join(", ")) + " · " + votes));
+      card.classList.add("result-option");
+      if (option.correct) card.prepend(element("small", t("Correct answer"), "result-kind"));
+      else card.append(element("p", t("Submitted by {names}", { names: option.authors.join(", ") }), "result-author"));
+      const picked = element("div", null, "result-picks");
+      picked.append(element("small", t("Picked by")));
+      const chips = element("div", null, "result-voters");
+      for (const name of option.voters || []) {
+        const chip = element("span", option.correct ? t("{name} +5 pts", { name }) : name);
+        chip.dir = "auto";
+        chips.append(chip);
+      }
+      if (!chips.childElementCount) chips.append(element("span", t("Nobody")));
+      picked.append(chips);
+      card.append(picked);
+      if (!option.correct && option.voters?.length) {
+        card.append(element("small", t("+{points} pts per author", { points: option.voters.length * 3 })));
+      }
+      if (option.id === state.myVote) card.append(element("small", t("Your vote"), "result-kind"));
     } else if (option.own || option.id === state.myVote) {
       card.append(element("small", t(option.own ? "Your answer" : "Your vote")));
     }
@@ -345,20 +362,8 @@ function renderReveal() {
     summary.append(tools);
   }
   game.append(summary);
-  if (state.host && state.voteBreakdown?.length) {
-    const panel = element("section", null, "vote-breakdown");
-    panel.append(element("h2", t("Who voted for what")));
-    const rows = element("ul", null, "vote-breakdown-list");
-    for (const vote of state.voteBreakdown) {
-      const row = element("li");
-      row.append(element("span", t("{voter} chose {answer}", { voter: vote.voter, answer: vote.answer })));
-      row.append(element("small", vote.correct ? t("Correct answer · {name} +5", { name: vote.voter }) :
-        t("Bluff · {names}", { names: vote.scorers.map(name => name + " +" + vote.points).join(", ") })));
-      rows.append(row);
-    }
-    panel.append(rows);
-    game.append(panel);
-  }
+  if (state.question) game.append(element("p", state.question, "muted question-recap"));
+  renderOptions(true);
   if (phase === "finished") {
     const best = Math.max(...players.map(entry => entry.score));
     const winners = players.filter(entry => entry.score === best).map(entry => entry.name);
@@ -372,8 +377,6 @@ function renderReveal() {
       game.append(controls);
     }
   }
-  if (state.question) game.append(element("p", state.question, "muted question-recap"));
-  renderOptions(true);
   if (!state.host) showPlayers([...players].sort((a, b) => b.score - a.score), true);
 }
 

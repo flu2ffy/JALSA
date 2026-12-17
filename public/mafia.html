@@ -39,7 +39,7 @@ html[lang="en"] body{
 @media(max-width:760px){body{padding:12px}.top{flex-wrap:wrap}.logo img{width:145px}.layout{grid-template-columns:1fr}.panel{padding:17px}.qr{min-height:220px}.role-list{grid-template-columns:1fr}}
 </style>  <link rel="stylesheet" href="/cookie-consent.css">
   <script src="/cookie-consent.js" defer></script>
-<link rel="stylesheet" href="/party-join.css"><script src="/party-join.js"></script></head><body><main class="wrap"><p class="party-join-entry" id="partyJoinEntry" data-game="mafia"></p>
+<link rel="stylesheet" href="/party-join.css"><script src="/party-join.js"></script><link rel="stylesheet" href="/mafia-results.css"><script src="/mafia-results.js"></script></head><body><main class="wrap"><p class="party-join-entry" id="partyJoinEntry" data-game="mafia"></p>
 <header class="top"><a class="logo" href="/" aria-label="JALSA home"><img src="/jalsa-logo.png" alt="JALSA"></a><div class="top-actions"><button id="langToggle" type="button">العربية</button><a href="/" id="homeLink">Home</a></div></header>
 <section class="panel hero"><div class="eyebrow" id="eyebrow">JALSA SOCIAL DEDUCTION</div><h1 id="title">Mafia / مافيا</h1><p class="muted" id="subtitle">One hidden Mafia. One Doctor. One Investigator. Everyone else is a Citizen.</p><div class="status" id="status">Creating your room…</div></section>
 <section class="panel layout" id="lobby">
@@ -47,7 +47,7 @@ html[lang="en"] body{
  <div><div class="bar"><h2 id="playersTitle">Players</h2><span class="count" id="count">0 / 24</span></div><div class="players" id="players"><p class="muted" id="waitingPlayers">Waiting for players…</p></div><p class="muted" id="minPlayers">At least 4 players are required. Roles are private and never shown on this laptop.</p><div class="actions"><button class="btn gold" id="start" disabled>Start game</button></div></div>
 </section>
 <section class="panel hidden" id="gamePanel"><div class="bar"><div><div class="eyebrow" id="stageEyebrow">GAME IN PROGRESS</div><h2 class="state-title" id="stageTitle">Hide your phones</h2></div><div class="count" id="roundCount">Round 1</div></div><div class="state-card"><p class="muted" id="stageDescription">Players are receiving their private roles.</p><div class="clock" id="clock"></div><div class="notice" id="phaseNotice">The laptop does not display any secret roles.</div><div class="players" id="alivePlayers"></div><div id="outcome" class="result"></div></div><div class="actions"><button class="btn secondary" id="endGame">End game</button></div></section>
-<section class="panel hidden" id="finishedPanel"><h2 class="state-title" id="finishedTitle">Game over</h2><p class="result" id="winnerText"></p><div id="finalPlayers" class="role-list"></div><div class="actions"><button class="btn" onclick="location.reload()" id="newGame">New game</button></div></section>
+<section class="panel hidden" id="finishedPanel"><div id="finalPlayers"></div><div class="actions"><button class="btn" id="newGame">New game</button></div></section>
 </main><script>
 const $=id=>document.getElementById(id);
 let lang=new URLSearchParams(location.search).get("lang")||localStorage.getItem("jalsa_language")||"en";
@@ -68,7 +68,11 @@ function fmt(ms){const sec=Math.max(0,Math.ceil(ms/1000));return String(Math.flo
 function stageTitle(stage){return t(({hide:"hide",roles:"roles",nightIntro:"nightIntro",mafiaOpen:"mafiaOpen",mafiaClose:"mafiaClose",doctorOpen:"doctorOpen",doctorClose:"doctorClose",investigatorOpen:"investigatorOpen",investigatorClose:"investigatorClose",nightResult:"nightResult",discussion:"discussion",voteResult:"voteResult",finished:"finished",ended:"ended"})[stage]||"lobby")}
 function render(s){lastState=s;if(!s)return;
  $("langToggle").disabled=s.stage!=="lobby";
- if(s.stage==="lobby"){$("lobby").classList.remove("hidden");$("gamePanel").classList.add("hidden");$("finishedPanel").classList.add("hidden");$("count").textContent=s.players.length+" / 24";$("players").innerHTML=s.players.map((p,i)=>'<span class="player"><i class="dot"></i>'+String(i+1)+". "+esc(p.name)+'</span>').join("")||'<p class="muted">'+t("waiting")+'</p>';$("start").disabled=s.players.length<4; $("status").textContent=t("ready");return}
+ if(s.stage==="lobby"){$("lobby").classList.remove("hidden");$("gamePanel").classList.add("hidden");$("finishedPanel").classList.add("hidden");$("count").textContent=s.players.length+" / 24";const roster=JSON.stringify([lang,s.players]);
+ if($("players").dataset.roster!==roster){
+  $("players").dataset.roster=roster;
+  $("players").innerHTML=s.players.map(p=>'<span class="player"><i class="dot"></i>'+esc(p.name)+' <button type="button" class="mafia-remove" data-player="'+esc(p.id)+'">'+(lang==="ar"?"إزالة":"Remove")+'</button></span>').join("")||'<p class="muted">'+t("waiting")+'</p>';
+ }$("start").disabled=s.players.length<4; $("status").textContent=t("ready");return}
  $("lobby").classList.add("hidden");$("gamePanel").classList.remove("hidden");$("stageEyebrow").textContent="MAFIA · "+t("round")+" "+s.round;$("stageTitle").textContent=stageTitle(s.stage);$("roundCount").textContent=t("round")+" "+s.round;$("start").disabled=true;
  let desc=t("noLaptopRoles");
  if(s.stage==="roles")desc=t("readyCount")+": "+s.readyCount+" / "+s.players.length;
@@ -83,11 +87,17 @@ function render(s){lastState=s;if(!s)return;
  if(s.nightOutcome){if(s.nightOutcome.eliminatedName)outcome=esc(s.nightOutcome.eliminatedName)+t("killed");else if(s.nightOutcome.saved)outcome=t("saved");else outcome=t("noKill")}
  if(s.voteOutcome){if(s.voteOutcome.eliminatedName)outcome=esc(s.voteOutcome.eliminatedName)+t("votedOut");else outcome=s.voteOutcome.timedOut?t("timeout"):t("noVote")}
  $("outcome").textContent=outcome;
- if(s.stage==="finished"){$("gamePanel").classList.add("hidden");$("finishedPanel").classList.remove("hidden");$("finishedTitle").textContent=t("finished");$("winnerText").textContent=s.winner==="mafia"?t("mafiaWins"):t("townWins");$("finalPlayers").innerHTML=s.players.map(p=>'<div class="role-row"><strong>'+esc(p.name)+'</strong><span>'+esc(p.alive?t("available"):t("dead"))+'</span></div>').join("")}
+ if(s.stage==="finished"){$("gamePanel").classList.add("hidden");$("finishedPanel").classList.remove("hidden");const resultKey=lang+":"+s.stageSeq;
+ if($("finalPlayers").dataset.result!==resultKey){
+  $("finalPlayers").dataset.result=resultKey;
+  $("finalPlayers").innerHTML=renderMafiaResults(s,lang,esc);
+ }}
  else $("finishedPanel").classList.add("hidden");
 }
 async function poll(){if(!roomId)return;try{const d=await api("host-state?roomId="+encodeURIComponent(roomId));const nextLang=d.state.language==="ar"?"ar":"en";if(nextLang!==lang){lang=nextLang;localStorage.setItem("jalsa_language",lang);applyLang();renderQR()}render(d.state);$("status").textContent="";}catch(e){if(e.message!==lastError){$("status").textContent=e.message;lastError=e.message}}}
-async function hostAction(action){try{await api("host-action",{roomId,action});await poll()}catch(e){$("status").textContent=e.message}}
+async function hostAction(action,fields={}){try{await api("host-action",{roomId,action,...fields});await poll()}catch(e){$("status").textContent=e.message}}
+$("newGame").onclick=()=>hostAction("replay");
+$("players").onclick=event=>{const playerId=event.target.closest("button[data-player]")?.dataset.player;if(playerId)hostAction("kick",{playerId});};
 $("start").onclick=()=>hostAction("start");$("endGame").onclick=()=>{if(confirm(lang==="ar"?"هل تريد إنهاء اللعبة؟":"End this game?"))hostAction("end")};
 async function init(){applyLang();try{const av=await fetch("/api/game-availability").then(r=>r.json());if(!(av.games||[]).find(g=>g.id==="mafia")?.enabled){$("status").textContent=lang==="ar"?"اللعبة غير متاحة حالياً.":"Mafia is currently unavailable.";return}const me=await fetch("/api/me",{credentials:"same-origin"}).then(r=>r.json());if(!me.user){$("status").textContent=t("signIn");return}const d=await api("create",{language:lang});roomId=d.roomId;key=d.key;window.setPartyJoinCode("mafia",d.joinCode);renderQR();$("status").textContent=t("ready");await poll();pollTimer=setInterval(poll,1000)}catch(e){$("status").textContent=e.message}}
 init();

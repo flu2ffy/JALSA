@@ -3670,7 +3670,7 @@ function mafiaStartNextRound(state) {
   state.votes={};
   state.winner=null;
   state.round=(state.round||1)+1;
-  mafiaSetStage(state,"nightIntro",9000);
+  mafiaSetStage(state,"nightIntro",4200);
 }
 function mafiaEnterNightResult(state) {
   const killedId=state.night?.killId||null;
@@ -3714,15 +3714,15 @@ function mafiaResolveVote(state,timedOut=false) {
   mafiaSetStage(state,"voteResult",4200);
 }
 async function advanceMafiaClock(env,room) {
-  const state=room.state,now=Date.now();
+  const state=structuredClone(room.state),now=Date.now();
   let changed=false;
   const due=state.stageEndsAt&&now>=state.stageEndsAt;
   if(state.stage==="hide"&&due){mafiaSetStage(state,"roles",0);state.ready=[];changed=true;}
-  else if(state.stage==="nightIntro"&&due){mafiaSetStage(state,"mafiaOpen",mafiaAliveRole(state,"mafia")?0:1600);changed=true;}
-  else if(state.stage==="mafiaClose"&&due){mafiaSetStage(state,"doctorOpen",mafiaAliveRole(state,"doctor")?0:1600);changed=true;}
-  else if(state.stage==="doctorOpen"&&!mafiaAliveRole(state,"doctor")&&due){mafiaSetStage(state,"doctorClose",9000);changed=true;}
-  else if(state.stage==="doctorClose"&&due){mafiaSetStage(state,"investigatorOpen",mafiaAliveRole(state,"investigator")?0:1600);changed=true;}
-  else if(state.stage==="investigatorOpen"&&!mafiaAliveRole(state,"investigator")&&due){mafiaSetStage(state,"investigatorClose",9000);changed=true;}
+  else if(state.stage==="nightIntro"&&due){mafiaSetStage(state,"mafiaOpen",mafiaAliveRole(state,"mafia")?0:3500);changed=true;}
+  else if(state.stage==="mafiaClose"&&due){mafiaSetStage(state,"doctorOpen",mafiaAliveRole(state,"doctor")?0:3500);changed=true;}
+  else if(state.stage==="doctorOpen"&&!mafiaAliveRole(state,"doctor")&&due){mafiaSetStage(state,"doctorClose",4200);changed=true;}
+  else if(state.stage==="doctorClose"&&due){mafiaSetStage(state,"investigatorOpen",mafiaAliveRole(state,"investigator")?0:3500);changed=true;}
+  else if(state.stage==="investigatorOpen"&&!mafiaAliveRole(state,"investigator")&&due){mafiaSetStage(state,"investigatorClose",4200);changed=true;}
   else if(state.stage==="investigatorClose"&&due){mafiaEnterNightResult(state);changed=true;}
   else if(state.stage==="nightResult"&&due){
     if(state.winner){mafiaSetStage(state,"finished",0);}
@@ -3778,7 +3778,8 @@ function mafiaHostPublicState(state) {
     discussionRemainingMs:state.stage==="discussion"?Math.max(0,(state.discussionEndsAt||now)-now):0,
     nightOutcome:state.nightOutcome||null,
     voteOutcome:state.voteOutcome||null,
-    winner:state.winner||null
+    winner:state.winner||null,
+    revealedRoles:state.stage==="finished"?state.roles:null
   };
 }
 async function getMafiaHostState(request,env,url) {
@@ -3799,7 +3800,7 @@ async function getMafiaPlayerState(request,env,url) {
   await advanceMafiaClock(env,room);
   const playerId=String(url.searchParams.get("playerId")||"");
   const player=room.state.players.find(p=>p.id===playerId);
-  if(!player)return json({error:"Player not found. Scan the QR code again."},404);
+  if(!player)return json({code:"player_removed",error:"You are no longer in this room."},404);
   const state=room.state,role=state.roles?.[playerId]||null;
   const alive=mafiaAlivePlayers(state);
   const isInvestigator=role==="investigator";
@@ -3819,7 +3820,6 @@ async function getMafiaPlayerState(request,env,url) {
     ready:(state.ready||[]).includes(playerId),
     readyCount:(state.ready||[]).length,
     players:state.players.map(p=>({id:p.id,name:p.name,alive:p.alive!==false})),
-    gameStarted:state.gameStarted===true,
     targets:alive.filter(p=>(state.stage==="doctorOpen"&&role==="doctor")||p.id!==playerId).map(p=>({id:p.id,name:p.name})),
     canAct,
     investigationResult:isInvestigator&&investigation&&investigation.playerId===playerId?{targetName:investigation.targetName,result:investigation.result}:null,
@@ -3845,6 +3845,18 @@ async function mafiaHostAction(request,env) {
   if(body.action==="setLanguage"){
     if(room.state.stage!=="lobby")return json({error:"The game language is locked after the game starts."},409);
     room.state.language=body.language==="ar"?"ar":"en";
+  }else if(body.action==="replay"){
+    if(room.state.stage!=="finished")return json({error:"Finish the current game before replaying."},409);
+    Object.assign(room.state,{
+      gameStarted:false,round:1,roles:{},ready:[],votes:{},night:{killId:null,savedId:null,investigation:null},
+      nightOutcome:null,voteOutcome:null,winner:null,discussionEndsAt:null,narrationEvents:[]
+    });
+    room.state.players.forEach(player=>{player.alive=true;});
+    mafiaSetStage(room.state,"lobby");
+  }else if(body.action==="kick"){
+    if(room.state.stage!=="lobby")return json({error:"Players can be removed in the lobby."},409);
+    const playerId=String(body.playerId||"");
+    room.state.players=room.state.players.filter(player=>player.id!==playerId);
   }else if(body.action==="start"){
     if(room.state.stage!=="lobby"||room.state.players.length<4)return json({error:"At least 4 players are required to start Mafia."},400);
     const shuffled=mafiaShuffle(room.state.players);
@@ -3879,19 +3891,19 @@ async function mafiaPlayerAction(request,env) {
     if(state.stage!=="roles")return json({error:"The role reveal is not active."},409);
     state.ready=Array.isArray(state.ready)?state.ready:[];
     if(!state.ready.includes(playerId))state.ready.push(playerId);
-    if(state.ready.length===state.players.length){state.night={killId:null,savedId:null,investigation:null};mafiaSetStage(state,"nightIntro",9000);}
+    if(state.ready.length===state.players.length){state.night={killId:null,savedId:null,investigation:null};mafiaSetStage(state,"nightIntro",4200);}
   }else if(action==="kill"){
     if(state.stage!=="mafiaOpen"||state.roles[playerId]!=="mafia")return json({error:"Only the living Mafia player can choose the target."},403);
     const targetId=String(body.targetId||"");
     if(targetId===playerId||!mafiaAlivePlayers(state).some(p=>p.id===targetId))return json({error:"Choose a different living player."},400);
     state.night=state.night||{};state.night.killId=targetId;
-    mafiaSetStage(state,"mafiaClose",9000);
+    mafiaSetStage(state,"mafiaClose",4200);
   }else if(action==="save"){
     if(state.stage!=="doctorOpen"||state.roles[playerId]!=="doctor")return json({error:"Only the living Doctor can choose whom to save."},403);
     const targetId=String(body.targetId||"");
     if(!mafiaAlivePlayers(state).some(p=>p.id===targetId))return json({error:"Choose a living player. You can save yourself."},400);
     state.night=state.night||{};state.night.savedId=targetId;
-    mafiaSetStage(state,"doctorClose",9000);
+    mafiaSetStage(state,"doctorClose",4200);
   }else if(action==="investigate"){
     if(state.stage!=="investigatorOpen"||state.roles[playerId]!=="investigator")return json({error:"Only the living Investigator can investigate."},403);
     const targetId=String(body.targetId||"");
@@ -3899,7 +3911,7 @@ async function mafiaPlayerAction(request,env) {
     if(!target)return json({error:"Choose another living player."},400);
     state.night=state.night||{};
     state.night.investigation={playerId,targetName:target.name,result:state.roles[targetId]==="mafia"?"mafia":"citizen"};
-    mafiaSetStage(state,"investigatorClose",9000);
+    mafiaSetStage(state,"investigatorClose",4200);
   }else if(action==="vote"){
     if(state.stage!=="discussion")return json({error:"Voting is not open."},409);
     if(!mafiaAlivePlayers(state).some(p=>p.id===playerId))return json({error:"Only living players can vote."},403);

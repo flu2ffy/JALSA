@@ -38,7 +38,7 @@ body.player-eliminated main{visibility:hidden!important}
 @keyframes deathNoticeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
 
 </style>  <link rel="stylesheet" href="/cookie-consent.css">
-  <script src="/cookie-consent.js" defer></script>
+  <script src="/cookie-consent.js" defer></script><link rel="stylesheet" href="/mafia-results.css"><script src="/mafia-results.js"></script>
 </head><body><main>
 <header class="top"><a class="brand" href="/" aria-label="JALSA home"><img src="/jalsa-logo.png" alt="JALSA"></a><span class="lang" id="languageLabel">English</span></header>
 <section class="card" id="joinPanel"><div class="eyebrow">JALSA MAFIA</div><h1 class="title" id="joinTitle">Join Mafia</h1><p class="muted" id="joinDescription">Enter the name you want everyone to see.</p><input class="field" id="playerName" maxlength="32" placeholder="Your name" autocomplete="nickname"><button class="btn" id="joinBtn">Join game</button><p class="error" id="joinError"></p><p class="muted" id="voiceHint">Your phone will play the narrator during the game. Turn your volume up.</p></section>
@@ -72,8 +72,8 @@ const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search),roomId=params.get("room")||"",key=params.get("key")||"";
 let lang=params.get("lang")||localStorage.getItem("jalsa_language")||"en";
 let playerId=roomId?localStorage.getItem("jalsa_mafia_"+roomId)||"":null;
-let pollTimer=null,lastState=null,lastRenderKey="",lastNarrationKey="",deathNoticeTimer=null,lastDeathNoticeKey="";
-let narrationAudio=null,audioUnlocked=false,audioUnlocking=false,narrationRunning=false,narrationEpoch=0;
+let pollBusy=false,pollTimer=null,lastState=null,lastRenderKey="",lastNarrationKey="",deathNoticeTimer=null,lastDeathNoticeKey="";
+let cancelNarrationClip=null,narrationAudio=null,audioUnlocked=false,audioUnlocking=false,narrationRunning=false,narrationEpoch=0;
 const pendingNarrationEvents=[];
 const queuedNarrationKeys=new Set();
 const narrationPreloadPromises=new Map();
@@ -88,7 +88,7 @@ ar:{
 function t(k){return T[lang][k]||T.en[k]||k}
 function esc(v){return String(v||"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
 function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("languageLabel").textContent=lang==="ar"?"العربية":"English";$("joinTitle").textContent=t("joinTitle");$("joinDescription").textContent=t("joinDescription");$("playerName").placeholder=t("yourName");$("joinBtn").textContent=t("join");$("voiceHint").textContent=t("voiceHint");$("footerNote").textContent=lang==="ar"?"حافظ على سرية دورك ولا تعرض الشاشة لأي لاعب.":"Keep your role secret. Do not show your screen to anyone."}
-function api(path,body){return fetch("/api/mafia/"+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json","Accept":"application/json"},...(body?{body:JSON.stringify(body)}:{})}).then(async r=>{let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||"Request failed");return d})}
+function api(path,body){return fetch("/api/mafia/"+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json","Accept":"application/json"},...(body?{body:JSON.stringify(body)}:{})}).then(async r=>{let d={};try{d=await r.json()}catch{}if(!r.ok)throw Object.assign(Error(d.error||"Request failed"),{code:d.code});return d})}
 function showGame(){ $("joinPanel").classList.add("hidden");$("gamePanel").classList.remove("hidden") }
 function getNarrationAudio(){
  if(!narrationAudio){
@@ -136,7 +136,6 @@ function startPolling(){if(!pollTimer)pollTimer=setInterval(poll,900);poll()}
 if(!roomId||!key){$("joinError").textContent=lang==="ar"?"رمز الدعوة غير صالح. امسح QR من شاشة المضيف.":"Invalid invite. Scan the QR code on the host screen.";$("joinBtn").disabled=true}
 else if(playerId){showGame();startPolling()}
 let currentState=null;
-async function poll(){if(!playerId)return;try{const d=await api("player-state?roomId="+encodeURIComponent(roomId)+"&key="+encodeURIComponent(key)+"&playerId="+encodeURIComponent(playerId));const nextLang=d.state.language==="ar"?"ar":"en";if(nextLang!==lang){lang=nextLang;localStorage.setItem("jalsa_language",lang);lastRenderKey="";resetNarrationForLanguageChange();applyLang()}currentState=d.state;renderState(currentState);playNarrationEvents(currentState)}catch(e){$("playerStatus").textContent=e.message||t("error")}}
 
 const CITIZEN_ROLE_PORTRAITS=[
  "citizen-female-01.webp",
@@ -193,7 +192,8 @@ function buttonList(targets,action,buttonKey,includeSelf=false){
 function renderState(s){
  if(!s)return;
  currentState=s;
- if(s.player&&s.player.alive===false){
+ if(s.stage==="finished"||s.stage==="lobby")closeDeathNotice();
+ if(s.stage!=="finished"&&s.stage!=="ended"&&s.player?.alive===false){
   showGame();
   document.body.classList.add("player-eliminated");
   $("eliminatedScreen").classList.remove("hidden");
@@ -235,7 +235,7 @@ function renderState(s){
  else if(stage==="nightResult"){title=t("nightResult");if(s.nightOutcome?.eliminatedName){text="";detail=esc(s.nightOutcome.eliminatedName)+t("eliminated")}else if(s.nightOutcome?.saved){text="";detail=t("saved")}else{text="";detail=t("noElimination")}if(s.investigationResult)area='<div class="result-card">'+t("yourInvestigation")+': <strong>'+t(s.investigationResult.result==="mafia"?"mafiaResult":"citizenResult")+'</strong><br><small>'+esc(s.investigationResult.targetName)+'</small></div>'}
  else if(stage==="discussion"){title=t("discussion");detail=t("votePrompt");if(s.hasVoted){text="✓";detail=t("voteWaiting")+" ("+(s.voteCount||0)+"/"+(s.aliveCount||0)+")"}else if(s.player.alive){area=buttonList(s.targets,"vote","vote")+'<button class="target skip" onclick="sendMafiaAction(\'vote\',\'skip\')">'+t("skip")+'</button>'}else{detail=t("youEliminated")}}
  else if(stage==="voteResult"){title=t("voteResult");if(s.voteOutcome?.eliminatedName){text="";detail=esc(s.voteOutcome.eliminatedName)+t("voteOut")}else if(s.voteOutcome?.timedOut){text="";detail=t("timeout")}else{text="";detail=t("noVoteOut")}}
- else if(stage==="finished"){title=s.winner==="mafia"?t("mafiaWins"):t("townWins");text="";detail=t("roles");area=(s.players||[]).map(p=>{const r=s.revealedRoles?.[p.id]||"citizen",m=roleMeta(r);return '<div class="role-reveal-row"><span class="mini">'+m.icon+'</span><div><strong>'+esc(p.name)+'</strong><div class="muted">'+t(m.name)+'</div></div></div>'}).join("")}
+ else if(stage==="finished"){area=renderMafiaResults(s,lang,esc);$("playerList").innerHTML="";$("playerStatus").textContent="";}
  else if(stage==="ended"){title=t("end");text="";detail=t("end")}
  $("stageTitle").textContent=title;
  $("stageText").textContent=text;
@@ -288,6 +288,7 @@ function playNarrationClip(url,epoch){
   let finished=false,watchdog=null;
   const cleanup=()=>{
    if(watchdog)clearTimeout(watchdog);
+   if(cancelNarrationClip===finish)cancelNarrationClip=null;
    audio.removeEventListener("ended",onEnded);
    audio.removeEventListener("error",onError);
    audio.removeEventListener("stalled",onStalled);
@@ -304,6 +305,7 @@ function playNarrationClip(url,epoch){
   if(epoch!==narrationEpoch){resolve();return}
   audio.pause();
   try{audio.currentTime=0}catch{}
+  cancelNarrationClip=finish;
   audio.addEventListener("ended",onEnded,{once:true});
   audio.addEventListener("error",onError,{once:true});
   audio.addEventListener("stalled",onStalled,{once:true});
@@ -317,6 +319,7 @@ function playNarrationClip(url,epoch){
 }
 function resetNarrationForLanguageChange(){
  narrationEpoch++;
+ cancelNarrationClip?.();
  const audio=narrationAudio;
  if(audio){try{audio.pause();audio.removeAttribute("src");audio.load()}catch{}}
  pendingNarrationEvents.length=0;
@@ -327,6 +330,7 @@ function resetNarrationForLanguageChange(){
 async function drainNarrationQueue(){
  if(narrationRunning||!audioUnlocked)return;
  narrationRunning=true;
+ const drainEpoch=narrationEpoch;
  try{
   while(pendingNarrationEvents.length&&audioUnlocked){
    const event=pendingNarrationEvents[0];
@@ -336,8 +340,9 @@ async function drainNarrationQueue(){
    try{
     if(event.stage==="discussion"&&event.nightOutcome?.eliminatedId){
      showDeathNotice({...currentState,stage:"discussion",round:event.round,nightOutcome:event.nightOutcome});
-     await new Promise(resolve=>setTimeout(resolve,700));
+     await new Promise(resolve=>setTimeout(resolve,200));
     }
+    if(epoch!==narrationEpoch)return;
     await playNarrationClip(url,epoch);
     if(epoch!==narrationEpoch)return;
     pendingNarrationEvents.shift();
@@ -345,8 +350,8 @@ async function drainNarrationQueue(){
     lastNarrationSeq=seq;
     try{localStorage.setItem("jalsa_mafia_narration_"+roomId,String(lastNarrationSeq))}catch{}
     $("playerStatus").textContent="";
-    await new Promise(resolve=>setTimeout(resolve,5000));
    }catch(error){
+    if(epoch!==narrationEpoch)return;
     console.error("JALSA Mafia narration playback failed:",url,error);
     $("playerStatus").textContent=error?.name==="NotAllowedError"
      ?"Tap the screen once to allow narration."
@@ -356,11 +361,11 @@ async function drainNarrationQueue(){
    }
   }
  }finally{
-  narrationRunning=false;
+  if(drainEpoch===narrationEpoch)narrationRunning=false;
  }
 }
 function playNarrationEvents(state){
- if(!state||state.gameStarted!==true)return;
+ if(!state||state.gameStarted!==true||state.stage==="finished")return;
  const voiceLang=state.language==="ar"?"ar":"en";
  preloadNarrationAssets(voiceLang);
  const events=Array.isArray(state.narrationEvents)?[...state.narrationEvents].sort((a,b)=>a.stageSeq-b.stageSeq):[];
@@ -373,8 +378,33 @@ function playNarrationEvents(state){
  }
  drainNarrationQueue();
 }
-async function poll(){if(!playerId)return;try{const d=await api("player-state?roomId="+encodeURIComponent(roomId)+"&key="+encodeURIComponent(key)+"&playerId="+encodeURIComponent(playerId));const nextLang=d.state.language==="ar"?"ar":"en";if(nextLang!==lang){lang=nextLang;localStorage.setItem("jalsa_language",lang);lastRenderKey="";resetNarrationForLanguageChange();applyLang()}currentState=d.state;renderState(currentState);playNarrationEvents(currentState)}catch(e){$("playerStatus").textContent=e.message||t("error")}}
-function beginPolling(){if(!pollTimer)pollTimer=setInterval(poll,900);poll()}
+async function poll(){
+ if(!playerId||pollBusy)return;
+ pollBusy=true;
+ try{
+  const query=new URLSearchParams({roomId,key,playerId});
+  const {state}=await api("player-state?"+query);
+  const nextLang=state.language==="ar"?"ar":"en";
+  if(nextLang!==lang){
+   lang=nextLang;localStorage.setItem("jalsa_language",lang);
+   lastRenderKey="";resetNarrationForLanguageChange();applyLang();
+  }
+  if((state.stage==="lobby"||state.stage==="finished")&&currentState?.stage!==state.stage)resetNarrationForLanguageChange();
+  renderState(state);
+  playNarrationEvents(state);
+ }catch(error){
+  if(error.code==="player_removed"){
+   clearInterval(pollTimer);pollTimer=null;playerId=null;
+   localStorage.removeItem("jalsa_mafia_"+roomId);
+   resetNarrationForLanguageChange();closeDeathNotice();
+   document.body.classList.remove("player-eliminated");
+   $("eliminatedScreen").classList.add("hidden");
+   $("gamePanel").classList.add("hidden");
+   $("joinPanel").classList.remove("hidden");
+   $("joinError").textContent=lang==="ar"?"أزالك المضيف من الغرفة.":"The host removed you from the room.";
+  }else $("playerStatus").textContent=error.message||t("error");
+ }finally{pollBusy=false;}
+}
 document.addEventListener("pointerdown",unlockVoice,{capture:true,passive:true});
 document.addEventListener("keydown",unlockVoice,{capture:true});
 applyLang();
