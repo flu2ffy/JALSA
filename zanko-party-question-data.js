@@ -352,7 +352,7 @@ export const eyeQuestions = [
   ["medium","Whose eyes are these?","لمن هاتان العينان؟","Jack Nicholson","جاك نيكلسون","/zanko-portraits-expanded/jack-nicholson-eyes.webp","image","/zanko-portraits-expanded/jack-nicholson-full.webp", 197],
   ["medium","Whose eyes are these?","لمن هاتان العينان؟","Alicia Keys","أليشيا كيز","/zanko-portraits-expanded/alicia-keys-eyes.webp","image","/zanko-portraits-expanded/alicia-keys-full.webp", 198],
   ["hard","Whose eyes are these?","لمن هاتان العينان؟","Tom Hardy","توم هاردي","/zanko-portraits-expanded/tom-hardy-eyes.webp","image","/zanko-portraits-expanded/tom-hardy-full.webp", 199],
-  ["medium","Whose eyes are these?","لمن هاتان العينان؟","Danny DeVito","داني ديفيتو","/zanko-portraits-expanded/danny-devito-eyes.webp","image","/zanko-portraits-expanded/danny-devito-full.webp"]
+  ["medium","Whose eyes are these?","لمن هاتان العينان؟","Danny DeVito","داني ديفيتو","/zanko-portraits-expanded/danny-devito-eyes.webp","image","/zanko-portraits-expanded/danny-devito-full.webp", 200]
 ];
 export const soundQuestions = [
   ["easy","Play the clip. What makes this sound?","شغّل المقطع. ما مصدر هذا الصوت؟","Scissors snipping","قصّ بالمقص","https://cdn.freesound.org/previews/390/390241_3259270-lq.mp3#t=0,9","audio"],
