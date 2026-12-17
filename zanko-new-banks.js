@@ -1,3 +1,7 @@
+import { zoomQuestions } from "./zanko-zoom-questions.js";
+import { animalQuestions } from "./zanko-animal-questions.js";
+import { carQuestions } from "./zanko-cars-questions.js";
+import { brandQuestions } from "./zanko-brands-questions.js";
 import { emojiQuestions, eyeQuestions, retiredEyeQuestionNumbers, soundQuestions, disneyQuestions } from "./zanko-party-question-data.js";
 import { deenVerseEdits } from "./zanko-deen-verses.js";
 import { deenQuestions } from "./zanko-islam-questions.js";
@@ -9,6 +13,14 @@ import { prophetStories, guessFlags, fixWrong } from "./zanko-new-question-data.
 const installs = new WeakMap();
 const normalize = text => (text || "").normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const banks = [
+  { key:"zoom", aliases:new Set(["zoom","زوم","لقطةمقربة"]),
+    nameEn:"Zoom", nameAr:"لقطة مقرّبة", groupEn:"Other", groupAr:"أخرى", icon:"🔍", questions:zoomQuestions },
+  { key:"animals", aliases:new Set(["animals","الحيوانات","حيوانات"]),
+    nameEn:"Animals", nameAr:"الحيوانات", groupEn:"Science", groupAr:"العلوم", icon:"🐾", questions:animalQuestions },
+  { key:"cars", aliases:new Set(["cars","السيارات","سيارات"]),
+    nameEn:"Cars", nameAr:"السيارات", groupEn:"Other", groupAr:"أخرى", icon:"🚗", questions:carQuestions },
+  { key:"brands", aliases:new Set(["brands","brand","العلاماتالتجارية","علاماتتجارية"]),
+    nameEn:"Brands", nameAr:"العلامات التجارية", groupEn:"Other", groupAr:"أخرى", icon:"🏷️", questions:brandQuestions },
   { key:"guess-map", aliases:new Set(["guessthemap","guessmap","guessthecountry","خمنالخريطه","خمنالخريطة","خمنالدولة","تخمينالخريطة"]),
     nameEn:"Guess the Map", nameAr:"خمّن الخريطة", groupEn:"Geography", groupAr:"الجغرافيا", icon:"🌍", questions:mapQuestions },
   { key:"fortnite", aliases:new Set(["fortnite","فورتنايت","فورتنيت"]),
