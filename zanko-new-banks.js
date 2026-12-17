@@ -14,13 +14,13 @@ const installs = new WeakMap();
 const normalize = text => (text || "").normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const banks = [
   { key:"zoom", aliases:new Set(["zoom","زوم","لقطةمقربة"]),
-    nameEn:"Zoom", nameAr:"لقطة مقرّبة", groupEn:"Other", groupAr:"أخرى", icon:"🔍", image:"/zanko-photo/zoom-cover.webp", questions:photoZoomQuestions, revision:2, replaceSeeded:true },
+    nameEn:"Zoom", nameAr:"لقطة مقرّبة", groupEn:"Other", groupAr:"أخرى", icon:"🔍", image:"/zanko-photo/zoom-art-cover.webp", previousImage:"/zanko-photo/zoom-cover.webp", questions:photoZoomQuestions, revision:2, replaceSeeded:true },
   { key:"animals", aliases:new Set(["animals","الحيوانات","حيوانات"]),
     nameEn:"Animals", nameAr:"الحيوانات", groupEn:"Science", groupAr:"العلوم", icon:"🐾", questions:animalQuestions },
   { key:"cars", aliases:new Set(["cars","السيارات","سيارات"]),
-    nameEn:"Cars", nameAr:"السيارات", groupEn:"Other", groupAr:"أخرى", icon:"🚗", image:"/zanko-photo/cars-cover.webp", questions:photoCarQuestions, revision:2, replaceSeeded:true },
+    nameEn:"Cars", nameAr:"السيارات", groupEn:"Other", groupAr:"أخرى", icon:"🚗", image:"/zanko-photo/cars-art-cover.webp", previousImage:"/zanko-photo/cars-cover.webp", questions:photoCarQuestions, revision:2, replaceSeeded:true },
   { key:"brands", aliases:new Set(["brands","brand","العلاماتالتجارية","علاماتتجارية"]),
-    nameEn:"Brands", nameAr:"العلامات التجارية", groupEn:"Other", groupAr:"أخرى", icon:"🏷️", image:"/zanko-photo/brands-cover.webp", questions:photoBrandQuestions, revision:2, replaceSeeded:true },
+    nameEn:"Brands", nameAr:"العلامات التجارية", groupEn:"Other", groupAr:"أخرى", icon:"🏷️", image:"/zanko-photo/brands-art-cover.webp", previousImage:"/zanko-photo/brands-cover.webp", questions:photoBrandQuestions, revision:2, replaceSeeded:true },
   { key:"guess-map", aliases:new Set(["guessthemap","guessmap","guessthecountry","خمنالخريطه","خمنالخريطة","خمنالدولة","تخمينالخريطة"]),
     nameEn:"Guess the Map", nameAr:"خمّن الخريطة", groupEn:"Geography", groupAr:"الجغرافيا", icon:"🌍", questions:mapQuestions },
   { key:"fortnite", aliases:new Set(["fortnite","فورتنايت","فورتنيت"]),
@@ -103,7 +103,7 @@ async function install(db) {
   if (!installed.has(imageMarker)) await installCategoryArt(db, imageMarker, banks.filter(bank => bank.image && !partyArt.has(bank.key)));
   if (!installed.has(partyImageMarker)) await installCategoryArt(db, partyImageMarker, banks.filter(bank => bank.image && partyArt.has(bank.key)));
 
-  const photoArtMarker = "zanko-content-photo-category-art-1";
+  const photoArtMarker = "zanko-content-photo-category-art-2";
   if (!installed.has(photoArtMarker)) {
     await installCategoryArt(db, photoArtMarker, banks.filter(bank => ["zoom","cars","brands"].includes(bank.key)));
   }
@@ -124,9 +124,9 @@ async function installCategoryArt(db, marker, artBanks) {
     if (!category) continue;
     updates.push(db.prepare(`
       UPDATE game_categories SET image_url=?,updated_at=?
-      WHERE id=? AND trim(COALESCE(image_url,''))=''
+      WHERE id=? AND (trim(COALESCE(image_url,''))='' OR image_url=?)
         AND NOT EXISTS (SELECT 1 FROM jalsa_preview_updates WHERE id=?)
-    `).bind(bank.image,new Date().toISOString(),category.id,marker));
+    `).bind(bank.image,new Date().toISOString(),category.id,bank.previousImage || '',marker));
   }
   await db.batch([...updates, db.prepare("INSERT OR IGNORE INTO jalsa_preview_updates VALUES (?)").bind(marker)]);
 }
