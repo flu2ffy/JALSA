@@ -18,13 +18,13 @@ const banks = [
   { key:"guess-the-flag", aliases:new Set(["guesstheflag","guessflag","خمنالعلم"]),
     nameEn:"Guess the Flag", nameAr:"خمّن العلم", groupEn:"World", groupAr:"العالم", icon:"🏳️", image:"/category-guess-the-flag.jpg", questions:guessFlags, revision:2, replaceSeeded:true },
   { key:"fix-the-wrong", aliases:new Set(["fixthewrong","fixtheerror","صححالخطا"]),
-    nameEn:"Fix the Wrong", nameAr:"صحّح الخطأ", groupEn:"Other", groupAr:"أخرى", icon:"✏️", image:"/category-fix-the-wrong.jpg", questions:fixWrong, revision:2, replaceSeeded:true },
+    nameEn:"Fix the Wrong", nameAr:"صحّح الخطأ", groupEn:"Other", groupAr:"أخرى", icon:"✏️", image:"/category-fix-the-wrong.jpg", questions:fixWrong, revision:3, replaceSeeded:true },
   { key:"emojis", aliases:new Set(["emojis","emoji","الرموزالتعبيرية"]),
-    nameEn:"Emojis", nameAr:"الرموز التعبيرية", groupEn:"Other", groupAr:"أخرى", icon:"🧩", image:"/category-emojis.jpg", questions:emojiQuestions, revision:2, replaceSeeded:true },
+    nameEn:"Emojis", nameAr:"الرموز التعبيرية", groupEn:"Other", groupAr:"أخرى", icon:"🧩", image:"/category-emojis.jpg", questions:emojiQuestions, revision:3, replaceSeeded:true },
   { key:"who-am-i", aliases:new Set(["whoami","منانا"]),
-    nameEn:"Who Am I?", nameAr:"من أنا؟", groupEn:"Other", groupAr:"أخرى", icon:"👁️", image:"/category-who-am-i.jpg", questions:eyeQuestions, revision:4, replaceSeeded:true },
+    nameEn:"Who Am I?", nameAr:"من أنا؟", groupEn:"Other", groupAr:"أخرى", icon:"👁️", image:"/category-who-am-i.jpg", questions:eyeQuestions, revision:5, replaceSeeded:true },
   { key:"familiar-sound", aliases:new Set(["familiarsound","صوتمالوف"]),
-    nameEn:"Familiar Sound", nameAr:"صوت مألوف", groupEn:"Other", groupAr:"أخرى", icon:"🎧", image:"/category-familiar-sound.jpg", questions:soundQuestions, revision:5, replaceSeeded:true },
+    nameEn:"Familiar Sound", nameAr:"صوت مألوف", groupEn:"Other", groupAr:"أخرى", icon:"🎧", image:"/category-familiar-sound.jpg", questions:soundQuestions, revision:6, replaceSeeded:true },
   { key:"disney-expansion", categoryId:"disney", aliases:new Set(["disney","ديزني"]),
     nameEn:"Disney", nameAr:"ديزني", groupEn:"Movies", groupAr:"أفلام", icon:"🏰", questions:disneyQuestions, revision:2, replaceSeeded:true }
 
