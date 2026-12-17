@@ -1,7 +1,7 @@
-import { zoomQuestions } from "./zanko-zoom-questions.js";
+import { photoZoomQuestions } from "./zanko-photo-zoom.js";
 import { animalQuestions } from "./zanko-animal-questions.js";
-import { carQuestions } from "./zanko-cars-questions.js";
-import { brandQuestions } from "./zanko-brands-questions.js";
+import { photoCarQuestions } from "./zanko-photo-cars.js";
+import { photoBrandQuestions } from "./zanko-photo-brands.js";
 import { emojiQuestions, eyeQuestions, retiredEyeQuestionNumbers, soundQuestions, disneyQuestions } from "./zanko-party-question-data.js";
 import { deenVerseEdits } from "./zanko-deen-verses.js";
 import { deenQuestions } from "./zanko-islam-questions.js";
@@ -14,13 +14,13 @@ const installs = new WeakMap();
 const normalize = text => (text || "").normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const banks = [
   { key:"zoom", aliases:new Set(["zoom","زوم","لقطةمقربة"]),
-    nameEn:"Zoom", nameAr:"لقطة مقرّبة", groupEn:"Other", groupAr:"أخرى", icon:"🔍", questions:zoomQuestions },
+    nameEn:"Zoom", nameAr:"لقطة مقرّبة", groupEn:"Other", groupAr:"أخرى", icon:"🔍", image:"/zanko-photo/zoom-cover.webp", questions:photoZoomQuestions, revision:2, replaceSeeded:true },
   { key:"animals", aliases:new Set(["animals","الحيوانات","حيوانات"]),
     nameEn:"Animals", nameAr:"الحيوانات", groupEn:"Science", groupAr:"العلوم", icon:"🐾", questions:animalQuestions },
   { key:"cars", aliases:new Set(["cars","السيارات","سيارات"]),
-    nameEn:"Cars", nameAr:"السيارات", groupEn:"Other", groupAr:"أخرى", icon:"🚗", questions:carQuestions },
+    nameEn:"Cars", nameAr:"السيارات", groupEn:"Other", groupAr:"أخرى", icon:"🚗", image:"/zanko-photo/cars-cover.webp", questions:photoCarQuestions, revision:2, replaceSeeded:true },
   { key:"brands", aliases:new Set(["brands","brand","العلاماتالتجارية","علاماتتجارية"]),
-    nameEn:"Brands", nameAr:"العلامات التجارية", groupEn:"Other", groupAr:"أخرى", icon:"🏷️", questions:brandQuestions },
+    nameEn:"Brands", nameAr:"العلامات التجارية", groupEn:"Other", groupAr:"أخرى", icon:"🏷️", image:"/zanko-photo/brands-cover.webp", questions:photoBrandQuestions, revision:2, replaceSeeded:true },
   { key:"guess-map", aliases:new Set(["guessthemap","guessmap","guessthecountry","خمنالخريطه","خمنالخريطة","خمنالدولة","تخمينالخريطة"]),
     nameEn:"Guess the Map", nameAr:"خمّن الخريطة", groupEn:"Geography", groupAr:"الجغرافيا", icon:"🌍", questions:mapQuestions },
   { key:"fortnite", aliases:new Set(["fortnite","فورتنايت","فورتنيت"]),
@@ -102,6 +102,11 @@ async function install(db) {
   const partyImageMarker = "zanko-content-party-category-art-1";
   if (!installed.has(imageMarker)) await installCategoryArt(db, imageMarker, banks.filter(bank => bank.image && !partyArt.has(bank.key)));
   if (!installed.has(partyImageMarker)) await installCategoryArt(db, partyImageMarker, banks.filter(bank => bank.image && partyArt.has(bank.key)));
+
+  const photoArtMarker = "zanko-content-photo-category-art-1";
+  if (!installed.has(photoArtMarker)) {
+    await installCategoryArt(db, photoArtMarker, banks.filter(bank => ["zoom","cars","brands"].includes(bank.key)));
+  }
 
   const marker = "zanko-content-deen-review-1";
   if (!installed.has(marker)) await installDeenReview(db, marker);
